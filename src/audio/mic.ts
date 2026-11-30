@@ -10,6 +10,13 @@ export interface MicrophoneOptions extends CaptureProcessorOptions {
   constraints?: MediaTrackConstraints
   /** Specific input device. Omit for the browser default. */
   deviceId?: string
+  /**
+   * Browser acoustic echo cancellation. It subtracts what this page is
+   * playing (the tanpura) from the microphone signal, so the detector hears
+   * the singer rather than the drone coming back from the speakers. Costs a
+   * little pitch accuracy; turn it off when practising with headphones.
+   */
+  echoCancellation?: boolean
 }
 
 export interface MicrophoneDevice {
@@ -70,6 +77,8 @@ export class MicrophoneInput {
   private sink: GainNode | null = null
   /** Label of the device actually opened, once started. */
   activeLabel: string | null = null
+  /** Whether the browser reports echo cancellation active on the open track. */
+  activeEchoCancellation: boolean | null = null
   private static moduleLoaded = new WeakSet<AudioContext>()
   private readonly ctx: AudioContext
   private readonly options: MicrophoneOptions
@@ -103,12 +112,16 @@ export class MicrophoneInput {
 
     const audio: MediaTrackConstraints = { ...DEFAULT_OPTIONS.constraints, ...this.options.constraints }
     if (this.options.deviceId) audio.deviceId = { exact: this.options.deviceId }
+    if (this.options.echoCancellation !== undefined) audio.echoCancellation = this.options.echoCancellation
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio, video: false })
     } catch (err) {
       throw new Error(describeMicrophoneError(err))
     }
-    this.activeLabel = this.stream.getAudioTracks()[0]?.label ?? null
+    const track = this.stream.getAudioTracks()[0]
+    this.activeLabel = track?.label ?? null
+    const aec = track?.getSettings().echoCancellation
+    this.activeEchoCancellation = typeof aec === 'boolean' ? aec : null
 
     this.source = this.ctx.createMediaStreamSource(this.stream)
     this.worklet = new AudioWorkletNode(this.ctx, 'capture-processor', {
@@ -140,6 +153,7 @@ export class MicrophoneInput {
     this.sink?.disconnect()
     this.stream?.getTracks().forEach((t) => t.stop())
     this.activeLabel = null
+    this.activeEchoCancellation = null
     this.worklet = null
     this.source = null
     this.sink = null

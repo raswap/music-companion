@@ -111,6 +111,10 @@ export default function App() {
           activeDevice={pitch.activeDevice}
           listening={pitch.listening}
           onChange={(id) => void pitch.setDeviceId(id)}
+          echoCancellation={pitch.echoCancellation}
+          activeEchoCancellation={pitch.activeEchoCancellation}
+          onEchoCancellationChange={(on) => void pitch.setEchoCancellation(on)}
+          tanpuraPlaying={tanpura.playing}
         />
         {pitch.error && <p className="error">{pitch.error}</p>}
       </section>

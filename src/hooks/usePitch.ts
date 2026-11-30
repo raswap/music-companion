@@ -8,6 +8,16 @@ const FRAME_SIZE = 2048
 const HOP_SIZE = 512
 export const HISTORY_SECONDS = 10
 const DEVICE_STORAGE_KEY = 'music-companion.micDeviceId'
+const AEC_STORAGE_KEY = 'music-companion.micEchoCancellation'
+
+function loadSavedEchoCancellation(): boolean {
+  try {
+    const v = localStorage.getItem(AEC_STORAGE_KEY)
+    return v === null ? true : v === 'true'
+  } catch {
+    return true
+  }
+}
 
 function loadSavedDevice(): string {
   try {
@@ -35,6 +45,10 @@ export interface PitchState {
   deviceId: string
   /** Label of the device currently open, if listening. */
   activeDevice: string | null
+  /** Requested browser echo cancellation (removes the tanpura bleeding from speakers). */
+  echoCancellation: boolean
+  /** What the browser actually applied on the open track, if known. */
+  activeEchoCancellation: boolean | null
   /** Latest reading, or null when silent / unvoiced. */
   reading: SwaraReading | null
   /** Ring of recent points for the scrolling tape, oldest first. */
@@ -54,12 +68,15 @@ export function usePitch(saHz: number) {
   const [devices, setDevices] = useState<readonly MicrophoneDevice[]>([])
   const [deviceId, setDeviceIdState] = useState<string>(loadSavedDevice)
   const [activeDevice, setActiveDevice] = useState<string | null>(null)
+  const [echoCancellation, setEchoCancellationState] = useState<boolean>(loadSavedEchoCancellation)
+  const [activeEchoCancellation, setActiveEchoCancellation] = useState<boolean | null>(null)
 
   const micRef = useRef<MicrophoneInput | null>(null)
   const detectorRef = useRef<PitchDetector | null>(null)
   const saRef = useRef(saHz)
   const historyRef = useRef<PitchPoint[]>([])
   const deviceRef = useRef(deviceId)
+  const aecRef = useRef(echoCancellation)
   useEffect(() => {
     saRef.current = saHz
   }, [saHz])
@@ -89,6 +106,7 @@ export function usePitch(saHz: number) {
         frameSize: FRAME_SIZE,
         hopSize: HOP_SIZE,
         deviceId: deviceRef.current || undefined,
+        echoCancellation: aecRef.current,
       })
       await mic.start((frame, sampleRate) => {
         setLevel(rootMeanSquare(frame))
@@ -104,6 +122,7 @@ export function usePitch(saHz: number) {
       })
       micRef.current = mic
       setActiveDevice(mic.activeLabel)
+      setActiveEchoCancellation(mic.activeEchoCancellation)
       setError(null)
       setListening(true)
       // Labels become available once permission has been granted.
@@ -122,6 +141,7 @@ export function usePitch(saHz: number) {
     setReading(null)
     setLevel(0)
     setActiveDevice(null)
+    setActiveEchoCancellation(null)
     setListening(false)
   }, [])
 
@@ -145,6 +165,24 @@ export function usePitch(saHz: number) {
 
   useEffect(() => () => micRef.current?.stop(), [])
 
+  /** Toggle browser echo cancellation. If listening, the microphone is reopened. */
+  const setEchoCancellation = useCallback(
+    async (on: boolean) => {
+      aecRef.current = on
+      setEchoCancellationState(on)
+      try {
+        localStorage.setItem(AEC_STORAGE_KEY, String(on))
+      } catch {
+        /* setting lasts for this page load */
+      }
+      if (micRef.current?.running) {
+        stop()
+        await start()
+      }
+    },
+    [start, stop],
+  )
+
   return {
     listening,
     error,
@@ -152,16 +190,20 @@ export function usePitch(saHz: number) {
     devices,
     deviceId,
     activeDevice,
+    echoCancellation,
+    activeEchoCancellation,
     reading,
     history,
     start,
     stop,
     setDeviceId,
+    setEchoCancellation,
     refreshDevices,
   } satisfies PitchState & {
     start: () => Promise<void>
     stop: () => void
     setDeviceId: (id: string) => Promise<void>
+    setEchoCancellation: (on: boolean) => Promise<void>
     refreshDevices: () => Promise<void>
   }
 }

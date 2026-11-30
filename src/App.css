@@ -190,3 +190,8 @@
 .mic-selector select {
   max-width: 100%;
 }
+
+.mic-settings {
+  display: grid;
+  gap: 0.4rem;
+}
