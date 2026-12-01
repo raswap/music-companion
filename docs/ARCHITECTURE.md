@@ -118,6 +118,49 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
   rule. The cost is Tailwind as a dependency and owning the component
   code.
 
+## Design tokens
+
+Every visual value in the app is a named token. Tokens are defined once,
+in `src/app/theme.css`, using Tailwind 4's `@theme` block, which turns
+each token into both a CSS variable and a utility class. That file is the
+single source of truth; this section defines what must be in it and how
+it is used, and does not repeat the values.
+
+| Category | Tokens | Notes |
+| --- | --- | --- |
+| Colour, surfaces | `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `muted`, `muted-foreground`, `border`, `input`, `ring` | shadcn/ui's names, so kit components work unchanged |
+| Colour, actions | `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `accent`, `accent-foreground`, `destructive`, `destructive-foreground` | `primary` is the warm gold used for active controls |
+| Colour, intonation | `in-tune`, `slightly-off`, `out-of-raga`, each with a `-foreground` and a `-subtle` background | The app's own semantic colours; never use raw green, amber or red |
+| Colour, pitch tape | `tape-line`, `tape-sa`, `tape-allowed`, `tape-varjit` | Read by the canvas from CSS variables |
+| Typography | Font families `sans`, `mono`, `display`; a size scale from `xs` to `5xl` with paired line heights; weights `regular`, `medium`, `semibold`; letter spacing for headings | `display` is for the large swara readout; `mono` uses tabular figures for cents and hertz |
+| Spacing | One 4-pixel-based scale for padding, margin and gap | Tailwind's default scale, kept as is |
+| Sizing | Content widths (`page`), control heights (`control-sm`, `control`, `control-lg`), touch target minimum | Controls are at least 44 px tall on touch screens |
+| Radius | `sm`, `md`, `lg`, `xl`, `full` | Panels use `xl`, controls `md`, pills `full` |
+| Shadows | `sm`, `md`, `lg`, plus `glow-in-tune` and `glow-out-of-raga` | Glows mark intonation state on the sur meter |
+| Borders | Widths `hairline` and `thick` | |
+| Motion | Durations `fast`, `base`, `slow`; easings `standard`, `emphasized` | Honour `prefers-reduced-motion` |
+| Layering | `z-base`, `z-sticky`, `z-overlay`, `z-toast` | No ad-hoc `z-index` numbers |
+| Breakpoints | `sm`, `md`, `lg` | Phone first |
+
+Rules:
+
+- **Name by role, not by look.** `text-muted-foreground`, not
+  `text-stone-400`. Components must still make sense if the palette
+  changes.
+- **No raw values in pages, features or kit components:** no hex colours,
+  no pixel numbers, no Tailwind arbitrary values such as `text-[13px]` or
+  `bg-[#241c16]`. If a value is missing, add a token.
+- **Canvas and SVG read tokens** through CSS variables, so drawings follow
+  the theme.
+- **One theme today, dark.** Tokens are semantic so that a light theme can
+  be added later by redefining variables, without touching components. Do
+  not build the light theme until it is asked for.
+- **Contrast:** body text meets WCAG AA against its surface, and
+  intonation is never signalled by colour alone (the label and the alert
+  text carry it too).
+
+The starting values come from the palette already in `src/index.css`.
+
 ## State
 
 State lives in hooks, owned by the feature that uses it; shared readings
@@ -156,6 +199,7 @@ One small pull request per step, each leaving `main` working:
    feature. No behaviour change.
 3. Split the tanpura engine file; move cross-feature wiring out of the old
    `App.tsx` into the practice page.
-4. Tailwind and shadcn/ui setup with the theme tokens.
+4. Tailwind and shadcn/ui setup, with every token category from "Design
+   tokens" defined in `src/app/theme.css`.
 5. Kit components and one feature at a time moved onto them, removing raw
    HTML elements and the global stylesheet.

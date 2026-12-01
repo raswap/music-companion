@@ -51,7 +51,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       folders with an index each. No behaviour change.
 - [ ] Restructure step 3: split the tanpura engine; move cross-feature
       wiring from `App.tsx` into the practice page.
-- [ ] UI kit step 4: Tailwind and shadcn/ui setup with theme tokens.
+- [ ] UI kit step 4: Tailwind and shadcn/ui setup; define all design tokens
+      (colour, typography, spacing, sizing, radius, shadows, motion,
+      layering) in `src/app/theme.css`.
 - [ ] UI kit step 5: kit components, then one feature at a time moved onto
       them until no raw HTML elements remain in pages and features.
 - [ ] DRY: the "read a saved setting, fall back on error, write it back"
