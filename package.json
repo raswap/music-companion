@@ -21,18 +21,22 @@
     "check:detection": "node scripts/experiments/drone-bleed.mjs --check"
   },
   "dependencies": {
+    "@fontsource/hind": "5.3.0",
+    "@fontsource/yatra-one": "5.3.0",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "4.3.5",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "mpg123-decoder": "1.0.3",
     "oxlint": "^1.90.0",
+    "tailwindcss": "4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.2"

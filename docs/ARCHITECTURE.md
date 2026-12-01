@@ -127,10 +127,20 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
 ## Design tokens
 
 Every visual value in the app is a named token. Tokens are defined once,
-in `src/app/theme.css`, using Tailwind 4's `@theme` block, which turns
-each token into both a CSS variable and a utility class. That file is the
-single source of truth; this section defines what must be in it and how
-it is used, and does not repeat the values.
+in `src/app/theme.css`, using Tailwind 4's `@theme static` block, which
+turns each token into both a CSS variable and a utility class. That file
+is the single source of truth; this section defines what must be in it and
+how it is used, and does not repeat the values.
+
+**The theme is "Rang"** (colour): flat blocks of saturated colour on deep
+aubergine, sharp corners with only pills rounded, hard offset shadows for
+raised layers, and a large display face for the swara, shown in Latin and
+Devanagari. The accent belongs to the raga: `primary` and `secondary` are
+dusk rose and marigold for Yaman and swap to turmeric and rose for Todi.
+The practice page sets `data-raga` on `<html>` and the theme file
+redefines those tokens per raga, so no component knows which raga is
+active. Type is Yatra One for display and Hind for text, self-hosted so
+the app makes no third-party requests and works offline.
 
 | Category | Tokens | Notes |
 | --- | --- | --- |
@@ -165,7 +175,8 @@ Rules:
   intonation is never signalled by colour alone (the label and the alert
   text carry it too).
 
-The starting values come from the palette already in `src/index.css`.
+A new raga gets its colours by adding one `:root[data-raga='<id>']` block
+to the theme file.
 
 ## State
 
@@ -207,6 +218,8 @@ One small pull request per step, each leaving `main` working:
    owns its saved settings, and the cross-feature wiring lives in the
    practice page's hooks.
 4. Tailwind and shadcn/ui setup, with every token category from "Design
-   tokens" defined in `src/app/theme.css`.
+   tokens" defined in `src/app/theme.css`. Done so far: Tailwind and the
+   token file. Still to do: shadcn/ui setup with the first kit components,
+   and a CI guard against raw values.
 5. Kit components and one feature at a time moved onto them, removing raw
    HTML elements and the global stylesheet.
