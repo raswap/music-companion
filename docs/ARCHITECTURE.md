@@ -97,6 +97,9 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
   paths inside a page or feature.
 - An index exports only what other code needs. Internal helpers,
   components and types stay unexported.
+- Subfolders inside a page or feature are one level deep
+  (`components/`, `hooks/`, ...), so a relative import never needs
+  `../../`. Lint rejects a relative import that climbs two levels.
 - The layer table above and the index-only rule are enforced by lint
   (`no-restricted-imports`), so a violation fails CI.
 
