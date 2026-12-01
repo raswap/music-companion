@@ -8,6 +8,8 @@ The engineering rules below are mandatory for every change:
 
 @CONTRIBUTING.md
 
+@docs/ARCHITECTURE.md
+
 Notes for agents:
 
 - Package manager is pnpm. Run the checks listed above before committing.

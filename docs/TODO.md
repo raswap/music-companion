@@ -43,8 +43,17 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 
 ## 2a. Code health (P2)
 
-Rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
+Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
+- [ ] Restructure step 1: `@/` path alias and import lint rules.
+- [ ] Restructure step 2: move files into pages, features and global
+      folders with an index each. No behaviour change.
+- [ ] Restructure step 3: split the tanpura engine; move cross-feature
+      wiring from `App.tsx` into the practice page.
+- [ ] UI kit step 4: Tailwind and shadcn/ui setup with theme tokens.
+- [ ] UI kit step 5: kit components, then one feature at a time moved onto
+      them until no raw HTML elements remain in pages and features.
 - [ ] DRY: the "read a saved setting, fall back on error, write it back"
       pattern is repeated for raga, tanpura settings, microphone device and
       echo cancellation. Extract one small storage helper.

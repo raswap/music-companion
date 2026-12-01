@@ -1,0 +1,161 @@
+# Architecture
+
+The target structure of the app, agreed in December 2026. New code follows
+it. Existing code is being moved into it step by step; see "Migration" at
+the end and `docs/TODO.md`.
+
+## Layers
+
+Four layers. Each may import only from the layers below it.
+
+| Layer | What it is | May import |
+| --- | --- | --- |
+| `app` | The shell: entry point, theme, providers, routing when needed | pages, global |
+| `pages` | A screen. Lays out features and wires them together | features, global |
+| `features` | One thing the singer uses on a screen: sur meter, pitch tape, tanpura | global |
+| global | `components`, `services`, `hooks`, `helpers`, `types`, `domain` | other global code |
+
+Pages never import other pages, and features never import other features.
+When two features must cooperate, the page connects them. Example: the
+practice page takes the pitch reading, asks the raga rules whether the
+held note is varjit, and passes the result to the sur meter and the raga
+alert.
+
+A **feature** has product meaning. A **component** is a UI building block
+with none: a button, a slider, a text style. Features are built from
+components.
+
+## Folder layout
+
+```
+src/
+  app/                  Shell: main.tsx, theme, providers, global styles
+
+  pages/
+    practice/           The practice screen (the only page today)
+
+  features/
+    sur-meter/          Swara readout and cents needle
+    pitch-tape/         Scrolling pitch history
+    tanpura/            Drone player and its controls
+    microphone/         Input device picker and level meter
+    raga/               Raga selector and out-of-raga alert
+    sa/                 Sa selector
+
+  components/           Global UI kit (shadcn/ui): Button, SelectField,
+                        SliderField, Panel, Text, Heading, ...
+  services/             Global engines: microphone capture, pitch
+                        detection, audio context
+  hooks/                Global hooks, such as the pitch hook that feeds
+                        both the sur meter and the pitch tape
+  helpers/              Global pure functions, such as saved settings
+  types/                Types shared across features
+  domain/               Music theory: swaras, Sa, ragas, note stabilizer
+```
+
+## Inside a page or a feature
+
+Every page and feature is a standalone library with the same internal
+shape. Create a subfolder only when there is something to put in it.
+
+```
+features/tanpura/
+  index.ts        The only public entry point
+  components/     React components specific to this feature
+  hooks/          React state and effects specific to this feature
+  services/       Stateful engines and I/O; no React
+  helpers/        Pure functions
+  data/           Static data, such as the sample registry
+  types.ts        This feature's types
+```
+
+| Kind | Rule of thumb |
+| --- | --- |
+| component | Renders. Gets data through props or a hook |
+| hook | Connects a service or state to React |
+| service | Owns a resource (audio node, stream, timer). Plain TypeScript, testable without React |
+| helper | Pure function: same input, same output, no side effects |
+| types | Shapes shared by the files above |
+
+Unit tests and styles sit next to the file they belong to.
+
+**Promotion rule.** Code starts inside the feature that needs it. It moves
+to the global level only when a second feature needs it, never in
+anticipation.
+
+## Imports
+
+Each page, feature and UI component is imported **only through its index**,
+as if it were a package:
+
+```ts
+import { TanpuraControls, useTanpura } from '@/features/tanpura' // yes
+import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint error
+```
+
+- `@/` is an alias for `src/`. Use it to cross a boundary; use relative
+  paths inside a page or feature.
+- An index exports only what other code needs. Internal helpers,
+  components and types stay unexported.
+- The layer table above and the index-only rule are enforced by lint
+  (`no-restricted-imports`), so a violation fails CI.
+
+## UI kit
+
+- The kit is **shadcn/ui**: component source lives in `src/components/`, is
+  ours to change, and is built on Base UI primitives and styled with
+  Tailwind 4. The warm dark palette, type scale and spacing are theme
+  tokens defined in `src/app/`.
+- **Pages and features do not use raw HTML elements**, not even for text.
+  Layout, typography and controls come from `@/components`. The one
+  exception is a drawing surface (`<canvas>`, `<svg>`) inside the feature
+  component that owns it.
+- Only `src/components/` imports the primitive library. Everything else
+  goes through the kit, so the primitives stay swappable.
+- Add kit components when a feature needs them, a few per pull request.
+- Chosen over Mantine for long-term control: no forced migrations, a
+  design system we own, and a kit that matches the index-only module
+  rule. The cost is Tailwind as a dependency and owning the component
+  code.
+
+## State
+
+State lives in hooks, owned by the feature that uses it; shared readings
+come from global hooks. The app does not use Redux and should not adopt it
+until several features need to read and write the same state.
+
+If that day comes, the convention is: a `store/` folder inside each
+feature with `actions.ts`, `reducer.ts` and `selectors.ts`, exported
+through the feature's index, and a global `src/store/` that combines the
+reducers.
+
+## Where today's files go
+
+| Today | Target |
+| --- | --- |
+| `src/main.tsx`, `src/index.css` | `src/app/` |
+| `src/App.tsx`, `src/App.css` | `src/pages/practice/` (layout and cross-feature wiring) |
+| `src/music/*` | `src/domain/` |
+| `src/audio/audio-context.ts` | `src/services/audio-context/` |
+| `src/audio/mic.ts`, `src/audio/worklets/*` | `src/services/microphone/` |
+| `src/audio/pitch-detector.ts` | `src/services/pitch-detection/` |
+| `src/hooks/usePitch.ts` | `src/hooks/` |
+| `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/` (engine split into player, sample loop, synth drone) |
+| `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/` |
+| `PitchTape` | `src/features/pitch-tape/` |
+| `MicSelector`, `InputLevel` | `src/features/microphone/` |
+| `RagaSelector`, `RagaAlert` | `src/features/raga/` |
+| `SaSelector` | `src/features/sa/` |
+
+## Migration
+
+One small pull request per step, each leaving `main` working:
+
+1. `@/` path alias and the import lint rules.
+2. Pure file moves into the layout above, with an index per page and
+   feature. No behaviour change.
+3. Split the tanpura engine file; move cross-feature wiring out of the old
+   `App.tsx` into the practice page.
+4. Tailwind and shadcn/ui setup with the theme tokens.
+5. Kit components and one feature at a time moved onto them, removing raw
+   HTML elements and the global stylesheet.
