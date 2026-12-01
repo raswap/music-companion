@@ -38,7 +38,8 @@ pnpm check:detection # detection accuracy simulation (needs ffmpeg)
 ```
 
 Engineering rules (500-line file limit, SOLID, DRY, YAGNI) are in
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md). The folder structure, import rules and
+UI kit are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## CI and deployment
 

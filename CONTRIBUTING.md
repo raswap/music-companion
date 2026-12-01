@@ -1,6 +1,9 @@
 # Engineering rules
 
-These rules apply to every change, whoever or whatever writes it.
+These rules apply to every change, whoever or whatever writes it. Where
+code lives, how modules import each other and which UI kit to use are
+defined in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), which is equally
+binding.
 
 ## Hard rules
 
@@ -8,10 +11,9 @@ These rules apply to every change, whoever or whatever writes it.
    which fails CI. When a file approaches the limit, split it by
    responsibility; do not raise the limit or disable the rule.
 2. **SOLID.**
-   - *Single responsibility:* one reason to change per module. The layers
-     are `src/music/` (pure theory, no browser APIs), `src/audio/` (Web
-     Audio engine), `src/hooks/` (wiring into React state) and
-     `src/components/` (rendering). Do not mix them.
+   - *Single responsibility:* one reason to change per module. Keep the
+     layers and the component, hook, service and helper roles from the
+     architecture document apart; do not mix them.
    - *Open/closed:* add a raga, a recording or an instrument by adding data
      (`ragas.ts`, the sample registry), not by editing the code that
      consumes it.
