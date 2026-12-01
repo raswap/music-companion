@@ -36,3 +36,29 @@ export interface Voice {
   start(): void
   stop(): void
 }
+
+export interface TanpuraSettings {
+  firstString: FirstString
+  volume: number
+  /** High-shelf tone control in dB, 0 = as recorded. */
+  brightness: number
+  /**
+   * Which recording to use: a sample url for one recording across all keys
+   * (consistent timbre, up to six semitones of pitch shift), `set:<id>` for
+   * the nearest key within a multi-key set of one instrument, or 'auto' to
+   * pick the nearest recording of any kind.
+   */
+  instrument: string
+}
+
+/** Dropdown entries: one per multi-key set, then each standalone recording. */
+export interface InstrumentOption {
+  value: string
+  label: string
+}
+
+export interface ActiveSample {
+  label: string
+  /** Signed shift in semitones applied to the recording, after octave folding. */
+  shiftSemitones: number
+}
