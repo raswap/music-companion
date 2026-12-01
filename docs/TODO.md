@@ -34,8 +34,6 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 - [ ] Deploy to GitHub Pages (or Vercel/Netlify) on merge to `main`.
 - [ ] Offline support: service worker that caches the app shell and the
       tanpura files after first load (PRD section 8).
-- [ ] Add a LICENSE file. The repository is public and currently has none,
-      which means "all rights reserved" by default; decide deliberately.
 - [ ] Short "how to practise with this" page for students: allow the mic,
       pick the input device, set Sa, headphones.
 - [ ] Pilot: five students from the guru's class use it for a week and rate
@@ -120,3 +118,4 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [x] Research: open tanpura sources, how iTanpura sources its sound,
       studio recording guide, tanpura bleed into the microphone.
 - [x] Pitch library licence confirmed (Pitchy, MIT).
+- [x] Repository licence: all rights reserved, copyright raswap.

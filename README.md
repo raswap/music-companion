@@ -84,3 +84,10 @@ half a semitone. Do not ship these files: ask the author for a licence first.
 
 All audio processing happens in the browser. Nothing is recorded or sent to
 a server.
+
+## Licence
+
+Copyright (c) 2026 raswap. All rights reserved; see [LICENSE](LICENSE). The
+code is published for viewing and evaluation only. The bundled tanpura
+recordings are CC0 and listed in
+[public/tanpura/LICENSES.md](public/tanpura/LICENSES.md).
