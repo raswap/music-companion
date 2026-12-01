@@ -13,9 +13,11 @@
 //   VR   voicing recall: voiced frames the method reports as voiced
 //   VFA  voicing false alarm: silent frames where the method reports a pitch
 //   OA   overall accuracy: frames that are right (pitch right or correctly silent)
-// Needs ffmpeg on PATH; run from the repo root.
-import { spawnSync } from 'node:child_process'
+// The tanpura file must be an MP3; it is decoded in-process, so no system
+// tools are needed. Run from the repo root.
+import fs from 'node:fs'
 import { createRequire } from 'node:module'
+import { MPEGDecoder } from 'mpg123-decoder'
 import { PitchDetector } from 'pitchy'
 const require = createRequire(import.meta.resolve('pitchy'))
 const FFT = require('fft.js')
@@ -32,10 +34,23 @@ const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)
 const randn = () => Math.sqrt(-2 * Math.log(rand() + 1e-12)) * Math.cos(2 * Math.PI * rand())
 
 // ---------- signals ----------
-function decode(path) {
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', path, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 30 })
-  if (r.status !== 0) throw new Error(r.stderr.toString())
-  return new Float32Array(r.stdout.buffer.slice(r.stdout.byteOffset, r.stdout.byteOffset + r.stdout.length))
+/** Decode an MP3 to mono at SR. Linear resampling is ample: the analysis looks below 6 kHz. */
+async function decode(path) {
+  const decoder = new MPEGDecoder()
+  await decoder.ready
+  const { channelData, samplesDecoded, sampleRate } = decoder.decode(fs.readFileSync(path))
+  decoder.free()
+  if (!samplesDecoded) throw new Error(`could not decode ${path} as MP3`)
+  const mono = new Float32Array(samplesDecoded)
+  for (const channel of channelData) for (let i = 0; i < samplesDecoded; i++) mono[i] += channel[i] / channelData.length
+  if (sampleRate === SR) return mono
+  const out = new Float32Array(Math.floor((samplesDecoded * SR) / sampleRate))
+  for (let i = 0; i < out.length; i++) {
+    const x = (i * sampleRate) / SR
+    const j = Math.floor(x)
+    out[i] = mono[j] + (x - j) * ((mono[j + 1] ?? mono[j]) - mono[j])
+  }
+  return out
 }
 const rms = (x, a = 0, b = x.length) => { let s = 0; for (let i = a; i < b; i++) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)) }
 
@@ -316,7 +331,7 @@ function score(est, truth, starts) {
 // ---------- run ----------
 const SECONDS = 44
 const { audio: voice, truth } = synthVoice(SECONDS)
-const tanpuraRaw = decode(file)
+const tanpuraRaw = await decode(file)
 const ref = new Float32Array(voice.length)
 for (let i = 0; i < ref.length; i++) ref[i] = tanpuraRaw[i % tanpuraRaw.length]
 // Default scenario: one fixed acoustic path. "mismatch": the speaker distorts

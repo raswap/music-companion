@@ -59,7 +59,7 @@ pnpm lint            # includes the 500-line limit
 pnpm test            # unit tests
 pnpm build
 pnpm e2e             # browser tests against the build
-pnpm check:detection # detection accuracy simulation (needs ffmpeg)
+pnpm check:detection # detection accuracy simulation
 ```
 
 CI runs the same commands on every pull request and on `main`, and deploys
