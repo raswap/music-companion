@@ -22,6 +22,9 @@ does not cover third-party material, which remains under its own terms:
 
 - The tanpura recordings in public/tanpura/ are in the public domain under
   CC0 1.0. Sources are listed in public/tanpura/LICENSES.md.
+- The typefaces Yatra One and Hind, bundled through the Fontsource
+  packages, are licensed under the SIL Open Font License 1.1 by their
+  designers.
 - Software dependencies installed from package.json are licensed by their
   respective authors.
 
