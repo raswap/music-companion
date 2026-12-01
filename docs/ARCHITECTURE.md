@@ -1,8 +1,8 @@
 # Architecture
 
 The structure of the app, agreed in December 2026. The files are in this
-layout; the remaining work (splitting the tanpura engine, the UI kit) is
-under "Migration" at the end and in `docs/TODO.md`.
+layout; the remaining work (the UI kit) is under "Migration" at the end
+and in `docs/TODO.md`.
 
 ## Layers
 
@@ -183,7 +183,7 @@ reducers.
 | Before the restructure | Now |
 | --- | --- |
 | `src/main.tsx`, `src/index.css` | `src/app/` |
-| `src/App.tsx`, `src/App.css` | `src/pages/practice/` (layout and cross-feature wiring) |
+| `src/App.tsx`, `src/App.css` | `src/pages/practice/` (layout, plus `hooks/useHeldVarjit` for the cross-feature wiring) |
 | `src/music/*` | `src/domain/` |
 | `src/audio/audio-context.ts` | `src/services/audio-context/` |
 | `src/audio/mic.ts`, `src/audio/worklets/*` | `src/services/microphone/` |
@@ -203,8 +203,9 @@ One small pull request per step, each leaving `main` working:
 1. Done: `@/` path alias and the import lint rules.
 2. Done: pure file moves into the layout above, with an index per page
    and feature. No behaviour change.
-3. Split the tanpura engine file; move cross-feature wiring out of the old
-   `App.tsx` into the practice page.
+3. Done: the tanpura feature is split by responsibility, each feature
+   owns its saved settings, and the cross-feature wiring lives in the
+   practice page's hooks.
 4. Tailwind and shadcn/ui setup, with every token category from "Design
    tokens" defined in `src/app/theme.css`.
 5. Kit components and one feature at a time moved onto them, removing raw

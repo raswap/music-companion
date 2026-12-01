@@ -1,81 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  DEFAULT_SA,
-  NoteStabilizer,
-  YAMAN,
-  classify,
-  isAllowed,
-  ragaById,
-  saToHz,
-  type Raga,
-  type SaSetting,
-  type SwaraId,
-} from '@/domain'
+import { useMemo, useState } from 'react'
+import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
-import { RagaAlert, RagaSelector } from '@/features/raga'
+import { RagaAlert, RagaSelector, useSavedRaga } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
 import { CentsMeter, SwaraDisplay } from '@/features/sur-meter'
-import { DEFAULT_TANPURA, TanpuraControls, useTanpura, type TanpuraSettings } from '@/features/tanpura'
-import { readSetting, writeSetting } from '@/helpers/saved-setting'
+import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanpura'
 import { usePitch } from '@/hooks/usePitch'
+import { useHeldVarjit } from './hooks/useHeldVarjit'
 import './practice.css'
 
-const RAGA_STORAGE_KEY = 'music-companion.raga'
-const TANPURA_STORAGE_KEY = 'music-companion.tanpura'
-
-function loadSavedTanpura(): TanpuraSettings {
-  try {
-    const saved = JSON.parse(readSetting(TANPURA_STORAGE_KEY) ?? 'null') as Partial<TanpuraSettings> | null
-    return { ...DEFAULT_TANPURA, ...saved }
-  } catch {
-    return DEFAULT_TANPURA // saved value was not valid JSON
-  }
-}
-
-function loadSavedRaga(): Raga {
-  return ragaById(readSetting(RAGA_STORAGE_KEY) ?? '') ?? YAMAN
-}
-
+/** The practice screen: lays out the features and connects them. */
 export function PracticePage() {
-  const [raga, setRagaState] = useState<Raga>(loadSavedRaga)
-  const setRaga = (next: Raga) => {
-    setRagaState(next)
-    writeSetting(RAGA_STORAGE_KEY, next.id)
-  }
+  const [raga, setRaga] = useSavedRaga()
   const [sa, setSa] = useState<SaSetting>(DEFAULT_SA)
-  const [tanpuraSettings, setTanpuraSettingsState] = useState<TanpuraSettings>(loadSavedTanpura)
-  const setTanpuraSettings = (next: TanpuraSettings) => {
-    setTanpuraSettingsState(next)
-    writeSetting(TANPURA_STORAGE_KEY, JSON.stringify(next))
-  }
+  const [tanpuraSettings, setTanpuraSettings] = useTanpuraSettings()
   const saHz = useMemo(() => saToHz(sa), [sa])
 
   const pitch = usePitch(saHz)
   const tanpura = useTanpura(saHz, tanpuraSettings)
 
   const intonation = pitch.reading ? classify(raga, pitch.reading) : null
-
-  // Only warn about varjit swaras once they have been held, not on passing glides.
-  const stabilizer = useRef(new NoteStabilizer({ holdMs: 200 }))
-  const [varjit, setVarjit] = useState<SwaraId | null>(null)
-  useEffect(() => {
-    const confirmed = stabilizer.current.push(
-      pitch.reading?.swara.id ?? null,
-      pitch.reading?.octave ?? 0,
-      performance.now(),
-    )
-    const held = stabilizer.current.current
-    if (confirmed || !held) {
-      setVarjit(held && !isAllowed(raga, held.swara) ? held.swara : null)
-    }
-  }, [pitch.reading, raga])
-
-  // A new raga changes what counts as varjit; re-evaluate the held note.
-  useEffect(() => {
-    const held = stabilizer.current.current
-    setVarjit(held && !isAllowed(raga, held.swara) ? held.swara : null)
-  }, [raga])
+  const varjit = useHeldVarjit(pitch.reading, raga)
 
   return (
     <main className="app">
