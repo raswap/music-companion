@@ -53,16 +53,22 @@ GitHub Pages at `https://raswap.github.io/music-companion/`.
 
 ```
 src/
-  audio/        Web Audio engine: context, mic capture worklet, pitch detector, tanpura
-  music/        Pure music theory: swara ratios, Sa selection, raga rules, note stabilizer
-  hooks/        React hooks wiring the audio engine into component state
-  components/   UI: Sa selector, tanpura controls, swara display, cents meter, pitch tape
-public/tanpura/ Recorded tanpura loops (none committed yet; synth fallback is used)
-docs/           Product requirements, to-do list, research notes, recording guide
+  app/          Shell: entry point and global styles
+  pages/        Screens; today only the practice page
+  features/     Sur meter, pitch tape, tanpura, microphone, raga, Sa
+  services/     Global engines: audio context, microphone capture, pitch detection
+  hooks/        Global hooks, such as the pitch hook
+  domain/       Pure music theory: swaras, Sa, ragas, note stabilizer
+public/tanpura/ Recorded tanpura loops and their licences
+e2e/            Browser integration tests
+scripts/        Sample tooling and the detection experiment
+docs/           Product requirements, architecture, to-do list, research, recording guide
 ```
 
-The `music/` folder has no browser dependencies and is fully unit tested.
-Everything that touches `AudioContext` lives in `audio/` and `hooks/`.
+Each page and feature is imported only through its `index.ts`. The layers,
+import rules and UI kit are defined in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). `domain/` has no browser
+dependencies and is fully unit tested.
 
 ## How swara detection works
 

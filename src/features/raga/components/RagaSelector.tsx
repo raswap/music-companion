@@ -1,4 +1,4 @@
-import { RAGAS, type Raga } from '../music/ragas'
+import { RAGAS, type Raga } from '@/domain'
 
 interface Props {
   raga: Raga

@@ -93,7 +93,7 @@ Rules for contributors:
 
 ## Tests
 
-- Pure logic in `src/music/` and sample selection gets unit tests next to
+- Pure logic in `src/domain/` and sample selection gets unit tests next to
   the code (`*.test.ts`).
 - User-visible flows get a browser test in `e2e/`, driven by a generated
   recording played as the microphone.

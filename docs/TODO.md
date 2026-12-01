@@ -46,8 +46,8 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 [ARCHITECTURE.md](ARCHITECTURE.md).
 
-- [ ] Restructure step 1: `@/` path alias and import lint rules.
-- [ ] Restructure step 2: move files into pages, features and global
+- [x] Restructure step 1: `@/` path alias and import lint rules.
+- [x] Restructure step 2: move files into pages, features and global
       folders with an index each. No behaviour change.
 - [ ] Restructure step 3: split the tanpura engine; move cross-feature
       wiring from `App.tsx` into the practice page.
@@ -61,7 +61,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       echo cancellation. Extract one small storage helper.
 - [ ] DRY: `scripts/experiments/drone-bleed.mjs` re-implements audio
       decoding and the detector settings that exist in `scripts/lib/` and
-      `src/audio/`. Share them when the subtraction is ported into the app.
+      `src/services/`. Share them when the subtraction is ported into the app.
 - [ ] YAGNI: remove exports nothing uses (for example `isAudioSupported`)
       and review `Raga` fields the app does not read yet (aroha, avaroha,
       vadi, samvadi) against the phrase-rules item below.
@@ -128,7 +128,7 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [ ] Aroha and avaroha checking and pakad recognition (PRD section 7.4).
       First case: Pa in Todi, which is skipped in aroha.
 - [ ] More ragas: Bhupali, Bihag, Bhairav, Bageshree (PRD phase 2). Each is a
-      definition plus hints in `src/music/ragas.ts`.
+      definition plus hints in `src/domain/ragas.ts`.
 - [ ] Pitch tape: fix label overlap where swaras sit close together; show
       only the octave being sung.
 - [ ] Session summary: time in tune, most frequent slips.

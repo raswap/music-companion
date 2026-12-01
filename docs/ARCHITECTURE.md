@@ -1,8 +1,8 @@
 # Architecture
 
-The target structure of the app, agreed in December 2026. New code follows
-it. Existing code is being moved into it step by step; see "Migration" at
-the end and `docs/TODO.md`.
+The structure of the app, agreed in December 2026. The files are in this
+layout; the remaining work (splitting the tanpura engine, the UI kit) is
+under "Migration" at the end and in `docs/TODO.md`.
 
 ## Layers
 
@@ -100,6 +100,9 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
 - Subfolders inside a page or feature are one level deep
   (`components/`, `hooks/`, ...), so a relative import never needs
   `../../`. Lint rejects a relative import that climbs two levels.
+- Global modules follow the same idea: `@/domain`, `@/services/microphone`
+  and the other service folders expose an index; a global hook is
+  imported by its file, for example `@/hooks/usePitch`.
 - The layer table above and the index-only rule are enforced by lint
   (`no-restricted-imports`), so a violation fails CI.
 
@@ -175,9 +178,9 @@ feature with `actions.ts`, `reducer.ts` and `selectors.ts`, exported
 through the feature's index, and a global `src/store/` that combines the
 reducers.
 
-## Where today's files go
+## Where the original files went
 
-| Today | Target |
+| Before the restructure | Now |
 | --- | --- |
 | `src/main.tsx`, `src/index.css` | `src/app/` |
 | `src/App.tsx`, `src/App.css` | `src/pages/practice/` (layout and cross-feature wiring) |
@@ -186,7 +189,7 @@ reducers.
 | `src/audio/mic.ts`, `src/audio/worklets/*` | `src/services/microphone/` |
 | `src/audio/pitch-detector.ts` | `src/services/pitch-detection/` |
 | `src/hooks/usePitch.ts` | `src/hooks/` |
-| `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/` (engine split into player, sample loop, synth drone) |
+| `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/` (engine still one file; split is step 3) |
 | `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/` |
 | `PitchTape` | `src/features/pitch-tape/` |
 | `MicSelector`, `InputLevel` | `src/features/microphone/` |
@@ -197,9 +200,9 @@ reducers.
 
 One small pull request per step, each leaving `main` working:
 
-1. `@/` path alias and the import lint rules.
-2. Pure file moves into the layout above, with an index per page and
-   feature. No behaviour change.
+1. Done: `@/` path alias and the import lint rules.
+2. Done: pure file moves into the layout above, with an index per page
+   and feature. No behaviour change.
 3. Split the tanpura engine file; move cross-feature wiring out of the old
    `App.tsx` into the practice page.
 4. Tailwind and shadcn/ui setup, with every token category from "Design

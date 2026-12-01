@@ -1,4 +1,4 @@
-import type { MicrophoneDevice } from '../audio/mic'
+import type { MicrophoneDevice } from '@/services/microphone'
 
 interface Props {
   devices: readonly MicrophoneDevice[]

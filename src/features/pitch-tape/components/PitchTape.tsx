@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { HISTORY_SECONDS, type PitchPoint } from '../hooks/usePitch'
-import { isAllowed, type Raga } from '../music/ragas'
-import { SWARAS } from '../music/swaras'
+import { HISTORY_SECONDS, type PitchPoint } from '@/hooks/usePitch'
+import { SWARAS, isAllowed, type Raga } from '@/domain'
 
 interface Props {
   history: readonly PitchPoint[]

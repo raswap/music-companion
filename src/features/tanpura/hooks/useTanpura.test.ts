@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { TanpuraSample } from '../audio/tanpura'
+import type { TanpuraSample } from '../services/tanpura'
 import { AUTO_INSTRUMENT, DEFAULT_TANPURA, TANPURA_SAMPLES, instrumentOptions, pickSample } from './useTanpura'
 
 const local: TanpuraSample[] = [

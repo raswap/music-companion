@@ -1,4 +1,4 @@
-import { BASE_NOTE_MENU, SA_OCTAVES, formatSa, hzToSa, saToHz, type SaSetting } from '../music/sa'
+import { BASE_NOTE_MENU, SA_OCTAVES, formatSa, hzToSa, saToHz, type SaSetting } from '@/domain'
 
 interface Props {
   sa: SaSetting
