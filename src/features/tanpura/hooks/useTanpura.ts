@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ensureAudioRunning } from '@/services/audio-context'
-import { Tanpura, nearestSample, playbackRateFor, type FirstString, type TanpuraSample } from '../services/tanpura'
+import { nearestSample, playbackRateFor } from '../helpers/playback'
+import { Tanpura } from '../services/tanpura'
+import type { FirstString, TanpuraSample } from '../types'
 
 export interface TanpuraSettings {
   firstString: FirstString

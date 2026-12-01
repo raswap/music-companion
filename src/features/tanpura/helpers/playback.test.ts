@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nearestSample, playbackRateFor, shiftSemitones } from './tanpura'
+import { nearestSample, playbackRateFor, shiftSemitones } from './playback'
 
 describe('playbackRateFor', () => {
   it('is 1 when the sample already matches', () => {
