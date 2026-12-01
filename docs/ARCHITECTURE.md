@@ -41,6 +41,8 @@ src/
     microphone/         Input device picker and level meter
     raga/               Raga selector and out-of-raga alert
     sa/                 Sa selector
+    sargam-ladder/      The raga's swaras as a ladder, current one lit
+                        (planned, see docs/DESIGN.md)
 
   components/           Global UI kit (shadcn/ui): Button, SelectField,
                         SliderField, Panel, Text, Heading, ...
@@ -119,6 +121,8 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
 - Only `src/components/` imports the primitive library. Everything else
   goes through the kit, so the primitives stay swappable.
 - Add kit components when a feature needs them, a few per pull request.
+- What the practice screen looks like, region by region and state by
+  state, is in [DESIGN.md](DESIGN.md).
 - Chosen over Mantine for long-term control: no forced migrations, a
   design system we own, and a kit that matches the index-only module
   rule. The cost is Tailwind as a dependency and owning the component

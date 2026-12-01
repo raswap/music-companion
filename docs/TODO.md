@@ -58,8 +58,21 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       (Button, Text, Heading).
 - [ ] UI kit step 4c: CI guard against hex colours, pixel values and
       Tailwind arbitrary values in pages, features and kit components.
-- [ ] UI kit step 5: kit components, then one feature at a time moved onto
-      them until no raw HTML elements remain in pages and features.
+- [ ] UI kit step 5: one feature at a time moved onto the kit and the
+      "Rang bold" design in [DESIGN.md](DESIGN.md), until no raw HTML
+      elements remain in pages and features. One pull request each:
+  - [ ] Sur meter as the dial, with the silent, in-tune, slightly-off and
+        out-of-raga states.
+  - [ ] Sargam ladder, a new feature; the practice page tells it which
+        swara is lit.
+  - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each
+        raga's time of day to `ragas.ts` as data first.
+  - [ ] Pitch tape restyled, reading its colours from the tokens.
+  - [ ] Tanpura with the string board.
+  - [ ] Microphone and Sa controls, moved behind a popover or sheet.
+  - [ ] Practice page layout: three columns on wide screens, the phone
+        stack below the `md` breakpoint.
+  - [ ] Turn on Tailwind's base reset and delete the old stylesheets.
 - [x] DRY: the "read a saved setting, fall back on error, write it back"
       pattern was repeated for raga, tanpura settings, microphone device and
       echo cancellation. Now one helper, `src/helpers/saved-setting.ts`.
@@ -68,7 +81,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       `src/services/`. Share them when the subtraction is ported into the app.
 - [ ] YAGNI: remove exports nothing uses (for example `isAudioSupported`)
       and review `Raga` fields the app does not read yet (aroha, avaroha,
-      vadi, samvadi) against the phrase-rules item below.
+      vadi, samvadi) against the phrase-rules item below. The raga card
+      in DESIGN.md will read all four.
 - [x] SOLID: the page component owned persistence, raga state and varjit
       detection as well as layout. Persistence now lives in each feature's
       hook and varjit detection in the practice page's `useHeldVarjit`.
