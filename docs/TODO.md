@@ -49,7 +49,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] Restructure step 1: `@/` path alias and import lint rules.
 - [x] Restructure step 2: move files into pages, features and global
       folders with an index each. No behaviour change.
-- [ ] Restructure step 3: split the tanpura engine; move cross-feature
+- [x] Restructure step 3: split the tanpura engine; move cross-feature
       wiring from `App.tsx` into the practice page.
 - [ ] UI kit step 4: Tailwind and shadcn/ui setup; define all design tokens
       (colour, typography, spacing, sizing, radius, shadows, motion,
@@ -65,8 +65,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [ ] YAGNI: remove exports nothing uses (for example `isAudioSupported`)
       and review `Raga` fields the app does not read yet (aroha, avaroha,
       vadi, samvadi) against the phrase-rules item below.
-- [ ] SOLID: `App.tsx` owns persistence, raga state and varjit detection as
-      well as layout. Move the first three into hooks.
+- [x] SOLID: the page component owned persistence, raga state and varjit
+      detection as well as layout. Persistence now lives in each feature's
+      hook and varjit detection in the practice page's `useHeldVarjit`.
 - [ ] Browser tests cover Chromium only; add Firefox and WebKit page-load
       checks when cross-browser work starts.
 
