@@ -31,6 +31,21 @@ These rules apply to every change, whoever or whatever writes it.
    speculative options, flags, abstractions or parameters "for later", and
    delete code that is no longer used.
 
+5. **Small, reviewable pull requests.** One concern per pull request, and
+   at most 400 changed lines (added plus deleted), not counting the
+   lockfile, Markdown or binary files. Enforced by the "Pull request size"
+   check in CI. To stay under it:
+   - separate moves and renames from behaviour changes;
+   - separate refactoring from features;
+   - land a large feature as a series of pull requests that each leave
+     `main` working;
+   - put research notes and documentation in their own pull request when
+     they are not needed to review the code.
+
+   A reviewer should be able to read a pull request in one sitting and
+   say what it does in a sentence. The description says what changed and
+   why, and how it was checked.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 

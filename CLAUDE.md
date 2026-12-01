@@ -11,6 +11,8 @@ The engineering rules below are mandatory for every change:
 Notes for agents:
 
 - Package manager is pnpm. Run the checks listed above before committing.
+- Work lands through small pull requests, one concern each. Never bundle
+  unrelated changes to save a round trip.
 - `public/tanpura/local/` is a gitignored development playground of
   recordings with no redistribution licence. Never commit or deploy it.
 - Research notes live in `docs/`; update them when findings change.

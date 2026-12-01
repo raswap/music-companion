@@ -42,6 +42,29 @@ jobs:
         with:
           path: dist
 
+  pr-size:
+    name: Pull request size
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge commit and its parents: base is HEAD^1
+      - name: Count changed lines
+        env:
+          LIMIT: 400
+        run: |
+          # Added plus deleted lines, not counting the lockfile, Markdown or
+          # binary files (which numstat reports as "-"). Pure renames count 0.
+          changed=$(git diff --numstat HEAD^1 HEAD -- . ':(exclude)pnpm-lock.yaml' ':(exclude)*.md' \
+            | awk '$1 != "-" { total += $1 + $2 } END { print total + 0 }')
+          echo "Changed lines: $changed (limit $LIMIT)"
+          if [ "$changed" -gt "$LIMIT" ]; then
+            echo "::error::This pull request changes $changed lines; the limit is $LIMIT. Split it into smaller pull requests (see CONTRIBUTING.md)."
+            exit 1
+          fi
+
   e2e:
     name: Browser integration tests
     runs-on: ubuntu-latest
