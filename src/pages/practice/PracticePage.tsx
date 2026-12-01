@@ -17,6 +17,7 @@ import { RagaAlert, RagaSelector } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
 import { CentsMeter, SwaraDisplay } from '@/features/sur-meter'
 import { DEFAULT_TANPURA, TanpuraControls, useTanpura, type TanpuraSettings } from '@/features/tanpura'
+import { readSetting, writeSetting } from '@/helpers/saved-setting'
 import { usePitch } from '@/hooks/usePitch'
 import './practice.css'
 
@@ -25,40 +26,28 @@ const TANPURA_STORAGE_KEY = 'music-companion.tanpura'
 
 function loadSavedTanpura(): TanpuraSettings {
   try {
-    const saved = JSON.parse(localStorage.getItem(TANPURA_STORAGE_KEY) ?? 'null') as Partial<TanpuraSettings> | null
+    const saved = JSON.parse(readSetting(TANPURA_STORAGE_KEY) ?? 'null') as Partial<TanpuraSettings> | null
     return { ...DEFAULT_TANPURA, ...saved }
   } catch {
-    return DEFAULT_TANPURA
+    return DEFAULT_TANPURA // saved value was not valid JSON
   }
 }
 
 function loadSavedRaga(): Raga {
-  try {
-    return ragaById(localStorage.getItem(RAGA_STORAGE_KEY) ?? '') ?? YAMAN
-  } catch {
-    return YAMAN
-  }
+  return ragaById(readSetting(RAGA_STORAGE_KEY) ?? '') ?? YAMAN
 }
 
 export function PracticePage() {
   const [raga, setRagaState] = useState<Raga>(loadSavedRaga)
   const setRaga = (next: Raga) => {
     setRagaState(next)
-    try {
-      localStorage.setItem(RAGA_STORAGE_KEY, next.id)
-    } catch {
-      /* selection lasts for this page load */
-    }
+    writeSetting(RAGA_STORAGE_KEY, next.id)
   }
   const [sa, setSa] = useState<SaSetting>(DEFAULT_SA)
   const [tanpuraSettings, setTanpuraSettingsState] = useState<TanpuraSettings>(loadSavedTanpura)
   const setTanpuraSettings = (next: TanpuraSettings) => {
     setTanpuraSettingsState(next)
-    try {
-      localStorage.setItem(TANPURA_STORAGE_KEY, JSON.stringify(next))
-    } catch {
-      /* settings last for this page load */
-    }
+    writeSetting(TANPURA_STORAGE_KEY, JSON.stringify(next))
   }
   const saHz = useMemo(() => saToHz(sa), [sa])
 
