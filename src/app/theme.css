@@ -9,7 +9,9 @@
  * restyle screens that still use the old stylesheet. It is switched on when
  * the last feature has moved onto the UI kit.
  */
-@layer theme, base, components, utilities;
+/* `legacy` holds the stylesheets from before the UI kit. It sits below
+   `utilities`, so a kit component's classes win over the old element rules. */
+@layer theme, base, legacy, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 

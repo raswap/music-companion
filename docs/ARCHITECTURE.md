@@ -116,8 +116,21 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
   Layout, typography and controls come from `@/components`. The one
   exception is a drawing surface (`<canvas>`, `<svg>`) inside the feature
   component that owns it.
-- Only `src/components/` imports the primitive library. Everything else
-  goes through the kit, so the primitives stay swappable.
+- Inside the kit, each component is one file in `src/components/ui/`
+  and `src/components/index.ts` is the only way in. To add one, run
+  `pnpm dlx shadcn@latest add <name>` (settings are in
+  `components.json`), then make it ours: replace every raw value and
+  default Tailwind colour with a token, import `cn` from `../lib/cn`
+  and drop the `cn` package the tool installs, keep only the variants a
+  feature needs today, and export it from the index.
+- `cn` joins class names and resolves conflicts, so a caller's
+  `className` overrides a kit default. It has to be told about token
+  names Tailwind does not ship; a test fails when one is missing.
+- Until a feature has moved onto the kit, its old styles live in the
+  `legacy` cascade layer, below the kit's classes.
+- Only `src/components/` imports the primitive library (lint rejects it
+  elsewhere). Everything else goes through the kit, so the primitives
+  stay swappable.
 - Add kit components when a feature needs them, a few per pull request.
 - Chosen over Mantine for long-term control: no forced migrations, a
   design system we own, and a kit that matches the index-only module
@@ -218,8 +231,8 @@ One small pull request per step, each leaving `main` working:
    owns its saved settings, and the cross-feature wiring lives in the
    practice page's hooks.
 4. Tailwind and shadcn/ui setup, with every token category from "Design
-   tokens" defined in `src/app/theme.css`. Done so far: Tailwind and the
-   token file. Still to do: shadcn/ui setup with the first kit components,
-   and a CI guard against raw values.
+   tokens" defined in `src/app/theme.css`. Done so far: Tailwind, the
+   token file, and the kit set up with Button, Heading and Text. Still to
+   do: a CI guard against raw values.
 5. Kit components and one feature at a time moved onto them, removing raw
    HTML elements and the global stylesheet.

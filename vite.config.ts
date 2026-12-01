@@ -32,5 +32,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Stylesheets are empty in tests, except one imported as text ("?raw").
+    css: { include: /\?raw$/ },
   },
 })

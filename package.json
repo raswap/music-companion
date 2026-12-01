@@ -21,11 +21,14 @@
     "check:detection": "node scripts/experiments/drone-bleed.mjs --check"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@fontsource/hind": "5.3.0",
     "@fontsource/yatra-one": "5.3.0",
+    "clsx": "2.1.1",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "3.7.2"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
