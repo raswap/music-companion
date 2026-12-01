@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
@@ -7,6 +8,10 @@ export default defineConfig({
   // Served from the site root in development; CI sets VITE_BASE to
   // "/<repository>/" for GitHub Pages.
   base: process.env.VITE_BASE ?? '/',
+  resolve: {
+    // "@/..." is src/...; used to import across page, feature and global boundaries.
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   plugins: [
     react(),
     {
