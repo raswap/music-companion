@@ -59,6 +59,19 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 - [ ] Browser tests cover Chromium only; add Firefox and WebKit page-load
       checks when cross-browser work starts.
 
+## 2b. Security (P2)
+
+Pipeline checks are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [ ] In the repository settings, turn on secret scanning with push
+      protection, and Dependabot alerts (Settings, Code security).
+- [ ] Protect `main`: require a pull request and the CI checks to pass
+      before merging (Settings, Branches).
+- [ ] Add a Content-Security-Policy meta tag that limits the app to its own
+      origin (scripts, worklet, audio files), then verify in all browsers.
+- [ ] Pin third-party actions to commit SHAs once Dependabot is managing
+      them.
+
 ## 3. Detection quality (P2)
 
 - [ ] Accuracy harness: run the detector over recordings of a trained singer
@@ -142,3 +155,5 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [x] Engineering rules: 500-line file limit enforced by lint, SOLID, DRY,
       YAGNI (CONTRIBUTING.md, loaded by CLAUDE.md).
 - [x] Browser integration tests (Playwright) and CI workflow.
+- [x] Security checks in CI: dependency audit, dependency review, CodeQL,
+      Dependabot updates.
