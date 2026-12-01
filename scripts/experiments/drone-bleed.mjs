@@ -3,6 +3,7 @@
 //
 //   node scripts/experiments/drone-bleed.mjs [tanpura file] [saHz]
 //   SCENARIO=mismatch node scripts/experiments/drone-bleed.mjs   (harder acoustics, see below)
+//   node scripts/experiments/drone-bleed.mjs --check   (CI: fail if accuracy regresses)
 //
 // Builds a synthetic sung phrase with exact ground-truth pitch (vibrato, meend,
 // formants, breath noise) on the tanpura's Sa, passes the tanpura through a
@@ -20,8 +21,10 @@ const require = createRequire(import.meta.resolve('pitchy'))
 const FFT = require('fft.js')
 
 const SR = 48000
-const file = process.argv[2] ?? 'public/tanpura/tanpura-cs3-sankalp.mp3'
-const SA = Number(process.argv[3] ?? 138.8)
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
+const CHECK = process.argv.includes('--check')
+const file = args[0] ?? 'public/tanpura/tanpura-cs3-sankalp.mp3'
+const SA = Number(args[1] ?? 138.8)
 
 // ---------- deterministic RNG ----------
 let seed = 12345
@@ -359,3 +362,32 @@ for (const metric of ['OA', 'RPA', 'VFA']) {
 }
 console.log(`\nscenario: ${scenario}`)
 console.log(`tanpura: ${file}, Sa ${SA} Hz; frames ${N}/${HOP} @ ${SR} Hz; ${SECONDS}s phrase; first ${CAL_SECONDS}s used for calibration`)
+
+// ---------- regression thresholds (CI) ----------
+// Overall accuracy floors, a few points under the measured values, so a real
+// regression fails the build while small numeric differences do not.
+if (CHECK) {
+  const floors = [
+    ['current detector (2048)', 'clean', 97],
+    ['current detector (2048)', 20, 80],
+    ['reference subtraction', 10, 94],
+    ['reference subtraction', 5, 92],
+    ['reference subtraction', 0, 80],
+  ]
+  const ceilings = [['reference subtraction', 5, 5]] // false alarms in silence
+  let failed = false
+  console.log('\nchecks')
+  for (const [name, vdr, min] of floors) {
+    const got = results[name][vdr].OA
+    const ok = got >= min
+    failed ||= !ok
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name} @ ${vdr}: overall accuracy ${got.toFixed(1)}% (floor ${min}%)`)
+  }
+  for (const [name, vdr, max] of ceilings) {
+    const got = results[name][vdr].VFA
+    const ok = got <= max
+    failed ||= !ok
+    console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${name} @ ${vdr}: false alarms ${got.toFixed(1)}% (ceiling ${max}%)`)
+  }
+  process.exit(failed ? 1 : 0)
+}

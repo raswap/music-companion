@@ -13,13 +13,13 @@ drone instead of the singer, even with the "Cancel tanpura bleed" switch
    we shipped therefore does nothing useful in Chrome.
 2. **The current detector needs the voice 15 to 20 dB louder than the
    bleed.** In simulation its accuracy falls from 100% to about 50% when the
-   voice is 5 dB above the drone at the microphone and to about 25% when
+   voice is 5 dB above the drone at the microphone and to about 30% when
    they are equal. On a laptop, whose speakers sit a hand's width from the
    mic, equal levels are normal.
 3. **We can cancel the drone ourselves, better than a generic canceller
    could, because the app knows exactly what it is playing.** Subtracting a
    prediction of the bleed from each frame's spectrum before pitch detection
-   keeps accuracy at 97% at +5 dB and 85 to 91% at equal levels, with almost
+   keeps accuracy at 97 to 98% at +5 dB and 85 to 91% at equal levels, with almost
    no false readings in silence. That is roughly 15 dB of extra tolerance
    and works in every browser.
 4. **Headphones remain the only complete fix** and should be the stated
@@ -81,6 +81,8 @@ subtraction possible.
 ## Experiment
 
 `scripts/experiments/drone-bleed.mjs` (run from the repo root; needs ffmpeg).
+CI runs it with `--check` (`pnpm check:detection`) and fails if accuracy
+drops below floors set a few points under the figures here.
 
 - **Voice:** a synthetic sung Yaman phrase on the tanpura's Sa with exact
   ground-truth pitch: meend between notes, vibrato, slow drift, an /a/
@@ -106,33 +108,33 @@ Methods:
 
 | Voice vs drone at mic | clean | +20 dB | +10 dB | +5 dB | 0 dB | -5 dB |
 | --- | --- | --- | --- | --- | --- | --- |
-| Current detector | 100 | 94 | 83 | 55 | 25 | 22 |
-| String gate | 100 | 99 | 89 | 54 | 26 | 25 |
-| Static subtraction | 97 | 84 | 83 | 76 | 69 | 30 |
-| **Reference subtraction** | 97 | 98 | 98 | **97** | **88** | 51 |
+| Current detector | 100 | 87 | 80 | 48 | 32 | 21 |
+| String gate | 100 | 100 | 93 | 51 | 26 | 25 |
+| Static subtraction | 97 | 87 | 86 | 83 | 76 | 36 |
+| **Reference subtraction** | 97 | 99 | 98 | **98** | **88** | 46 |
 
 ### False alarms in silence (%)
 
 | | clean | +20 dB and below |
 | --- | --- | --- |
-| Current detector | 0 | 24 to 26 |
+| Current detector | 0 | 49 to 50 |
 | String gate | 0 | 0 |
-| Static subtraction | 5 | 58 |
-| **Reference subtraction** | 5 | **1** |
+| Static subtraction | 5 | 45 to 47 |
+| **Reference subtraction** | 5 | **0** |
 
 ### Robustness of reference subtraction
 
 | Scenario | +5 dB | 0 dB | -5 dB |
 | --- | --- | --- | --- |
-| Fixed room (above) | 97 | 88 | 51 |
+| Fixed room (above) | 98 | 88 | 46 |
 | Speaker soft-clipping, and the room response changes after calibration | 97 | 85 | 49 |
 | Different tanpura (Raga Junglism C#, local set) | 98 | 91 | 42 |
 
 Reading the tables:
 
 - The current detector is fine with headphones and collapses once the
-  bleed is within about 10 dB of the voice. The 25% false-alarm rate is the
-  "it hears the tanpura as me" symptom.
+  bleed is within about 10 dB of the voice. The false-alarm rate, 40 to 50%
+  depending on the room, is the "it hears the tanpura as me" symptom.
 - The string gate removes the false alarms cheaply but does nothing for
   accuracy while singing.
 - Static subtraction recovers pitch but cannot tell plucks from a voice,

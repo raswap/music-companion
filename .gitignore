@@ -26,3 +26,8 @@ dist-ssr
 # Local tanpura playground (not licensed for redistribution)
 public/tanpura/local/
 .cache/
+
+# Playwright
+e2e/.fixtures/
+test-results/
+playwright-report/

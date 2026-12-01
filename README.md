@@ -29,11 +29,24 @@ and allow microphone access. Press **Play** under Tanpura for the drone.
 Other scripts:
 
 ```bash
-pnpm test          # unit tests
-pnpm typecheck     # tsc
-pnpm lint          # oxlint
-pnpm build         # production build to dist/
+pnpm test            # unit tests
+pnpm typecheck       # tsc
+pnpm lint            # oxlint, including the 500-line file limit
+pnpm build           # production build to dist/
+pnpm e2e             # browser tests against the build (run pnpm build first)
+pnpm check:detection # detection accuracy simulation (needs ffmpeg)
 ```
+
+Engineering rules (500-line file limit, SOLID, DRY, YAGNI) are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## CI and deployment
+
+GitHub Actions runs three jobs on every pull request and on `main`:
+typecheck, lint, unit tests and build; browser integration tests in headless
+Chromium with a generated recording as the microphone; and the detection
+accuracy simulation. When all three pass on `main`, the build is deployed to
+GitHub Pages at `https://raswap.github.io/music-companion/`.
 
 ## Project layout
 

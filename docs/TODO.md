@@ -30,14 +30,34 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 ## 2. Getting it to students (P1)
 
 - [ ] Merge pull request #1 into `main`.
-- [ ] GitHub Actions: typecheck, lint, test and build on every push.
-- [ ] Deploy to GitHub Pages (or Vercel/Netlify) on merge to `main`.
+- [x] GitHub Actions: typecheck, lint, unit tests, build, browser
+      integration tests and the detection simulation on every pull request.
+- [ ] Switch on GitHub Pages (Settings, Pages, source "GitHub Actions") so
+      the deploy job can publish `main`.
 - [ ] Offline support: service worker that caches the app shell and the
       tanpura files after first load (PRD section 8).
 - [ ] Short "how to practise with this" page for students: allow the mic,
       pick the input device, set Sa, headphones.
 - [ ] Pilot: five students from the guru's class use it for a week and rate
       it (PRD section 10). Prepare a five-question feedback form.
+
+## 2a. Code health (P2)
+
+Rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [ ] DRY: the "read a saved setting, fall back on error, write it back"
+      pattern is repeated for raga, tanpura settings, microphone device and
+      echo cancellation. Extract one small storage helper.
+- [ ] DRY: `scripts/experiments/drone-bleed.mjs` re-implements audio
+      decoding and the detector settings that exist in `scripts/lib/` and
+      `src/audio/`. Share them when the subtraction is ported into the app.
+- [ ] YAGNI: remove exports nothing uses (for example `isAudioSupported`)
+      and review `Raga` fields the app does not read yet (aroha, avaroha,
+      vadi, samvadi) against the phrase-rules item below.
+- [ ] SOLID: `App.tsx` owns persistence, raga state and varjit detection as
+      well as layout. Move the first three into hooks.
+- [ ] Browser tests cover Chromium only; add Firefox and WebKit page-load
+      checks when cross-browser work starts.
 
 ## 3. Detection quality (P2)
 
@@ -119,3 +139,6 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
       studio recording guide, tanpura bleed into the microphone.
 - [x] Pitch library licence confirmed (Pitchy, MIT).
 - [x] Repository licence: all rights reserved, copyright raswap.
+- [x] Engineering rules: 500-line file limit enforced by lint, SOLID, DRY,
+      YAGNI (CONTRIBUTING.md, loaded by CLAUDE.md).
+- [x] Browser integration tests (Playwright) and CI workflow.

@@ -22,16 +22,19 @@ export interface TanpuraSettings {
  * singer's Sa. Sources and licences are listed in public/tanpura/LICENSES.md.
  * With no entries the synthesized drone is used.
  */
+/** Site base path, "/" in development and "/<repository>/" on GitHub Pages. */
+const BASE = import.meta.env.BASE_URL
+
 export const TANPURA_SAMPLES: readonly TanpuraSample[] = [
-  { url: '/tanpura/tanpura-cs3-sankalp.mp3', saHz: 138.8, label: 'Acoustic tanpura (recorded in C#)' },
-  { url: '/tanpura/tanpura-ds3-kaczinski.mp3', saHz: 155.4, label: '8-string tambura (recorded in D#)' },
-  { url: '/tanpura/tanpura-e3-iluppai.mp3', saHz: 161.9, label: 'Flat tanpura (recorded in E)' },
+  { url: `${BASE}tanpura/tanpura-cs3-sankalp.mp3`, saHz: 138.8, label: 'Acoustic tanpura (recorded in C#)' },
+  { url: `${BASE}tanpura/tanpura-ds3-kaczinski.mp3`, saHz: 155.4, label: '8-string tambura (recorded in D#)' },
+  { url: `${BASE}tanpura/tanpura-e3-iluppai.mp3`, saHz: 161.9, label: 'Flat tanpura (recorded in E)' },
 ]
 
 export const AUTO_INSTRUMENT = 'auto'
 export const SET_PREFIX = 'set:'
 /** Optional, gitignored manifest written by scripts/fetch-local-tanpura.mjs. */
-export const LOCAL_MANIFEST_URL = '/tanpura/local/manifest.json'
+export const LOCAL_MANIFEST_URL = `${BASE}tanpura/local/manifest.json`
 
 export const DEFAULT_TANPURA: TanpuraSettings = {
   firstString: 'P',
@@ -87,11 +90,17 @@ export function instrumentOptions(samples: readonly TanpuraSample[]): Instrument
 }
 
 async function loadLocalSamples(): Promise<TanpuraSample[]> {
+  // The playground is a development aid; production builds never look for it.
+  if (!import.meta.env.DEV) return []
   try {
     const res = await fetch(LOCAL_MANIFEST_URL, { cache: 'no-store' })
     if (!res.ok) return []
     const list = (await res.json()) as TanpuraSample[]
-    return Array.isArray(list) ? list.filter((s) => typeof s.url === 'string' && s.saHz > 0) : []
+    if (!Array.isArray(list)) return []
+    return list
+      .filter((s) => typeof s.url === 'string' && s.saHz > 0)
+      // Manifest urls are written from the site root; re-root them under the base path.
+      .map((s) => ({ ...s, url: s.url.startsWith('/') ? BASE + s.url.slice(1) : s.url }))
   } catch {
     return []
   }
