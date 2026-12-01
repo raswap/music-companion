@@ -1,6 +1,6 @@
 # Tanpura samples
 
-Drop recorded tanpura loops here and register them in `src/hooks/useTanpura.ts`
+Drop recorded tanpura loops here and register them in `src/features/tanpura/data/samples.ts`
 (`TANPURA_SAMPLES`). Each entry needs the file URL and the frequency of Sa as
 recorded, for example:
 

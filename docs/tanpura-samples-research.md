@@ -102,7 +102,7 @@ ffmpeg -ss START -t 50 -i preview.mp3 \
 ```
 
 Then measure Sa on the output with the app's detector and record it as
-`saHz` in `src/features/tanpura/hooks/useTanpura.ts`. The player crossfades 0.4 s at the loop
+`saHz` in `src/features/tanpura/data/samples.ts`. The player crossfades 0.4 s at the loop
 boundary, so cuts only need to avoid landing on a pluck.
 
 ## Consistency across keys
