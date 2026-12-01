@@ -10,66 +10,8 @@
  *     pluck envelopes. It is clearly artificial but good enough to practise with.
  */
 
-export type FirstString = 'P' | 'm' | 'N'
-
-export interface TanpuraSample {
-  url: string
-  /** Frequency of madhya Sa as recorded in the sample, measured, not nominal. */
-  saHz: number
-  /** Short label for the UI, e.g. "C#3 acoustic". */
-  label?: string
-  /** Recordings of one instrument in several keys share a set id. */
-  set?: string
-  setLabel?: string
-  /** Which string the first (leftmost) string is tuned to in this recording. */
-  firstString?: FirstString
-}
-
-/**
- * Playback rate that brings a sample recorded at `sampleSaHz` to `targetSaHz`,
- * folded into the range [1/sqrt(2), sqrt(2)] (within six semitones) by octave
- * steps. A tanpura an octave below the singer's Sa is still a Sa-Pa drone in
- * the right key, whereas a seven-semitone pitch shift sounds like a toy.
- */
-export function playbackRateFor(targetSaHz: number, sampleSaHz: number): number {
-  let rate = targetSaHz / sampleSaHz
-  const upper = Math.SQRT2
-  while (rate > upper) rate /= 2
-  while (rate < 1 / upper) rate *= 2
-  return rate
-}
-
-/** Absolute pitch-shift distance in semitones after octave folding. */
-export function shiftSemitones(targetSaHz: number, sampleSaHz: number): number {
-  return Math.abs(12 * Math.log2(playbackRateFor(targetSaHz, sampleSaHz)))
-}
-
-/** Pick the sample needing the smallest pitch shift, or undefined when none. */
-export function nearestSample<T extends TanpuraSample>(samples: readonly T[], saHz: number): T | undefined {
-  let best: T | undefined
-  let bestShift = Infinity
-  for (const s of samples) {
-    const shift = shiftSemitones(saHz, s.saHz)
-    if (shift < bestShift) {
-      best = s
-      bestShift = shift
-    }
-  }
-  return best
-}
-
-export interface TanpuraOptions {
-  saHz: number
-  firstString: FirstString
-  /** 0..1 */
-  volume: number
-  /** Optional recorded loop; synth fallback is used when absent or failing to load. */
-  sample?: TanpuraSample
-  /** Crossfade length in seconds for sample looping. */
-  crossfadeSeconds?: number
-  /** High-shelf gain in dB above 2.5 kHz, -18..+6. 0 is flat. */
-  brightness?: number
-}
+import { playbackRateFor } from '../helpers/playback'
+import type { FirstString, TanpuraOptions } from '../types'
 
 /** Ratio of the first (leftmost) string relative to madhya Sa; all are mandra. */
 const FIRST_STRING_RATIO: Record<FirstString, number> = {

@@ -1,5 +1,4 @@
-import type { FirstString } from '../services/tanpura'
-import type { TanpuraSample } from '../services/tanpura'
+import type { FirstString, TanpuraSample } from '../types'
 import { instrumentOptions, type ActiveSample, type TanpuraSettings } from '../hooks/useTanpura'
 
 interface Props {
