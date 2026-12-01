@@ -48,6 +48,32 @@ pnpm check:detection # detection accuracy simulation (needs ffmpeg)
 CI runs the same commands on every pull request and on `main`, and deploys
 `main` to GitHub Pages only when all of them pass.
 
+## Security
+
+CI runs these on every pull request and on `main`:
+
+- **Dependency audit** (`pnpm audit --audit-level=high`): fails on a known
+  high or critical vulnerability anywhere in the lockfile, and blocks the
+  deploy.
+- **Dependency review:** fails a pull request that introduces a dependency
+  with a known high or critical vulnerability.
+- **CodeQL:** static analysis of the TypeScript and JavaScript sources with
+  the extended security queries, also run weekly. Findings appear under
+  the repository's Security tab.
+- **Dependabot** opens weekly pull requests for dependency and action
+  updates.
+
+Rules for contributors:
+
+- Never commit secrets, tokens or personal data. The app has no backend
+  and needs none.
+- No audio leaves the device (PRD section 8). Do not add network calls
+  that carry microphone data or anything derived from it.
+- Add a dependency only when it earns its place, and check its licence
+  (MIT or Apache 2.0 preferred, no GPL) and maintenance first.
+- Workflows keep least-privilege `permissions` and do not persist
+  credentials in checkouts.
+
 ## Tests
 
 - Pure logic in `src/music/` and sample selection gets unit tests next to
