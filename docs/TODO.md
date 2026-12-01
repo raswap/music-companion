@@ -1,0 +1,144 @@
+# To-do list
+
+Open work for the Music Companion PoC, in priority order within each
+section. Each item links to the document that explains it. Tick items off
+here as they land. Last updated: 1 December 2026.
+
+Legend: **P1** blocks real practice or student testing, **P2** needed for
+the PoC's success metrics, **P3** improvement, **Later** beyond the PoC.
+
+## 1. Hearing the singer over the tanpura (P1)
+
+Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
+
+- [ ] Show "use headphones for best results" next to the tanpura controls,
+      with the tip to keep the built-in mic as input.
+- [ ] Stopgap string gate: ignore Sa and Pa readings that are no louder than
+      the measured bleed, so the drone is not shown as the singer in pauses.
+- [ ] Relabel the "Cancel tanpura bleed" switch honestly: plain browser echo
+      cancellation does not cancel Web Audio output in Chrome.
+- [ ] Bleed subtraction in the detector: feed the tanpura output into the
+      capture worklet as a second input, learn the bleed transfer when the
+      tanpura starts and whenever no voice is present, subtract before pitch
+      detection. Port from `scripts/experiments/drone-bleed.mjs`.
+- [ ] Try `echoCancellation: "all"` in Chrome 141+ behind a guard that falls
+      back if the track ends or goes silent within a second; explain the
+      macOS System Audio Recording permission.
+- [ ] Real-hardware test on a MacBook with speakers at three volumes; record
+      the results in the research doc.
+
+## 2. Getting it to students (P1)
+
+- [ ] Merge pull request #1 into `main`.
+- [x] GitHub Actions: typecheck, lint, unit tests, build, browser
+      integration tests and the detection simulation on every pull request.
+- [ ] Switch on GitHub Pages (Settings, Pages, source "GitHub Actions") so
+      the deploy job can publish `main`.
+- [ ] Offline support: service worker that caches the app shell and the
+      tanpura files after first load (PRD section 8).
+- [ ] Short "how to practise with this" page for students: allow the mic,
+      pick the input device, set Sa, headphones.
+- [ ] Pilot: five students from the guru's class use it for a week and rate
+      it (PRD section 10). Prepare a five-question feedback form.
+
+## 2a. Code health (P2)
+
+Rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+- [ ] DRY: the "read a saved setting, fall back on error, write it back"
+      pattern is repeated for raga, tanpura settings, microphone device and
+      echo cancellation. Extract one small storage helper.
+- [ ] DRY: `scripts/experiments/drone-bleed.mjs` re-implements audio
+      decoding and the detector settings that exist in `scripts/lib/` and
+      `src/audio/`. Share them when the subtraction is ported into the app.
+- [ ] YAGNI: remove exports nothing uses (for example `isAudioSupported`)
+      and review `Raga` fields the app does not read yet (aroha, avaroha,
+      vadi, samvadi) against the phrase-rules item below.
+- [ ] SOLID: `App.tsx` owns persistence, raga state and varjit detection as
+      well as layout. Move the first three into hooks.
+- [ ] Browser tests cover Chromium only; add Firefox and WebKit page-load
+      checks when cross-browser work starts.
+
+## 3. Detection quality (P2)
+
+- [ ] Accuracy harness: run the detector over recordings of a trained singer
+      with annotated swaras and report the score. Target is 90% (PRD section
+      10). Candidate material: the CC BY alap and bandish recordings by
+      sankalp on Freesound, listed in
+      [tanpura-samples-research.md](tanpura-samples-research.md).
+- [ ] Tune the clarity threshold, silence gate and the 200 ms hold against
+      real singing, including meend and gamak (PRD section 11).
+- [ ] Measure end-to-end latency from voice to display; target about 100 ms
+      (PRD section 8). The bleed-subtraction frame adds roughly 40 ms.
+- [ ] Stop re-rendering React on every audio frame; draw the pitch tape from
+      a ref on animation frames. Matters on phones.
+- [ ] Noise gate for traffic and fan noise (PRD section 11).
+- [ ] Fallback or clear message for browsers without AudioWorklet.
+
+## 4. Tanpura sound (P2)
+
+Background: [tanpura-samples-research.md](tanpura-samples-research.md),
+[recording-guide/](recording-guide/README.md).
+
+- [ ] Email George Howlett (Raga Junglism) for permission to bundle the
+      12-key Sa-Pa and Sa-Ma sets, with credit. Until then they stay in the
+      gitignored local playground.
+- [ ] Studio session following the recording guide: per-string samples and
+      loops in four keys, with a written rights agreement.
+- [ ] Sampler engine: play per-string samples from a sequencer so pluck
+      tempo, pattern (5-beat, 6-beat) and first-string tuning become
+      controls and there is no loop seam. Depends on the studio session.
+- [ ] First-string choice with the bundled recordings: Ma and Ni currently
+      change the sound only for the synth and the local Sa-Ma set. Either
+      hide the option when no matching recording exists or say so.
+- [ ] Replace the three bundled MP3s, cut from Freesound previews, with cuts
+      from the lossless originals (needs a free Freesound account).
+- [ ] Optional: loop-length choice and a light room reverb.
+- [ ] Parked: the GPL "Tambura" physical model. Timbre judged not good
+      enough and the licence conflicts with a commercial product.
+
+## 5. Ragas and feedback (P2 to P3)
+
+- [ ] Confirm the just-intonation ratio table with the guru, in particular
+      tivra Ma (45/32 or 64/45) and komal Ni (9/5 or 16/9).
+- [ ] Aroha and avaroha checking and pakad recognition (PRD section 7.4).
+      First case: Pa in Todi, which is skipped in aroha.
+- [ ] More ragas: Bhupali, Bihag, Bhairav, Bageshree (PRD phase 2). Each is a
+      definition plus hints in `src/music/ragas.ts`.
+- [ ] Pitch tape: fix label overlap where swaras sit close together; show
+      only the octave being sung.
+- [ ] Session summary: time in tune, most frequent slips.
+
+## 6. Browsers and devices (P2)
+
+- [ ] Test Safari on macOS and iOS: audio start on user gesture, worklet
+      loading, mic permission, device switching.
+- [ ] Test Firefox desktop and Chrome on Android.
+- [ ] Check the phone layout now that the mic and tanpura panels have grown.
+
+## 7. Later phases (from the PRD)
+
+- [ ] Voice companion: streaming speech-to-text, LLM and text-to-speech.
+- [ ] Native mobile apps with native audio modules.
+- [ ] Teacher dashboard, accounts, subscriptions.
+- [ ] Automatic raga identification from free singing.
+
+## Done
+
+- [x] Project scaffold: pnpm, Vite, React, TypeScript, tests, lint.
+- [x] Sa selection with fine tuning and capture from voice.
+- [x] Real-time swara detection with saptak and cents deviation.
+- [x] Ragas Yaman and Todi with out-of-raga hints; raga selector.
+- [x] Feedback UI: swara readout, cents meter, 10-second pitch tape.
+- [x] Microphone device selector and input level meter.
+- [x] Tanpura with three CC0 recordings, octave-folded pitch shift,
+      instrument selector, brightness control, synth fallback.
+- [x] Sample tooling: Sa measurement and speech check
+      (`scripts/sample-check.mjs`), local playground fetcher.
+- [x] Research: open tanpura sources, how iTanpura sources its sound,
+      studio recording guide, tanpura bleed into the microphone.
+- [x] Pitch library licence confirmed (Pitchy, MIT).
+- [x] Repository licence: all rights reserved, copyright raswap.
+- [x] Engineering rules: 500-line file limit enforced by lint, SOLID, DRY,
+      YAGNI (CONTRIBUTING.md, loaded by CLAUDE.md).
+- [x] Browser integration tests (Playwright) and CI workflow.

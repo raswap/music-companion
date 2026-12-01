@@ -1,0 +1,29 @@
+import fs from 'node:fs'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vitest/config'
+
+// https://vite.dev/config/
+export default defineConfig({
+  // Served from the site root in development; CI sets VITE_BASE to
+  // "/<repository>/" for GitHub Pages.
+  base: process.env.VITE_BASE ?? '/',
+  plugins: [
+    react(),
+    {
+      // public/tanpura/local holds development-only recordings with no
+      // redistribution licence; never let a local build ship them.
+      name: 'exclude-local-tanpura',
+      apply: 'build',
+      closeBundle() {
+        fs.rmSync('dist/tanpura/local', { recursive: true, force: true })
+      },
+    },
+  ],
+  worker: {
+    format: 'es',
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+  },
+})
