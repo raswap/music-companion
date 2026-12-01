@@ -80,7 +80,7 @@ subtraction possible.
 
 ## Experiment
 
-`scripts/experiments/drone-bleed.mjs` (run from the repo root; needs ffmpeg).
+`scripts/experiments/drone-bleed.mjs` (run from the repo root).
 CI runs it with `--check` (`pnpm check:detection`) and fails if accuracy
 drops below floors set a few points under the figures here.
 
@@ -110,14 +110,14 @@ Methods:
 | --- | --- | --- | --- | --- | --- | --- |
 | Current detector | 100 | 87 | 80 | 48 | 32 | 21 |
 | String gate | 100 | 100 | 93 | 51 | 26 | 25 |
-| Static subtraction | 97 | 87 | 86 | 83 | 76 | 36 |
+| Static subtraction | 97 | 87 | 86 | 83 | 75 | 36 |
 | **Reference subtraction** | 97 | 99 | 98 | **98** | **88** | 46 |
 
 ### False alarms in silence (%)
 
 | | clean | +20 dB and below |
 | --- | --- | --- |
-| Current detector | 0 | 49 to 50 |
+| Current detector | 0 | 50 to 51 |
 | String gate | 0 | 0 |
 | Static subtraction | 5 | 45 to 47 |
 | **Reference subtraction** | 5 | **0** |

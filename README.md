@@ -34,7 +34,7 @@ pnpm typecheck       # tsc
 pnpm lint            # oxlint, including the 500-line file limit
 pnpm build           # production build to dist/
 pnpm e2e             # browser tests against the build (run pnpm build first)
-pnpm check:detection # detection accuracy simulation (needs ffmpeg)
+pnpm check:detection # detection accuracy simulation
 ```
 
 Engineering rules (500-line file limit, SOLID, DRY, YAGNI) are in
