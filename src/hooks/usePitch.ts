@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ensureAudioRunning, isMicrophoneSupported } from '../audio/audio-context'
-import { MicrophoneInput, listMicrophones, type MicrophoneDevice } from '../audio/mic'
-import { PitchDetector, rootMeanSquare } from '../audio/pitch-detector'
-import { frequencyToSwara, type SwaraReading } from '../music/swaras'
+import { ensureAudioRunning, isMicrophoneSupported } from '@/services/audio-context'
+import { MicrophoneInput, listMicrophones, type MicrophoneDevice } from '@/services/microphone'
+import { PitchDetector, rootMeanSquare } from '@/services/pitch-detection'
+import { frequencyToSwara, type SwaraReading } from '@/domain'
 
 const FRAME_SIZE = 2048
 const HOP_SIZE = 512

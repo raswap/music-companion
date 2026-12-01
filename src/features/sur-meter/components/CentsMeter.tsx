@@ -1,4 +1,4 @@
-import type { Intonation } from '../music/ragas'
+import type { Intonation } from '@/domain'
 
 interface Props {
   /** Deviation in cents, or null when silent. */

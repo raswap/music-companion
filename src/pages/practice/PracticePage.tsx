@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import './App.css'
-import { CentsMeter } from './components/CentsMeter'
-import { InputLevel } from './components/InputLevel'
-import { MicSelector } from './components/MicSelector'
-import { PitchTape } from './components/PitchTape'
-import { RagaAlert } from './components/RagaAlert'
-import { RagaSelector } from './components/RagaSelector'
-import { SaSelector } from './components/SaSelector'
-import { SwaraDisplay } from './components/SwaraDisplay'
-import { TanpuraControls } from './components/TanpuraControls'
-import { usePitch } from './hooks/usePitch'
-import { DEFAULT_TANPURA, useTanpura, type TanpuraSettings } from './hooks/useTanpura'
-import { NoteStabilizer } from './music/note-stabilizer'
-import { YAMAN, classify, isAllowed, ragaById, type Raga } from './music/ragas'
-import { DEFAULT_SA, saToHz, type SaSetting } from './music/sa'
-import type { SwaraId } from './music/swaras'
+import {
+  DEFAULT_SA,
+  NoteStabilizer,
+  YAMAN,
+  classify,
+  isAllowed,
+  ragaById,
+  saToHz,
+  type Raga,
+  type SaSetting,
+  type SwaraId,
+} from '@/domain'
+import { InputLevel, MicSelector } from '@/features/microphone'
+import { PitchTape } from '@/features/pitch-tape'
+import { RagaAlert, RagaSelector } from '@/features/raga'
+import { SaSelector } from '@/features/sa'
+import { CentsMeter, SwaraDisplay } from '@/features/sur-meter'
+import { DEFAULT_TANPURA, TanpuraControls, useTanpura, type TanpuraSettings } from '@/features/tanpura'
+import { usePitch } from '@/hooks/usePitch'
+import './practice.css'
 
 const RAGA_STORAGE_KEY = 'music-companion.raga'
 const TANPURA_STORAGE_KEY = 'music-companion.tanpura'
@@ -36,7 +40,7 @@ function loadSavedRaga(): Raga {
   }
 }
 
-export default function App() {
+export function PracticePage() {
   const [raga, setRagaState] = useState<Raga>(loadSavedRaga)
   const setRaga = (next: Raga) => {
     setRagaState(next)

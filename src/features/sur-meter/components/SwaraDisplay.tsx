@@ -1,5 +1,4 @@
-import type { Intonation } from '../music/ragas'
-import type { SwaraReading } from '../music/swaras'
+import type { Intonation, SwaraReading } from '@/domain'
 
 interface Props {
   reading: SwaraReading | null

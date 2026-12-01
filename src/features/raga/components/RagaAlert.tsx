@@ -1,5 +1,4 @@
-import type { Raga } from '../music/ragas'
-import { SWARA_BY_ID, type SwaraId } from '../music/swaras'
+import { SWARA_BY_ID, type Raga, type SwaraId } from '@/domain'
 
 interface Props {
   raga: Raga
