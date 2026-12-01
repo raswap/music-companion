@@ -56,9 +56,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       layering) in `src/app/theme.css`.
 - [ ] UI kit step 5: kit components, then one feature at a time moved onto
       them until no raw HTML elements remain in pages and features.
-- [ ] DRY: the "read a saved setting, fall back on error, write it back"
-      pattern is repeated for raga, tanpura settings, microphone device and
-      echo cancellation. Extract one small storage helper.
+- [x] DRY: the "read a saved setting, fall back on error, write it back"
+      pattern was repeated for raga, tanpura settings, microphone device and
+      echo cancellation. Now one helper, `src/helpers/saved-setting.ts`.
 - [ ] DRY: `scripts/experiments/drone-bleed.mjs` re-implements audio
       decoding and the detector settings that exist in `scripts/lib/` and
       `src/services/`. Share them when the subtraction is ported into the app.

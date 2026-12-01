@@ -3,6 +3,7 @@ import { ensureAudioRunning, isMicrophoneSupported } from '@/services/audio-cont
 import { MicrophoneInput, listMicrophones, type MicrophoneDevice } from '@/services/microphone'
 import { PitchDetector, rootMeanSquare } from '@/services/pitch-detection'
 import { frequencyToSwara, type SwaraReading } from '@/domain'
+import { readSetting, writeSetting } from '@/helpers/saved-setting'
 
 const FRAME_SIZE = 2048
 const HOP_SIZE = 512
@@ -10,21 +11,13 @@ export const HISTORY_SECONDS = 10
 const DEVICE_STORAGE_KEY = 'music-companion.micDeviceId'
 const AEC_STORAGE_KEY = 'music-companion.micEchoCancellation'
 
+/** On unless the singer turned it off. */
 function loadSavedEchoCancellation(): boolean {
-  try {
-    const v = localStorage.getItem(AEC_STORAGE_KEY)
-    return v === null ? true : v === 'true'
-  } catch {
-    return true
-  }
+  return readSetting(AEC_STORAGE_KEY) !== 'false'
 }
 
 function loadSavedDevice(): string {
-  try {
-    return localStorage.getItem(DEVICE_STORAGE_KEY) ?? ''
-  } catch {
-    return ''
-  }
+  return readSetting(DEVICE_STORAGE_KEY) ?? ''
 }
 
 export interface PitchPoint {
@@ -150,11 +143,7 @@ export function usePitch(saHz: number) {
     async (id: string) => {
       deviceRef.current = id
       setDeviceIdState(id)
-      try {
-        localStorage.setItem(DEVICE_STORAGE_KEY, id)
-      } catch {
-        /* storage unavailable; selection lasts for this page load */
-      }
+      writeSetting(DEVICE_STORAGE_KEY, id)
       if (micRef.current?.running) {
         stop()
         await start()
@@ -170,11 +159,7 @@ export function usePitch(saHz: number) {
     async (on: boolean) => {
       aecRef.current = on
       setEchoCancellationState(on)
-      try {
-        localStorage.setItem(AEC_STORAGE_KEY, String(on))
-      } catch {
-        /* setting lasts for this page load */
-      }
+      writeSetting(AEC_STORAGE_KEY, String(on))
       if (micRef.current?.running) {
         stop()
         await start()
