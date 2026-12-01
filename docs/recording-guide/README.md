@@ -128,7 +128,7 @@ Keys as note name and octave (g#2, b2, d3, f3). Tunings: pa, ma, ni, kni.
    so round-robins match.
 4. Encode: MP3 160 kbps for loops, and for plucks either MP3 or, when the
    sampler engine lands, 48 kHz Opus. Keep the WAV masters in cold storage.
-5. Register in `src/hooks/useTanpura.ts` with the measured Sa, and add the
+5. Register in `src/features/tanpura/data/samples.ts` with the measured Sa, and add the
    source and licence line to `public/tanpura/LICENSES.md`.
 
 ## 9. Rights

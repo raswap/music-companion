@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { TanpuraSample } from '../types'
-import { AUTO_INSTRUMENT, DEFAULT_TANPURA, TANPURA_SAMPLES, instrumentOptions, pickSample } from './useTanpura'
+import { DEFAULT_TANPURA, TANPURA_SAMPLES } from '../data/samples'
+import { AUTO_INSTRUMENT, instrumentOptions, pickSample } from './instruments'
 
 const local: TanpuraSample[] = [
   { url: '/l/a2.mp3', saHz: 110, label: 'Set A', set: 'rj', setLabel: 'RJ Sa-Pa', firstString: 'P' },
