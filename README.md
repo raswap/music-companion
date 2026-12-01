@@ -6,7 +6,8 @@ detects the swara you are singing in real time, shows how far you are from
 the ideal pitch in cents, and warns when you sing a note that is varjit
 (forbidden) in the raga. The proof of concept supports ragas Yaman and Todi.
 
-See [docs/PRD.md](docs/PRD.md) for the full product requirements.
+See [docs/PRD.md](docs/PRD.md) for the full product requirements and
+[docs/TODO.md](docs/TODO.md) for open work in priority order.
 
 ## Stack
 
@@ -43,7 +44,7 @@ src/
   hooks/        React hooks wiring the audio engine into component state
   components/   UI: Sa selector, tanpura controls, swara display, cents meter, pitch tape
 public/tanpura/ Recorded tanpura loops (none committed yet; synth fallback is used)
-docs/           Product requirements
+docs/           Product requirements, to-do list, research notes, recording guide
 ```
 
 The `music/` folder has no browser dependencies and is fully unit tested.
