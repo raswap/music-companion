@@ -27,3 +27,12 @@ export interface TanpuraOptions {
   /** High-shelf gain in dB above 2.5 kHz, -18..+6. 0 is flat. */
   brightness?: number
 }
+
+/** One way of producing the drone. The player treats every voice the same. */
+export interface Voice {
+  /** Which playback path this voice is, for display. */
+  readonly kind: 'sample' | 'synth'
+  output: AudioNode
+  start(): void
+  stop(): void
+}
