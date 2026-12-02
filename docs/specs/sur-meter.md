@@ -1,6 +1,6 @@
 # Sur meter
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
@@ -32,8 +32,9 @@ pill and as a `data-state` attribute on its root.
 What the dial shows.
 
 - AC7: With a reading, the dial shows the swara's label in Latin (as in
-  the swara table, for example "Ma♯") and its Devanagari name. In the
-  `paused` and `silent` states it shows neither.
+  the swara table, for example "Ma♯") and its Devanagari name, with a
+  line below the name for a komal swara and a stroke above it for tivra
+  Ma. In the `paused` and `silent` states it shows neither.
 - AC8: With a reading, the saptak and the frequency in hertz to one
   decimal place are shown next to the dial.
 - AC9: In the `in-tune`, `slightly-off` and `off` states the deviation
@@ -90,7 +91,11 @@ For everyone.
 
 ## Depends on
 
-- A Devanagari name for each of the twelve swaras in the swara table
-  (`src/domain/swaras.ts`), added as data before the dial is built.
-  Komal swaras carry the line below and tivra Ma the stroke above, as in
-  Bhatkhande notation.
+- For each of the twelve swaras in the swara table
+  (`src/domain/swaras.ts`), added as data before the dial is built: its
+  Devanagari name as the plain letter, and whether it is shuddh, komal
+  or tivra.
+- The dial draws the komal line and the tivra stroke of Bhatkhande
+  notation itself. The Unicode marks for them are not typed into the
+  name: Yatra One and Hind have no glyphs for those marks, so the
+  browser shows any letter carrying one in a different typeface.
