@@ -107,6 +107,19 @@ describe('describeMeter: hint', () => {
   })
 })
 
+describe('describeMeter: the reading to show', () => {
+  it('AC7: the reading being sung', () => {
+    const sung = reading('M', 4)
+    expect(describeMeter({ listening: true, reading: sung, intonation: INTONATION.IN_TUNE }).reading).toBe(sung)
+    expect(describeMeter({ listening: true, reading: sung, intonation: INTONATION.OUT_OF_RAGA }).reading).toBe(sung)
+  })
+
+  it('AC7: none when paused or silent', () => {
+    expect(describeMeter({ listening: false, reading: reading('G', 4), intonation: INTONATION.IN_TUNE }).reading).toBeNull()
+    expect(describeMeter({ listening: true, reading: null, intonation: null }).reading).toBeNull()
+  })
+})
+
 describe('describeMeter: status text', () => {
   it('AC16: the swara name and the pill text, without the cents value', () => {
     expect(singing('M', 4, INTONATION.IN_TUNE).status).toBe('tivra Ma, in tune')
