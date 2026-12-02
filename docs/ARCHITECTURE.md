@@ -182,7 +182,9 @@ Rules:
   changes.
 - **No raw values in pages, features or kit components:** no hex colours,
   no pixel numbers, no Tailwind arbitrary values such as `text-[13px]` or
-  `bg-[#241c16]`. If a value is missing, add a token.
+  `bg-[#241c16]`. If a value is missing, add a token. `pnpm check:tokens`
+  enforces this in CI ([spec](specs/raw-value-guard.md)); files from
+  before the kit are on its legacy list until they are moved.
 - **Canvas and SVG read tokens** through CSS variables, so drawings follow
   the theme.
 - **One theme today, dark.** Tokens are semantic so that a light theme can
@@ -234,9 +236,8 @@ One small pull request per step, each leaving `main` working:
 3. Done: the tanpura feature is split by responsibility, each feature
    owns its saved settings, and the cross-feature wiring lives in the
    practice page's hooks.
-4. Tailwind and shadcn/ui setup, with every token category from "Design
-   tokens" defined in `src/app/theme.css`. Done so far: Tailwind, the
-   token file, and the kit set up with Button, Heading and Text. Still to
-   do: a CI guard against raw values.
+4. Done: Tailwind and shadcn/ui setup, with every token category from
+   "Design tokens" defined in `src/app/theme.css`, the kit set up with
+   Button, Heading and Text, and a CI guard against raw values.
 5. Kit components and one feature at a time moved onto them, removing raw
    HTML elements and the global stylesheet.

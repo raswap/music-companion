@@ -36,6 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm check:tokens
       - run: pnpm test
       - run: pnpm build
       - name: Upload site for GitHub Pages
