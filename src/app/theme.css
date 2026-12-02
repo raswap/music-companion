@@ -133,22 +133,22 @@
   --shadow-glow-out-of-raga: 0 0 0 4px rgb(255 107 94 / 0.4);
 
   /* ---- Borders ---- */
-  --border-hairline: 1px;
-  --border-thick: 2px;
+  --border-width-hairline: 1px;
+  --border-width-thick: 2px;
 
   /* ---- Motion ---- */
   --ease-*: initial;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.3);
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 400ms;
+  --transition-duration-fast: 120ms;
+  --transition-duration-base: 200ms;
+  --transition-duration-slow: 400ms;
 
   /* ---- Layering ---- */
-  --z-base: 0;
-  --z-sticky: 10;
-  --z-overlay: 40;
-  --z-toast: 50;
+  --z-index-base: 0;
+  --z-index-sticky: 10;
+  --z-index-overlay: 40;
+  --z-index-toast: 50;
 
   /* ---- Breakpoints, phone first ---- */
   --breakpoint-*: initial;
@@ -175,8 +175,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-slow: 0ms;
+    --transition-duration-fast: 0ms;
+    --transition-duration-base: 0ms;
+    --transition-duration-slow: 0ms;
   }
 }

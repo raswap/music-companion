@@ -18,6 +18,11 @@ const merge = extendTailwindMerge({
       container: ['page'],
       spacing: ['control-sm', 'control', 'control-lg'],
     },
+    classGroups: {
+      duration: [{ duration: ['fast', 'base', 'slow'] }],
+      'border-w': [{ border: ['hairline', 'thick'] }],
+      z: [{ z: ['base', 'sticky', 'overlay', 'toast'] }],
+    },
   },
 })
 
