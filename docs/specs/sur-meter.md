@@ -44,7 +44,8 @@ What the dial shows.
 - AC10: In those three states a needle shows the deviation: straight up
   at 0 cents, a quarter turn to the right at +50 cents, a quarter turn
   to the left at -50 cents, in proportion between, and held at the
-  quarter turn beyond.
+  quarter turn beyond. The needle is drawn at the angle of the reading
+  on screen, with no easing: it never lags the cents value beside it.
 - AC11: The in-tune zone is drawn on the same scale as the needle and
   ends exactly at the in-tune threshold on each side.
 - AC12: In the `OUT_OF_RAGA`, `PAUSED` and `SILENT` states there is no
@@ -65,8 +66,8 @@ For everyone.
   name and the pill text, for example "tivra Ma, in tune". The cents
   value is not part of it, so a screen reader is not interrupted on
   every small change.
-- AC17: With `prefers-reduced-motion`, the needle jumps instead of
-  easing, the tick ring does not turn, and nothing pulses or shakes.
+- AC17: With `prefers-reduced-motion`, the tick ring does not turn and
+  nothing pulses or shakes.
 - AC18: At a viewport 390 pixels wide the whole dial is visible and the
   page does not scroll sideways.
 

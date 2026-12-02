@@ -102,13 +102,31 @@ test('sur meter AC1, AC16: is a labelled group that says "Paused" until listenin
   await expect(surMeter(page).locator('[data-part="needle"]')).toHaveCount(0)
 })
 
-test('sur meter AC17: nothing eases, turns or pulses with reduced motion', async ({ page }) => {
+test('sur meter AC10: the needle is at the angle of the reading on screen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  const needle = surMeter(page).locator('[data-part="needle"]')
+  await expect(needle).toBeVisible({ timeout: LOOP_MS })
+  // The singer has vibrato, so the reading moves all the time. Compare where
+  // the needle is drawn with where the reading says it should be.
+  const gaps = await page.evaluate(async () => {
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 50))
+    const gap = () => {
+      const el = document.querySelector<SVGElement>('[data-part="needle"]')
+      return el ? Math.abs(parseFloat(getComputedStyle(el).rotate) - parseFloat(el.style.rotate)) : 0
+    }
+    const sample = async (left: number, seen: number[]): Promise<number[]> => (left === 0 ? seen : (await pause(), sample(left - 1, [...seen, gap()])))
+    return sample(30, [])
+  })
+  expect(Math.max(...gaps)).toBeLessThan(0.5)
+})
+
+test('sur meter AC17: nothing turns or pulses with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await page.getByRole('button', { name: 'Start listening' }).click()
   const needle = surMeter(page).locator('[data-part="needle"]')
   await expect(needle).toBeVisible({ timeout: LOOP_MS })
-  expect(await needle.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s')
   const ticks = surMeter(page).locator('[data-part="ticks"]')
   expect(await ticks.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
 })
