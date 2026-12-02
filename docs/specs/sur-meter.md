@@ -1,6 +1,6 @@
 # Sur meter
 
-Status: agreed
+Status: built
 
 ## Purpose
 

@@ -65,12 +65,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       "Rang bold" design in [DESIGN.md](DESIGN.md), until no raw HTML
       elements remain in pages and features. One pull request each,
       starting from a spec in `docs/specs/` and its failing tests:
-  - [ ] Sur meter as the dial, with the paused, silent, in-tune,
+  - [x] Sur meter as the dial, with the paused, silent, in-tune,
         slightly-off, off and out-of-raga states. Spec:
-        [specs/sur-meter.md](specs/sur-meter.md). Done so far: each
-        swara's Devanagari letter and form, the dial's logic, and the
-        dial component. Left: put it on the practice page in place of
-        the old readout and cents bar.
+        [specs/sur-meter.md](specs/sur-meter.md).
   - [ ] Sargam ladder, a new feature; the practice page tells it which
         swara is lit.
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each
