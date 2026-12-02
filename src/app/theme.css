@@ -68,6 +68,9 @@
   --color-tape-allowed: #6a3a7c;
   --color-tape-varjit: #4a2459;
 
+  /* The colour of every hard offset shadow. */
+  --color-shadow: #0f0416;
+
   /* ---- Typography ---- */
   --font-*: initial;
   --font-sans: 'Hind', 'Segoe UI', system-ui, sans-serif;
@@ -96,6 +99,15 @@
   /* The swara readout. */
   --text-display: 16.875rem;
   --text-display--line-height: 0.82;
+  /* Type on the sur meter dial follows the dial's own width (container units). */
+  --text-dial-swara: 40cqi;
+  --text-dial-swara--line-height: 0.8;
+  --text-dial-swara-long: 22cqi;
+  --text-dial-swara-long--line-height: 0.9;
+  --text-dial-script: 15cqi;
+  --text-dial-script--line-height: 1.1;
+  --text-dial-cents: 9cqi;
+  --text-dial-cents--line-height: 1;
 
   --font-weight-*: initial;
   --font-weight-regular: 400;
@@ -115,6 +127,7 @@
   --spacing-control-lg: 3.625rem;
   --container-*: initial;
   --container-page: 80rem;
+  --container-dial: 34rem;
 
   /* ---- Shape. This theme is sharp-cornered; only pills are round. ---- */
   --radius-*: initial;
@@ -127,8 +140,8 @@
   /* ---- Shadows. Flat surfaces; raised layers get a hard offset. ---- */
   --shadow-*: initial;
   --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 6px 6px 0 #0f0416;
-  --shadow-lg: 10px 10px 0 #0f0416;
+  --shadow-md: 6px 6px 0 var(--color-shadow);
+  --shadow-lg: 10px 10px 0 var(--color-shadow);
   --shadow-glow-in-tune: 0 0 0 4px rgb(155 245 210 / 0.35);
   --shadow-glow-out-of-raga: 0 0 0 4px rgb(255 107 94 / 0.4);
 
@@ -143,6 +156,24 @@
   --transition-duration-fast: 120ms;
   --transition-duration-base: 200ms;
   --transition-duration-slow: 400ms;
+  --animate-turn: turn 90s linear infinite;
+  --animate-shake: shake var(--transition-duration-slow) var(--ease-standard) 1;
+
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes shake {
+    20%,
+    60% {
+      translate: calc(var(--spacing) * -2);
+    }
+    40%,
+    80% {
+      translate: calc(var(--spacing) * 2);
+    }
+  }
 
   /* ---- Layering ---- */
   --z-index-base: 0;

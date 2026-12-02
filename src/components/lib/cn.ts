@@ -10,12 +10,13 @@ import { extendTailwindMerge } from 'tailwind-merge'
 const merge = extendTailwindMerge({
   extend: {
     theme: {
-      text: ['display'],
+      text: ['display', 'dial-swara', 'dial-swara-long', 'dial-script', 'dial-cents'],
       'font-weight': ['regular'],
       tracking: ['display', 'label'],
       shadow: ['glow-in-tune', 'glow-out-of-raga'],
       ease: ['standard', 'emphasized'],
-      container: ['page'],
+      container: ['page', 'dial'],
+      animate: ['turn', 'shake'],
       spacing: ['control-sm', 'control', 'control-lg'],
     },
     classGroups: {

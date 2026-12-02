@@ -16,6 +16,7 @@ const NAMESPACES = [
   ['transition-duration', 'duration'],
   ['border-width', 'border'],
   ['z-index', 'z'],
+  ['animate', 'animate'],
 ] as const
 
 /** Namespaces with no utility prefix to merge: one value each, or read in other ways. */

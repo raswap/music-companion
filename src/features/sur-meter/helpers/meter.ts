@@ -1,3 +1,4 @@
+import { clamp } from 'es-toolkit'
 import { INTONATION, type Intonation } from '@/constants'
 import { DEFAULT_THRESHOLDS, type SwaraReading } from '@/domain'
 import { METER_STATE, SIDE, type MeterState, type Side } from '../constants/meter'
@@ -10,6 +11,8 @@ export interface MeterInput {
 
 export interface MeterView {
   state: MeterState
+  /** The reading whose swara is shown; null when paused or silent. */
+  reading: SwaraReading | null
   /** Text of the status pill. */
   pill: string
   /** The deviation as text, for example "+4¢"; null when it is not shown. */
@@ -28,8 +31,7 @@ const QUARTER_TURN = 90
 
 /** Needle rotation for a deviation in cents, held at a quarter turn either way. */
 export function needleDegrees(cents: number): number {
-  const clamped = Math.max(-SCALE_CENTS, Math.min(SCALE_CENTS, cents))
-  return (clamped / SCALE_CENTS) * QUARTER_TURN
+  return (clamp(cents, -SCALE_CENTS, SCALE_CENTS) / SCALE_CENTS) * QUARTER_TURN
 }
 
 /** Half-width of the in-tune zone, on the needle's scale. */
@@ -41,12 +43,12 @@ function centsText(cents: number): string {
   return `${whole === 0 ? 0 : whole}¢` // never "-0¢"
 }
 
-const NOT_MEASURED = { cents: null, needle: null, hint: null }
+const NOTHING_SUNG = { reading: null, cents: null, needle: null, hint: null }
 
 /** What the meter shows when there is no swara to describe. */
 const IDLE = {
-  [METER_STATE.PAUSED]: { state: METER_STATE.PAUSED, pill: 'Paused', status: 'Paused', ...NOT_MEASURED },
-  [METER_STATE.SILENT]: { state: METER_STATE.SILENT, pill: 'Listening', status: 'Listening', ...NOT_MEASURED },
+  [METER_STATE.PAUSED]: { state: METER_STATE.PAUSED, pill: 'Paused', status: 'Paused', ...NOTHING_SUNG },
+  [METER_STATE.SILENT]: { state: METER_STATE.SILENT, pill: 'Listening', status: 'Listening', ...NOTHING_SUNG },
 } satisfies Record<string, MeterView>
 
 /** How each side is named, and which way to move from it. */
@@ -89,6 +91,7 @@ export function describeMeter({ listening, reading, intonation }: MeterInput): M
   const pill = wording.pill(side)
   return {
     state: intonation,
+    reading,
     pill,
     status: `${reading.swara.name}, ${pill.toLowerCase()}`,
     cents: wording.measured ? centsText(reading.cents) : null,
