@@ -1,5 +1,5 @@
 import { INTONATION, type Intonation } from '@/constants'
-import type { SwaraId, SwaraReading } from './swaras'
+import { SWARA_BY_ID, type SwaraId, type SwaraReading } from './swaras'
 
 export interface Raga {
   id: string
@@ -65,6 +65,17 @@ export function ragaById(id: string): Raga | undefined {
 
 export function isAllowed(raga: Raga, swara: SwaraId): boolean {
   return raga.allowed.includes(swara)
+}
+
+/**
+ * The swara to sing instead of one the raga does not allow: the allowed
+ * swara with the same letter (tivra Ma for shuddh Ma in Yaman). Null when
+ * the raga has no swara with that letter, or allows `swara` as it is.
+ */
+export function swaraToUseInstead(raga: Raga, swara: SwaraId): SwaraId | null {
+  if (isAllowed(raga, swara)) return null
+  const { devanagari: letter } = SWARA_BY_ID[swara]
+  return raga.allowed.find((allowed) => SWARA_BY_ID[allowed].devanagari === letter) ?? null
 }
 
 export interface IntonationThresholds {

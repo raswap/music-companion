@@ -101,15 +101,15 @@ describe('swaraToUseInstead (sargam ladder spec, AC8)', () => {
   const FIVE_SWARAS: Raga = { ...YAMAN, id: 'five', name: 'Five', allowed: ['S', 'R', 'G', 'P', 'D'] }
 
   it.each([
-    [YAMAN, 'm', 'M'],
-    [YAMAN, 'r', 'R'],
-    [YAMAN, 'n', 'N'],
-    [TODI, 'R', 'r'],
-    [TODI, 'G', 'g'],
-    [TODI, 'm', 'M'],
-    [TODI, 'D', 'd'],
-    [TODI, 'n', 'N'],
-  ] as const)('AC8: in %o, the swara to sing instead of %s is %s', (raga, varjit, instead) => {
+    { raga: YAMAN, varjit: 'm', instead: 'M' },
+    { raga: YAMAN, varjit: 'r', instead: 'R' },
+    { raga: YAMAN, varjit: 'n', instead: 'N' },
+    { raga: TODI, varjit: 'R', instead: 'r' },
+    { raga: TODI, varjit: 'G', instead: 'g' },
+    { raga: TODI, varjit: 'm', instead: 'M' },
+    { raga: TODI, varjit: 'D', instead: 'd' },
+    { raga: TODI, varjit: 'n', instead: 'N' },
+  ] as const)('AC8: in $raga.name, the swara to sing instead of $varjit is $instead', ({ raga, varjit, instead }) => {
     expect(swaraToUseInstead(raga, varjit)).toBe(instead)
   })
 
