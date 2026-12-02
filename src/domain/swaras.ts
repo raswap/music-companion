@@ -9,12 +9,22 @@
 /** Single-letter swara ids. Lower case = komal (flat), upper case = shuddh, M = tivra Ma. */
 export type SwaraId = 'S' | 'r' | 'R' | 'g' | 'G' | 'm' | 'M' | 'P' | 'd' | 'D' | 'n' | 'N'
 
+/** Shuddh is the natural position; komal is lowered, tivra (only Ma) raised. */
+export type SwaraForm = 'shuddh' | 'komal' | 'tivra'
+
 export interface Swara {
   id: SwaraId
+  form: SwaraForm
   /** Full name, e.g. "komal Re", "tivra Ma". */
   name: string
   /** Display label used in the UI, e.g. "Re♭", "Ma♯". */
   label: string
+  /**
+   * The letter in Devanagari, the same for every form of a swara. Bhatkhande
+   * notation marks komal with a line below and tivra with a stroke above;
+   * the UI draws those from `form`.
+   */
+  devanagari: string
   /** Just-intonation ratio relative to Sa as [numerator, denominator]. */
   ratio: readonly [number, number]
   /** Position above Sa in cents, derived from `ratio`. */
@@ -23,11 +33,18 @@ export interface Swara {
 
 const CENTS_PER_OCTAVE = 1200
 
-function define(id: SwaraId, name: string, label: string, num: number, den: number): Swara {
+function formOf(id: SwaraId): SwaraForm {
+  if (id === 'M') return 'tivra'
+  return id === 'm' || id === id.toUpperCase() ? 'shuddh' : 'komal'
+}
+
+function define(id: SwaraId, name: string, label: string, devanagari: string, num: number, den: number): Swara {
   return {
     id,
+    form: formOf(id),
     name,
     label,
+    devanagari,
     ratio: [num, den],
     cents: CENTS_PER_OCTAVE * Math.log2(num / den),
   }
@@ -35,18 +52,18 @@ function define(id: SwaraId, name: string, label: string, num: number, den: numb
 
 /** The twelve swara positions in one saptak, ascending from Sa. */
 export const SWARAS: readonly Swara[] = [
-  define('S', 'Sa', 'Sa', 1, 1),
-  define('r', 'komal Re', 'Re♭', 16, 15),
-  define('R', 'Re', 'Re', 9, 8),
-  define('g', 'komal Ga', 'Ga♭', 6, 5),
-  define('G', 'Ga', 'Ga', 5, 4),
-  define('m', 'Ma', 'Ma', 4, 3),
-  define('M', 'tivra Ma', 'Ma♯', 45, 32),
-  define('P', 'Pa', 'Pa', 3, 2),
-  define('d', 'komal Dha', 'Dha♭', 8, 5),
-  define('D', 'Dha', 'Dha', 5, 3),
-  define('n', 'komal Ni', 'Ni♭', 9, 5),
-  define('N', 'Ni', 'Ni', 15, 8),
+  define('S', 'Sa', 'Sa', 'सा', 1, 1),
+  define('r', 'komal Re', 'Re♭', 'रे', 16, 15),
+  define('R', 'Re', 'Re', 'रे', 9, 8),
+  define('g', 'komal Ga', 'Ga♭', 'ग', 6, 5),
+  define('G', 'Ga', 'Ga', 'ग', 5, 4),
+  define('m', 'Ma', 'Ma', 'म', 4, 3),
+  define('M', 'tivra Ma', 'Ma♯', 'म', 45, 32),
+  define('P', 'Pa', 'Pa', 'प', 3, 2),
+  define('d', 'komal Dha', 'Dha♭', 'ध', 8, 5),
+  define('D', 'Dha', 'Dha', 'ध', 5, 3),
+  define('n', 'komal Ni', 'Ni♭', 'नि', 9, 5),
+  define('N', 'Ni', 'Ni', 'नि', 15, 8),
 ]
 
 export const SWARA_BY_ID: Readonly<Record<SwaraId, Swara>> = Object.fromEntries(
