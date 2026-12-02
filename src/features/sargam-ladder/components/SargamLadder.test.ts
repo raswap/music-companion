@@ -1,0 +1,81 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { INTONATION, type Intonation } from '@/constants'
+import { RAGAS, SWARA_BY_ID, YAMAN, type Raga, type SwaraId, type SwaraReading } from '@/domain'
+import { LADDER_BLOCK } from '../constants/ladder'
+import { SargamLadder } from './SargamLadder'
+
+const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
+
+function reading(id: SwaraId, cents = 0): SwaraReading {
+  const swara = SWARA_BY_ID[id]
+  return { swara, octave: 0, saptak: 'madhya', cents, frequency: 220, centsFromSa: swara.cents + cents }
+}
+
+const render = (raga: Raga, id?: SwaraId, intonation: Intonation | null = null, cents = 0) =>
+  renderToStaticMarkup(createElement(SargamLadder, { raga, listening: true, reading: id ? reading(id, cents) : null, intonation }))
+
+/** Each block's markup, in the order the ladder lists them. */
+const items = (html: string) => html.match(/<div[^>]*role="listitem".*?(?=<div[^>]*role="listitem"|$)/gs) ?? []
+const text = (html: string, part: string) => html.match(new RegExp(`data-part="${part}"[^>]*>([^<]*)<`))?.[1] ?? null
+const attribute = (html: string, name: string) => html.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? null
+
+describe('SargamLadder', () => {
+  it('AC1, AC11: is a list named "Sargam ladder" with one item per block', () => {
+    const html = render(YAMAN)
+    expect(html).toMatch(/^<div[^>]*role="list"[^>]*aria-label="Sargam ladder"/)
+    expect(items(html).map((item) => text(item, 'swara'))).toEqual(['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa'])
+  })
+
+  it('AC2: each block shows the Latin label and the Devanagari letter with its form', () => {
+    const blocks = items(render(TODI))
+    expect(blocks.map((item) => text(item, 'devanagari'))).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा'])
+    expect(blocks.map((item) => attribute(item, 'data-form'))).toEqual(['shuddh', 'komal', 'komal', 'tivra', 'shuddh', 'komal', 'shuddh', 'shuddh'])
+  })
+
+  it('AC3: a row on small screens that becomes a column, lowest at the bottom, from the md breakpoint', () => {
+    const list = render(YAMAN).match(/^<div[^>]*>/)?.[0] ?? ''
+    expect(list).toContain('flex-row')
+    expect(list).toContain('md:flex-col-reverse')
+  })
+
+  it('AC4 to AC7: each block carries its state', () => {
+    const states = (html: string) => items(html).map((item) => attribute(item, 'data-state'))
+    expect(new Set(states(render(YAMAN)))).toEqual(new Set([LADDER_BLOCK.REST]))
+    expect(states(render(YAMAN, 'G', INTONATION.IN_TUNE))[2]).toBe(LADDER_BLOCK.IN_TUNE)
+    expect(states(render(YAMAN, 'G', INTONATION.OFF, 44))[2]).toBe(LADDER_BLOCK.OFF_PITCH)
+    expect(states(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA)).slice(3, 5)).toEqual([LADDER_BLOCK.VARJIT, LADDER_BLOCK.USE_INSTEAD])
+  })
+
+  it('AC6: an off-pitch block shows which way to move', () => {
+    expect(text(items(render(YAMAN, 'G', INTONATION.OFF, 44))[2], 'arrow')).toBe('↓')
+    expect(text(items(render(YAMAN, 'G', INTONATION.SLIGHTLY_OFF, -24))[2], 'arrow')).toBe('↑')
+    expect(text(items(render(YAMAN, 'G', INTONATION.IN_TUNE))[2], 'arrow')).toBeNull()
+  })
+
+  it('AC7: the varjit block shows the swara and the word "varjit"', () => {
+    const varjit = items(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA))[3]
+    expect(text(varjit, 'swara')).toBe('Ma')
+    expect(text(varjit, 'note')).toBe('varjit')
+    expect(text(items(render(YAMAN, 'G', INTONATION.IN_TUNE))[2], 'note')).toBeNull()
+  })
+
+  it('AC8: the block to use instead shows an arrow away from the varjit block', () => {
+    expect(text(items(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA))[4], 'arrow')).toBe('↑')
+    expect(text(items(render(TODI, 'R', INTONATION.OUT_OF_RAGA))[1], 'arrow')).toBe('↓')
+  })
+
+  it('AC11: only the marked block is the current item', () => {
+    const current = (html: string) => items(html).map((item) => attribute(item, 'aria-current'))
+    expect(current(render(YAMAN)).filter(Boolean)).toEqual([])
+    expect(current(render(YAMAN, 'G', INTONATION.IN_TUNE))).toEqual([null, null, 'true', null, null, null, null, null])
+    expect(current(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA)).filter(Boolean)).toEqual(['true'])
+  })
+
+  it('AC12: the pulse is switched off for reduced motion', () => {
+    const lit = items(render(YAMAN, 'G', INTONATION.IN_TUNE))[2]
+    expect(lit).toContain('animate-lit')
+    expect(lit).toContain('motion-reduce:animate-none')
+  })
+})

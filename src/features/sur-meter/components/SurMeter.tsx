@@ -1,5 +1,6 @@
 import { Stack, Text, cn } from '@/components'
-import type { Saptak, SwaraForm } from '@/domain'
+import type { Saptak } from '@/domain'
+import { SWARA_MARK } from '@/helpers/swara-mark'
 import { METER_STATE, type MeterState } from '../constants/meter'
 import { describeMeter, type MeterInput } from '../helpers/meter'
 import { DialFace } from './DialFace'
@@ -25,13 +26,6 @@ const LOOK: Record<MeterState, { ink: string; pill: string }> = {
   [METER_STATE.SLIGHTLY_OFF]: OFF_PITCH,
   [METER_STATE.OFF]: OFF_PITCH,
   [METER_STATE.OUT_OF_RAGA]: { ink: 'text-out-of-raga', pill: 'bg-out-of-raga text-out-of-raga-foreground' },
-}
-
-/** Bhatkhande notation: a line below a komal swara, a stroke above tivra Ma. */
-const MARK: Record<SwaraForm, string> = {
-  shuddh: '',
-  komal: 'underline decoration-4 underline-offset-8',
-  tivra: 'relative before:absolute before:bottom-full before:left-1/2 before:h-4 before:w-1 before:-translate-x-1/2 before:bg-current',
 }
 
 /** Labels longer than this get the smaller swara size so they stay inside the dial. */
@@ -64,7 +58,7 @@ export function SurMeter(props: MeterInput) {
             >
               {reading.swara.label}
             </Text>
-            <Text data-part="devanagari" data-form={reading.swara.form} className={cn('font-display text-dial-script', MARK[reading.swara.form])}>
+            <Text data-part="devanagari" data-form={reading.swara.form} className={cn('font-display text-dial-script', SWARA_MARK[reading.swara.form])}>
               {reading.swara.devanagari}
             </Text>
           </Stack>
