@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { INTONATION } from '../src/constants/intonation.ts'
 
 /**
  * End-to-end tests against the production build. Chromium's microphone is a
@@ -20,16 +21,19 @@ function trackErrors(page: Page): string[] {
   return errors
 }
 
-/** Record every (swara label, intonation class) pair and alert text the UI shows. */
+/** The sur meter, found the way assistive technology finds it. */
+const surMeter = (page: Page) => page.getByRole('group', { name: 'Sur meter' })
+
+/** Record every (swara label, meter state) pair and alert text the UI shows. */
 async function recordStates(page: Page): Promise<void> {
   await page.evaluate(() => {
     const w = window as unknown as { __states: Set<string>; __alerts: Set<string> }
     w.__states = new Set()
     w.__alerts = new Set()
     setInterval(() => {
-      const name = document.querySelector('.swara-name')?.textContent?.trim() ?? ''
-      const cls = document.querySelector('.swara-display')?.className.replace('swara-display', '').trim() ?? ''
-      if (name && name !== '·') w.__states.add(`${name}|${cls}`)
+      const meter = document.querySelector('[aria-label="Sur meter"]')
+      const name = meter?.querySelector('[data-part="swara"]')?.textContent?.trim() ?? ''
+      if (name) w.__states.add(`${name}|${meter?.getAttribute('data-state')}`)
       const alert = document.querySelector('.raga-alert.warn')?.textContent?.trim()
       if (alert) w.__alerts.add(alert)
     }, 40)
@@ -57,17 +61,17 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
   await expect(page.locator('.input-level')).toBeVisible()
   await recordStates(page)
 
-  const expected = ['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni'].map((s) => `${s}|in-tune`)
+  const expected = ['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni'].map((s) => `${s}|${INTONATION.IN_TUNE}`)
   await expect
     .poll(() => states(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
-    .toEqual(expect.arrayContaining([...expected, 'Ma|out-of-raga']))
+    .toEqual(expect.arrayContaining([...expected, `Ma|${INTONATION.OUT_OF_RAGA}`]))
   await expect
     .poll(() => alerts(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
     .toEqual(expect.arrayContaining([expect.stringContaining('Shuddh Ma is varjit in Yaman')]))
 
   // Nothing in the aroha may be reported as out of raga except shuddh Ma.
-  const outOfRaga = (await states(page)).filter((s) => s.endsWith('|out-of-raga'))
-  expect(outOfRaga).toEqual(['Ma|out-of-raga'])
+  const outOfRaga = (await states(page)).filter((s) => s.endsWith(`|${INTONATION.OUT_OF_RAGA}`))
+  expect(outOfRaga).toEqual([`Ma|${INTONATION.OUT_OF_RAGA}`])
   expect(errors).toEqual([])
 })
 
@@ -82,13 +86,40 @@ test('Todi: shuddh Re, Ga and Dha are flagged, tivra Ma and Ni are accepted', as
     .poll(() => states(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
     .toEqual(
       expect.arrayContaining([
-        'Sa|in-tune', 'Ma♯|in-tune', 'Pa|in-tune', 'Ni|in-tune',
-        'Re|out-of-raga', 'Ga|out-of-raga', 'Dha|out-of-raga', 'Ma|out-of-raga',
+        ...['Sa', 'Ma♯', 'Pa', 'Ni'].map((s) => `${s}|${INTONATION.IN_TUNE}`),
+        ...['Re', 'Ga', 'Dha', 'Ma'].map((s) => `${s}|${INTONATION.OUT_OF_RAGA}`),
       ]),
     )
   await expect
     .poll(() => alerts(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
     .toEqual(expect.arrayContaining([expect.stringContaining('varjit in Todi')]))
+})
+
+test('sur meter AC1, AC16: is a labelled group that says "Paused" until listening starts', async ({ page }) => {
+  await page.goto('./')
+  await expect(surMeter(page)).toBeVisible()
+  await expect(surMeter(page).getByRole('status')).toHaveText('Paused')
+  await expect(surMeter(page).locator('[data-part="needle"]')).toHaveCount(0)
+})
+
+test('sur meter AC17: nothing eases, turns or pulses with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  const needle = surMeter(page).locator('[data-part="needle"]')
+  await expect(needle).toBeVisible({ timeout: LOOP_MS })
+  expect(await needle.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s')
+  const ticks = surMeter(page).locator('[data-part="ticks"]')
+  expect(await ticks.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
+})
+
+test('sur meter AC18: the whole dial fits a screen 390 pixels wide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  const box = await surMeter(page).boundingBox()
+  expect(box!.x).toBeGreaterThanOrEqual(0)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
 
 test('microphone: devices are listed after permission and can be switched while listening', async ({ page }) => {
