@@ -1,4 +1,6 @@
-import type { Intonation, SwaraReading } from '@/domain'
+import type { Intonation } from '@/constants'
+import type { SwaraReading } from '@/domain'
+import { legacyClass } from '../helpers/legacy-class'
 
 interface Props {
   reading: SwaraReading | null
@@ -15,7 +17,7 @@ const SAPTAK_LABEL: Record<SwaraReading['saptak'], string> = {
 
 export function SwaraDisplay({ reading, intonation }: Props) {
   return (
-    <div className={`swara-display ${intonation ?? 'silent'}`} role="status" aria-live="polite">
+    <div className={`swara-display ${legacyClass(intonation)}`} role="status" aria-live="polite">
       <div className="swara-name">{reading ? reading.swara.label : '·'}</div>
       <div className="swara-meta">
         {reading ? (
