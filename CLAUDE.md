@@ -13,6 +13,9 @@ The engineering rules below are mandatory for every change:
 Notes for agents:
 
 - Package manager is pnpm. Run the checks listed above before committing.
+- Order of work for anything that changes behaviour: the spec in
+  `docs/specs/`, then the failing tests, then the code. Commit them in
+  that order.
 - Work lands through small pull requests, one concern each. Never bundle
   unrelated changes to save a round trip.
 - `public/tanpura/local/` is a gitignored development playground of

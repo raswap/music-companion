@@ -61,7 +61,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       Tailwind arbitrary values in pages, features and kit components.
 - [ ] UI kit step 5: one feature at a time moved onto the kit and the
       "Rang bold" design in [DESIGN.md](DESIGN.md), until no raw HTML
-      elements remain in pages and features. One pull request each:
+      elements remain in pages and features. One pull request each,
+      starting from a spec in `docs/specs/` and its failing tests:
   - [ ] Sur meter as the dial, with the silent, in-tune, slightly-off and
         out-of-raga states.
   - [ ] Sargam ladder, a new feature; the practice page tells it which
@@ -185,6 +186,8 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [x] Repository licence: all rights reserved, copyright raswap.
 - [x] Engineering rules: 500-line file limit enforced by lint, SOLID, DRY,
       YAGNI (CONTRIBUTING.md, loaded by CLAUDE.md).
+- [x] Engineering rules: spec first and tests first (CONTRIBUTING.md hard
+      rules 6 and 7), with the spec template in `docs/specs/`.
 - [x] Browser integration tests (Playwright) and CI workflow.
 - [x] Security checks in CI: dependency audit, dependency review, CodeQL,
       Dependabot updates.
