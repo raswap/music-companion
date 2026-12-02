@@ -35,7 +35,7 @@ src/
     practice/           The practice screen (the only page today)
 
   features/
-    sur-meter/          Swara readout and cents needle
+    sur-meter/          The dial: swara, cents needle and intonation state
     pitch-tape/         Scrolling pitch history
     tanpura/            Drone player and its controls
     microphone/         Input device picker and level meter
@@ -228,7 +228,7 @@ reducers.
 | `src/audio/pitch-detector.ts` | `src/services/pitch-detection/` |
 | `src/hooks/usePitch.ts` | `src/hooks/` |
 | `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/`, split into types, data, helpers, services (player, sample loop, synth drone, local samples), hook and controls |
-| `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/` |
+| `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/`, since replaced by the `SurMeter` dial |
 | `PitchTape` | `src/features/pitch-tape/` |
 | `MicSelector`, `InputLevel` | `src/features/microphone/` |
 | `RagaSelector`, `RagaAlert` | `src/features/raga/` |

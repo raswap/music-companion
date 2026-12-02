@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Button, Heading, Text } from '@/components'
+import { Button, Heading, Stack, Text } from '@/components'
 import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaSelector, useSavedRaga } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
-import { CentsMeter, SwaraDisplay } from '@/features/sur-meter'
+import { SurMeter } from '@/features/sur-meter'
 import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanpura'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
@@ -37,16 +37,17 @@ export function PracticePage() {
       </header>
 
       <section className="feedback">
-        <SwaraDisplay reading={pitch.reading} intonation={intonation} />
-        <CentsMeter cents={pitch.reading?.cents ?? null} intonation={intonation} />
-        <RagaAlert raga={raga} varjitSwara={varjit} />
-        <PitchTape history={pitch.history} raga={raga} />
+        <Stack className="items-center">
+          <SurMeter listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
+        </Stack>
         <div className="row between">
           <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
             {pitch.listening ? 'Stop listening' : 'Start listening'}
           </Button>
           {pitch.listening && <InputLevel level={pitch.level} />}
         </div>
+        <RagaAlert raga={raga} varjitSwara={varjit} />
+        <PitchTape history={pitch.history} raga={raga} />
         <MicSelector
           devices={pitch.devices}
           deviceId={pitch.deviceId}

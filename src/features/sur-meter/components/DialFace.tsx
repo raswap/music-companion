@@ -64,6 +64,7 @@ export function DialFace({ state, needle }: Props) {
         r={RING_RADIUS}
         strokeWidth={RING_WIDTH}
         strokeDasharray="3 29.42"
+        data-part="ticks"
         className={cn('origin-center transform-fill', ticks, state !== METER_STATE.PAUSED && 'animate-turn motion-reduce:animate-none')}
       />
       {zone && (
@@ -71,7 +72,7 @@ export function DialFace({ state, needle }: Props) {
       )}
       {stray && <path d={stray} fill="none" strokeWidth={RING_WIDTH} className="stroke-slightly-off" />}
       {needle !== null && (
-        <g data-part="needle" style={{ rotate: `${needle}deg` }} className="origin-center transition-transform duration-fast ease-standard transform-fill">
+        <g data-part="needle" style={{ rotate: `${needle}deg` }} className="origin-center transform-fill">
           {/* An unseen circle gives the group a box centred on the dial, so it turns about the centre. */}
           <circle {...circle} r={NEEDLE_REACH} />
           <path

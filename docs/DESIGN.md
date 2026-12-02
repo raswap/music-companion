@@ -73,7 +73,7 @@ tape line use `primary`; the raga card and the Sa outlines use
 
 | What moves | When |
 | --- | --- |
-| Needle | Follows the cents value; eased with the `fast` duration |
+| Needle | Follows the cents value directly, with no easing. Easing restarted on every reading and left the needle about 10 degrees behind a voice with vibrato |
 | Tick ring | Turns slowly while listening |
 | Status dot and lit ladder block | Pulse while in tune |
 | Tanpura strings | Plucked in turn while the drone plays |
