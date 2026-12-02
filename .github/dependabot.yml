@@ -10,6 +10,12 @@ updates:
       # One pull request for routine minor and patch bumps; majors come alone.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The Node type definitions follow the Node version the project runs
+      # on ("engines" in package.json and node-version in CI). A major bump
+      # is made by hand, together with that version.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   # The actions used by the workflows.
   - package-ecosystem: github-actions
