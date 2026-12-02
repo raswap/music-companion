@@ -78,6 +78,46 @@ binding.
    - A refactor adds no tests and changes none; the existing ones must
      stay green throughout.
 
+8. **Functional style.** Code is small pure functions and data, not
+   statements that steer control flow.
+   - No loop statements: no `for`, `for...in`, `for...of`, `while` or
+     `do...while`. Use `map`, `filter`, `reduce`, `flatMap`, `some`,
+     `every`, `forEach`, or a function from the utility library.
+   - No `switch`. Choose by lookup: a table keyed by an enum object and
+     typed `Record<TheEnum, ...>`, so a missing case is a compile error.
+     The same goes for a chain of `if` that compares one value against
+     several constants.
+   - A closed set of values is an **enum object**, with its type derived
+     from it:
+
+     ```ts
+     export const INTONATION = {
+       IN_TUNE: 'IN_TUNE',
+       OUT_OF_RAGA: 'OUT_OF_RAGA',
+     } as const
+     export type Intonation = (typeof INTONATION)[keyof typeof INTONATION]
+     ```
+
+     Keys are `UPPER_SNAKE_CASE` and each value is exactly its key.
+     Refer to a member by name (`INTONATION.IN_TUNE`); never retype the
+     string. TypeScript's own `enum` keyword is not used.
+   - Enum objects live in a `constants/` folder, laid out like helpers
+     and services: inside the page or feature that owns them, and in
+     `src/constants/` once a second feature needs them.
+   - Text shown to the singer is never an enum value. It comes from a
+     lookup table keyed by the enum.
+   - Enforced by lint ([spec](docs/specs/functional-style-lint.md)).
+     Files written before the rule are listed in `.oxlintrc.json` with
+     the loop and `switch` checks off. Take a file off the list when you
+     change it; never add one.
+
+9. **One utility library: es-toolkit.** Use it for collection, object,
+   number and string helpers (`keyBy`, `groupBy`, `clamp`, `sum`, `uniq`
+   and so on) instead of writing them by hand. A plain array method is
+   fine when it says the same thing as clearly. Import the functions by
+   name from `es-toolkit`, so only what is used is bundled. Do not add
+   lodash or a second utility library.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 
