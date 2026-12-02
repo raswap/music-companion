@@ -1,4 +1,5 @@
-import type { Intonation, SwaraReading } from '@/domain'
+import type { Intonation } from '@/constants'
+import type { SwaraReading } from '@/domain'
 import { legacyClass } from '../helpers/legacy-class'
 
 interface Props {

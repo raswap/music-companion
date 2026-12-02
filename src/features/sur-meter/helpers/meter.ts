@@ -1,5 +1,6 @@
-import { DEFAULT_THRESHOLDS, INTONATION, type Intonation, type SwaraReading } from '@/domain'
-import { METER_STATE, SIDE, type MeterState, type Side } from '../constants'
+import { INTONATION, type Intonation } from '@/constants'
+import { DEFAULT_THRESHOLDS, type SwaraReading } from '@/domain'
+import { METER_STATE, SIDE, type MeterState, type Side } from '../constants/meter'
 
 export interface MeterInput {
   listening: boolean

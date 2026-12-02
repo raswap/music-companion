@@ -1,4 +1,4 @@
-import type { Intonation } from '@/domain'
+import type { Intonation } from '@/constants'
 import { legacyClass } from '../helpers/legacy-class'
 
 interface Props {

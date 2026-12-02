@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_THRESHOLDS, INTONATION, SWARA_BY_ID, type Intonation, type SwaraId, type SwaraReading } from '@/domain'
-import { METER_STATE } from '../constants'
+import { INTONATION, type Intonation } from '@/constants'
+import { DEFAULT_THRESHOLDS, SWARA_BY_ID, type SwaraId, type SwaraReading } from '@/domain'
+import { METER_STATE } from '../constants/meter'
 import { IN_TUNE_ZONE_DEGREES, describeMeter, needleDegrees } from './meter'
 
 /** A reading of `id` in madhya saptak, `cents` away from its exact pitch. */

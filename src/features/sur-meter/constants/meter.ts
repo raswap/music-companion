@@ -1,4 +1,4 @@
-import { INTONATION } from '@/domain'
+import { INTONATION } from '@/constants'
 
 /** Everything the sur meter can be showing. Specified in docs/specs/sur-meter.md. */
 export const METER_STATE = {

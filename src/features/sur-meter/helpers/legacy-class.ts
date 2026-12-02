@@ -1,4 +1,4 @@
-import { INTONATION, type Intonation } from '@/domain'
+import { INTONATION, type Intonation } from '@/constants'
 
 /** Class names the pre-kit stylesheet expects. Goes away with SwaraDisplay and CentsMeter. */
 const LEGACY_CLASS: Record<Intonation, string> = {

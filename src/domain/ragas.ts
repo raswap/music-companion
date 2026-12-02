@@ -1,4 +1,4 @@
-import { INTONATION, type Intonation } from './constants'
+import { INTONATION, type Intonation } from '@/constants'
 import type { SwaraId, SwaraReading } from './swaras'
 
 export interface Raga {

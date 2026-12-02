@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INTONATION } from './constants'
+import { INTONATION } from '@/constants'
 import { RAGAS, TODI, YAMAN, classify, isAllowed, ragaById } from './ragas'
 import { frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
