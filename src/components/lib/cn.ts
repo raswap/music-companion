@@ -16,8 +16,8 @@ const merge = extendTailwindMerge({
       shadow: ['glow-in-tune', 'glow-out-of-raga'],
       ease: ['standard', 'emphasized'],
       container: ['page', 'dial'],
-      animate: ['turn', 'shake'],
-      spacing: ['control-sm', 'control', 'control-lg'],
+      animate: ['turn', 'shake', 'lit'],
+      spacing: ['control-sm', 'control', 'control-lg', 'mark', 'mark-thin'],
     },
     classGroups: {
       duration: [{ duration: ['fast', 'base', 'slow'] }],
