@@ -1,6 +1,6 @@
 # Raw value guard
 
-Status: agreed
+Status: built
 
 ## Purpose
 

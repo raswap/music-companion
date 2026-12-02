@@ -57,8 +57,10 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] UI kit step 4b: shadcn/ui setup and the first kit components
       (Button, Text, Heading), used by the page header and the listen
       button.
-- [ ] UI kit step 4c: CI guard against hex colours, pixel values and
-      Tailwind arbitrary values in pages, features and kit components.
+- [x] UI kit step 4c: CI guard against hex colours, pixel values and
+      Tailwind arbitrary values in pages, features and kit components
+      (`pnpm check:tokens`). Two old files are on its legacy list and
+      come off it as they move onto the kit.
 - [ ] UI kit step 5: one feature at a time moved onto the kit and the
       "Rang bold" design in [DESIGN.md](DESIGN.md), until no raw HTML
       elements remain in pages and features. One pull request each:

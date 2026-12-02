@@ -36,8 +36,8 @@ describe('findRawValues', () => {
     const text = ['const a = 1', "const b = '#fff'", "const c = 'border: 1px solid #000'"].join('\n')
     expect(findRawValues(text)).toEqual([
       { line: 2, kind: 'hex colour', value: '#fff' },
-      { line: 3, kind: 'hex colour', value: '#000' },
       { line: 3, kind: 'pixel length', value: '1px' },
+      { line: 3, kind: 'hex colour', value: '#000' },
     ])
   })
 

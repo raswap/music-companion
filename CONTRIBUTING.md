@@ -56,6 +56,7 @@ and note the duplication in the pull request.
 ```bash
 pnpm typecheck
 pnpm lint            # includes the 500-line limit
+pnpm check:tokens    # no hex colours, pixel values or arbitrary Tailwind values
 pnpm test            # unit tests
 pnpm build
 pnpm e2e             # browser tests against the build
