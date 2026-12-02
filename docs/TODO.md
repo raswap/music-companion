@@ -70,7 +70,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         [specs/sur-meter.md](specs/sur-meter.md).
   - [ ] Sargam ladder, a new feature; the practice page tells it which
         swara is lit. Spec: [specs/sargam-ladder.md](specs/sargam-ladder.md).
-        Done so far: the domain function for the swara to sing instead.
+        Done so far: the domain function for the swara to sing instead,
+        and the ladder's logic.
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each
         raga's time of day to `ragas.ts` as data first.
   - [ ] Pitch tape restyled, reading its colours from the tokens.
