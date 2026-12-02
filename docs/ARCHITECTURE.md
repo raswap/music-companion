@@ -42,7 +42,6 @@ src/
     raga/               Raga selector and out-of-raga alert
     sa/                 Sa selector
     sargam-ladder/      The raga's swaras as a ladder, current one lit
-                        (planned, see docs/DESIGN.md)
 
   components/           Global UI kit (shadcn/ui): Button, SelectField,
                         SliderField, Panel, Text, Heading, ...
