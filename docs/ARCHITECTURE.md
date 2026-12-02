@@ -194,6 +194,11 @@ Rules:
   intonation is never signalled by colour alone (the label and the alert
   text carry it too).
 
+A token only becomes a utility class if its name starts with a namespace
+Tailwind knows: `--transition-duration-fast` gives `duration-fast`, while
+`--duration-fast` would be a variable and nothing more. A test in
+`src/app/theme.test.ts` fails for a token outside the known namespaces.
+
 A new raga gets its colours by adding one `:root[data-raga='<id>']` block
 to the theme file.
 

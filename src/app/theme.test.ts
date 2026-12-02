@@ -13,7 +13,13 @@ const NAMESPACES = [
   ['container', 'max-w'],
   ['spacing', 'h'],
   ['radius', 'rounded'],
+  ['transition-duration', 'duration'],
+  ['border-width', 'border'],
+  ['z-index', 'z'],
 ] as const
+
+/** Namespaces with no utility prefix to merge: one value each, or read in other ways. */
+const OTHER_NAMESPACES = ['color', 'breakpoint'] as const
 
 /** Token names in one namespace of theme.css: `--text-xl` gives `xl`. */
 function tokens(namespace: string): string[] {
@@ -23,6 +29,18 @@ function tokens(namespace: string): string[] {
   const longer = NAMESPACES.map(([other]) => other).filter((other) => other.startsWith(`${namespace}-`))
   return names.filter((name) => !name.includes('--') && !longer.some((other) => `${namespace}-${name}`.startsWith(other)))
 }
+
+describe('theme tokens', () => {
+  // Tailwind only makes a utility class for a token whose name starts with
+  // a namespace it knows. `--duration-fast` is a variable and nothing more;
+  // `--transition-duration-fast` also gives the class `duration-fast`.
+  it('every token is in a namespace that Tailwind turns into utility classes', () => {
+    const known = [...NAMESPACES.map(([namespace]) => namespace), ...OTHER_NAMESPACES]
+    const declared = [...themeCss.matchAll(/^\s*--([a-z0-9-]+):/gm)].map((match) => match[1])
+    const stray = declared.filter((name) => name !== 'spacing' && !known.some((namespace) => name.startsWith(`${namespace}-`)))
+    expect([...new Set(stray)]).toEqual([])
+  })
+})
 
 describe('theme tokens and the kit class merge', () => {
   // A token the merge does not know is treated as a different kind of class
