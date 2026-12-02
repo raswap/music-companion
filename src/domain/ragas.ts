@@ -1,3 +1,4 @@
+import { INTONATION, type Intonation } from './constants'
 import type { SwaraId, SwaraReading } from './swaras'
 
 export interface Raga {
@@ -65,15 +66,6 @@ export function ragaById(id: string): Raga | undefined {
 export function isAllowed(raga: Raga, swara: SwaraId): boolean {
   return raga.allowed.includes(swara)
 }
-
-/** How a sung swara sits against the raga and its exact pitch. */
-export const INTONATION = {
-  IN_TUNE: 'in-tune',
-  SLIGHTLY_OFF: 'slightly-off',
-  OFF: 'off',
-  OUT_OF_RAGA: 'out-of-raga',
-} as const
-export type Intonation = (typeof INTONATION)[keyof typeof INTONATION]
 
 export interface IntonationThresholds {
   /** |cents| at or below this is "in tune" (green). */

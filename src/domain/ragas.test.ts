@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { INTONATION } from './constants'
 import { RAGAS, TODI, YAMAN, classify, isAllowed, ragaById } from './ragas'
 import { frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
@@ -52,8 +53,8 @@ describe('Todi', () => {
 
   it('flags shuddh Ga as out of raga but accepts komal Ga', () => {
     const at = (id: SwaraId) => frequencyToSwara(swaraToFrequency(id, SA), SA)
-    expect(classify(TODI, at('G'))).toBe('out-of-raga')
-    expect(classify(TODI, at('g'))).toBe('in-tune')
+    expect(classify(TODI, at('G'))).toBe(INTONATION.OUT_OF_RAGA)
+    expect(classify(TODI, at('g'))).toBe(INTONATION.IN_TUNE)
   })
 })
 
@@ -80,17 +81,17 @@ describe('classify', () => {
     frequencyToSwara(swaraToFrequency(id, SA) * 2 ** (offsetCents / 1200), SA)
 
   it('grades intonation by cents deviation', () => {
-    expect(classify(YAMAN, at('G', 5))).toBe('in-tune')
-    expect(classify(YAMAN, at('G', -14))).toBe('in-tune')
-    expect(classify(YAMAN, at('G', 25))).toBe('slightly-off')
-    expect(classify(YAMAN, at('G', 45))).toBe('off')
+    expect(classify(YAMAN, at('G', 5))).toBe(INTONATION.IN_TUNE)
+    expect(classify(YAMAN, at('G', -14))).toBe(INTONATION.IN_TUNE)
+    expect(classify(YAMAN, at('G', 25))).toBe(INTONATION.SLIGHTLY_OFF)
+    expect(classify(YAMAN, at('G', 45))).toBe(INTONATION.OFF)
   })
 
   it('flags shuddh Ma as out of raga even when perfectly in tune', () => {
-    expect(classify(YAMAN, at('m', 0))).toBe('out-of-raga')
+    expect(classify(YAMAN, at('m', 0))).toBe(INTONATION.OUT_OF_RAGA)
   })
 
   it('accepts tivra Ma', () => {
-    expect(classify(YAMAN, at('M', 0))).toBe('in-tune')
+    expect(classify(YAMAN, at('M', 0))).toBe(INTONATION.IN_TUNE)
   })
 })

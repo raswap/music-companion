@@ -1,4 +1,5 @@
 import type { Intonation } from '@/domain'
+import { legacyClass } from '../helpers/legacy-class'
 
 interface Props {
   /** Deviation in cents, or null when silent. */
@@ -13,7 +14,7 @@ export function CentsMeter({ cents, intonation, range = 50 }: Props) {
   const x = 50 + (clamped / range) * 50 // percent
 
   return (
-    <div className={`cents-meter ${intonation ?? 'silent'}`} aria-label="pitch deviation">
+    <div className={`cents-meter ${legacyClass(intonation)}`} aria-label="pitch deviation">
       <svg viewBox="0 0 100 20" preserveAspectRatio="none">
         <rect className="meter-track" x="0" y="8" width="100" height="4" rx="2" />
         <rect className="meter-zone" x="35" y="8" width="30" height="4" />

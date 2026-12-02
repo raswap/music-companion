@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_THRESHOLDS, INTONATION, SWARA_BY_ID, type Intonation, type SwaraId, type SwaraReading } from '@/domain'
-import { IN_TUNE_ZONE_DEGREES, METER_STATE, describeMeter, needleDegrees } from './meter'
+import { METER_STATE } from '../constants'
+import { IN_TUNE_ZONE_DEGREES, describeMeter, needleDegrees } from './meter'
 
 /** A reading of `id` in madhya saptak, `cents` away from its exact pitch. */
 function reading(id: SwaraId, cents: number): SwaraReading {

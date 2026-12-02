@@ -1,8 +1,5 @@
 import { DEFAULT_THRESHOLDS, INTONATION, type Intonation, type SwaraReading } from '@/domain'
-
-/** Everything the sur meter can be showing. Specified in docs/specs/sur-meter.md. */
-export const METER_STATE = { PAUSED: 'paused', SILENT: 'silent', ...INTONATION } as const
-export type MeterState = (typeof METER_STATE)[keyof typeof METER_STATE]
+import { METER_STATE, SIDE, type MeterState, type Side } from '../constants'
 
 export interface MeterInput {
   listening: boolean
@@ -51,18 +48,18 @@ const IDLE = {
   [METER_STATE.SILENT]: { state: METER_STATE.SILENT, pill: 'Listening', status: 'Listening', ...NOT_MEASURED },
 } satisfies Record<string, MeterView>
 
-/** Which side of the exact pitch the singer is on, and how to say it. */
-const SIDE = {
-  SHARP: { name: 'Sharp', move: 'down' },
-  FLAT: { name: 'Flat', move: 'up' },
-} as const
-type Side = (typeof SIDE)[keyof typeof SIDE]
+/** How each side is named, and which way to move from it. */
+const SIDE_WORDING: Record<Side, { name: string; move: string }> = {
+  [SIDE.SHARP]: { name: 'Sharp', move: 'down' },
+  [SIDE.FLAT]: { name: 'Flat', move: 'up' },
+}
+type SideWording = (typeof SIDE_WORDING)[Side]
 
 interface Wording {
   /** Whether the deviation is shown as a cents value and a needle. */
   measured: boolean
-  pill: (side: Side) => string
-  hint: (side: Side, label: string) => string | null
+  pill: (side: SideWording) => string
+  hint: (side: SideWording, label: string) => string | null
 }
 
 /** One entry per intonation; a missing one is a compile error. */
@@ -86,7 +83,7 @@ export function describeMeter({ listening, reading, intonation }: MeterInput): M
   if (!listening) return IDLE[METER_STATE.PAUSED]
   if (!reading || !intonation) return IDLE[METER_STATE.SILENT]
 
-  const side = reading.cents > 0 ? SIDE.SHARP : SIDE.FLAT
+  const side = SIDE_WORDING[reading.cents > 0 ? SIDE.SHARP : SIDE.FLAT]
   const wording = WORDING[intonation]
   const pill = wording.pill(side)
   return {
