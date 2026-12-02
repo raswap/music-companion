@@ -15,5 +15,5 @@
 
 ## Test plan
 
-- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm e2e`, `pnpm check:detection` pass locally.
+- [ ] The commands under "Before opening a pull request" in `CONTRIBUTING.md` pass locally.
 - [ ] CI passes on this pull request.
