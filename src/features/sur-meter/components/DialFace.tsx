@@ -64,6 +64,7 @@ export function DialFace({ state, needle }: Props) {
         r={RING_RADIUS}
         strokeWidth={RING_WIDTH}
         strokeDasharray="3 29.42"
+        data-part="ticks"
         className={cn('origin-center transform-fill', ticks, state !== METER_STATE.PAUSED && 'animate-turn motion-reduce:animate-none')}
       />
       {zone && (
