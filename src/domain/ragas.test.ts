@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { INTONATION } from '@/constants'
-import { RAGAS, TODI, YAMAN, classify, isAllowed, ragaById } from './ragas'
+import { RAGAS, TODI, YAMAN, classify, isAllowed, ragaById, swaraToUseInstead, type Raga } from './ragas'
 import { frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
 const SA = 220
@@ -93,5 +93,34 @@ describe('classify', () => {
 
   it('accepts tivra Ma', () => {
     expect(classify(YAMAN, at('M', 0))).toBe(INTONATION.IN_TUNE)
+  })
+})
+
+describe('swaraToUseInstead (sargam ladder spec, AC8)', () => {
+  /** A raga with no Ma and no Ni, to stand for one that lacks a letter. */
+  const FIVE_SWARAS: Raga = { ...YAMAN, id: 'five', name: 'Five', allowed: ['S', 'R', 'G', 'P', 'D'] }
+
+  it.each([
+    { raga: YAMAN, varjit: 'm', instead: 'M' },
+    { raga: YAMAN, varjit: 'r', instead: 'R' },
+    { raga: YAMAN, varjit: 'n', instead: 'N' },
+    { raga: TODI, varjit: 'R', instead: 'r' },
+    { raga: TODI, varjit: 'G', instead: 'g' },
+    { raga: TODI, varjit: 'm', instead: 'M' },
+    { raga: TODI, varjit: 'D', instead: 'd' },
+    { raga: TODI, varjit: 'n', instead: 'N' },
+  ] as const)('AC8: in $raga.name, the swara to sing instead of $varjit is $instead', ({ raga, varjit, instead }) => {
+    expect(swaraToUseInstead(raga, varjit)).toBe(instead)
+  })
+
+  it('AC8: none when the raga has no swara with that letter', () => {
+    expect(swaraToUseInstead(FIVE_SWARAS, 'm')).toBeNull()
+    expect(swaraToUseInstead(FIVE_SWARAS, 'M')).toBeNull()
+    expect(swaraToUseInstead(FIVE_SWARAS, 'n')).toBeNull()
+  })
+
+  it('AC8: none for a swara the raga allows', () => {
+    expect(swaraToUseInstead(YAMAN, 'G')).toBeNull()
+    expect(swaraToUseInstead(TODI, 'r')).toBeNull()
   })
 })

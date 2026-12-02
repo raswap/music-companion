@@ -1,6 +1,6 @@
 # Sargam ladder
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
