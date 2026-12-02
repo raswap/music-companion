@@ -54,8 +54,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] UI kit step 4a: Tailwind and all design tokens (colour, typography,
       spacing, sizing, radius, shadows, motion, layering) in
       `src/app/theme.css`, with the "Rang" theme values.
-- [ ] UI kit step 4b: shadcn/ui setup and the first kit components
-      (Button, Text, Heading).
+- [x] UI kit step 4b: shadcn/ui setup and the first kit components
+      (Button, Text, Heading), used by the page header and the listen
+      button.
 - [ ] UI kit step 4c: CI guard against hex colours, pixel values and
       Tailwind arbitrary values in pages, features and kit components.
 - [ ] UI kit step 5: one feature at a time moved onto the kit and the

@@ -1,3 +1,5 @@
+/* Pre-kit styles, kept in a low layer until each feature moves onto the UI kit. */
+@layer legacy {
 .app {
   max-width: 960px;
   margin: 0 auto;
@@ -15,15 +17,6 @@
 }
 .raga-selector {
   min-width: 200px;
-}
-.app-header h1 {
-  margin: 0;
-  font-size: 1.6rem;
-  letter-spacing: 0.02em;
-}
-.subtitle {
-  margin: 0.25rem 0 0;
-  color: var(--muted);
 }
 
 .feedback {
@@ -194,4 +187,5 @@
 .mic-settings {
   display: grid;
   gap: 0.4rem;
+}
 }

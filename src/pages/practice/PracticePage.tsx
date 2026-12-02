@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Button, Heading, Text } from '@/components'
 import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
@@ -27,8 +28,10 @@ export function PracticePage() {
     <main className="app">
       <header className="app-header">
         <div>
-          <h1>Music Companion</h1>
-          <p className="subtitle">Practice with tanpura and live swara feedback</p>
+          <Heading level={1} className="text-secondary">
+            Music Companion
+          </Heading>
+          <Text tone="muted">Practice with tanpura and live swara feedback</Text>
         </div>
         <RagaSelector raga={raga} onChange={setRaga} />
       </header>
@@ -39,9 +42,9 @@ export function PracticePage() {
         <RagaAlert raga={raga} varjitSwara={varjit} />
         <PitchTape history={pitch.history} raga={raga} />
         <div className="row between">
-          <button type="button" className={pitch.listening ? 'active' : ''} onClick={pitch.listening ? pitch.stop : pitch.start}>
+          <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
             {pitch.listening ? 'Stop listening' : 'Start listening'}
-          </button>
+          </Button>
           {pitch.listening && <InputLevel level={pitch.level} />}
         </div>
         <MicSelector
