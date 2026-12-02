@@ -21,6 +21,31 @@ describe('SWARAS table', () => {
   })
 })
 
+describe('Devanagari names (sur meter spec, AC7)', () => {
+  const KOMAL_MARK = '\u0952' // the line below the letter
+  const TIVRA_MARK = '\u0951' // the stroke above the letter
+
+  it('AC7: every swara has a Devanagari name', () => {
+    for (const swara of SWARAS) expect(swara.devanagari).toMatch(/^[\u0900-\u097F]+$/)
+  })
+
+  it('AC7: the seven shuddh swaras are written plain', () => {
+    const shuddh = (['S', 'R', 'G', 'm', 'P', 'D', 'N'] as const).map((id) => SWARA_BY_ID[id].devanagari)
+    expect(shuddh).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि'])
+  })
+
+  it('AC7: a komal swara is its shuddh name with the line below', () => {
+    const pairs = [['r', 'R'], ['g', 'G'], ['d', 'D'], ['n', 'N']] as const
+    for (const [komal, shuddh] of pairs) {
+      expect(SWARA_BY_ID[komal].devanagari).toBe(SWARA_BY_ID[shuddh].devanagari + KOMAL_MARK)
+    }
+  })
+
+  it('AC7: tivra Ma is Ma with the stroke above', () => {
+    expect(SWARA_BY_ID.M.devanagari).toBe(SWARA_BY_ID.m.devanagari + TIVRA_MARK)
+  })
+})
+
 describe('frequencyToSwara', () => {
   it('maps Sa exactly', () => {
     const r = frequencyToSwara(SA, SA)
