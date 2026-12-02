@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SWARAS, SWARA_BY_ID, centsBetween, frequencyToSwara, swaraToFrequency } from './swaras'
+import { SWARAS, SWARA_BY_ID, centsBetween, frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
 const SA = 220 // A3, convenient round number
 
@@ -21,28 +21,30 @@ describe('SWARAS table', () => {
   })
 })
 
-describe('Devanagari names (sur meter spec, AC7)', () => {
-  const KOMAL_MARK = '\u0952' // the line below the letter
-  const TIVRA_MARK = '\u0951' // the stroke above the letter
+describe('Devanagari names and forms (sur meter spec, AC7)', () => {
+  const form = (ids: readonly SwaraId[]) => ids.map((id) => SWARA_BY_ID[id].form)
 
-  it('AC7: every swara has a Devanagari name', () => {
-    for (const swara of SWARAS) expect(swara.devanagari).toMatch(/^[\u0900-\u097F]+$/)
+  it('AC7: the seven shuddh swaras have their Devanagari names', () => {
+    const shuddh = ['S', 'R', 'G', 'm', 'P', 'D', 'N'] as const
+    expect(shuddh.map((id) => SWARA_BY_ID[id].devanagari)).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि'])
+    expect(form(shuddh)).toEqual(Array(7).fill('shuddh'))
   })
 
-  it('AC7: the seven shuddh swaras are written plain', () => {
-    const shuddh = (['S', 'R', 'G', 'm', 'P', 'D', 'N'] as const).map((id) => SWARA_BY_ID[id].devanagari)
-    expect(shuddh).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि'])
-  })
-
-  it('AC7: a komal swara is its shuddh name with the line below', () => {
+  it('AC7: a komal swara has the name of its shuddh swara and the form komal', () => {
     const pairs = [['r', 'R'], ['g', 'G'], ['d', 'D'], ['n', 'N']] as const
     for (const [komal, shuddh] of pairs) {
-      expect(SWARA_BY_ID[komal].devanagari).toBe(SWARA_BY_ID[shuddh].devanagari + KOMAL_MARK)
+      expect(SWARA_BY_ID[komal].devanagari).toBe(SWARA_BY_ID[shuddh].devanagari)
     }
+    expect(form(['r', 'g', 'd', 'n'])).toEqual(Array(4).fill('komal'))
   })
 
-  it('AC7: tivra Ma is Ma with the stroke above', () => {
-    expect(SWARA_BY_ID.M.devanagari).toBe(SWARA_BY_ID.m.devanagari + TIVRA_MARK)
+  it('AC7: tivra Ma has the name of Ma and the form tivra', () => {
+    expect(SWARA_BY_ID.M.devanagari).toBe(SWARA_BY_ID.m.devanagari)
+    expect(SWARA_BY_ID.M.form).toBe('tivra')
+  })
+
+  it('AC7: no name carries a typed komal or tivra mark', () => {
+    for (const swara of SWARAS) expect(swara.devanagari).toMatch(/^[\u0900-\u0950\u0953-\u097F]+$/)
   })
 })
 
