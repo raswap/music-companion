@@ -73,8 +73,10 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         Done so far: the domain function for the swara to sing instead,
         the ladder's logic and the ladder component. Left: put it on
         the practice page beside the dial.
-  - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each
-        raga's time of day to `ragas.ts` as data first.
+  - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi, and the
+        raga's colours on the page. Spec:
+        [specs/raga-card.md](specs/raga-card.md). Add each raga's time of
+        day to `ragas.ts` as data first.
   - [ ] Pitch tape restyled, reading its colours from the tokens.
   - [ ] Tanpura with the string board.
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.

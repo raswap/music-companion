@@ -5,8 +5,8 @@ Status: built
 ## Purpose
 
 The sur meter tells the singer which swara they are on and how far from
-its exact pitch, at a glance and while singing (PRD sections 7.2 and
-7.3). This spec replaces the swara readout and the horizontal cents bar
+its exact pitch, at a glance and while singing (PRD sections 7.3 and
+7.5). This spec replaces the swara readout and the horizontal cents bar
 with the dial described in [DESIGN.md](../DESIGN.md).
 
 ## Acceptance criteria
