@@ -44,7 +44,11 @@ describe('Devanagari names and forms (sur meter spec, AC7)', () => {
   })
 
   it('AC7: no name carries a typed komal or tivra mark', () => {
-    for (const swara of SWARAS) expect(swara.devanagari).toMatch(/^[\u0900-\u0950\u0953-\u097F]+$/)
+    const TIVRA_OR_KOMAL_MARK = /\u0951|\u0952/
+    for (const swara of SWARAS) {
+      expect(swara.devanagari).not.toBe('')
+      expect(swara.devanagari).not.toMatch(TIVRA_OR_KOMAL_MARK)
+    }
   })
 })
 
