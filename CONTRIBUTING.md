@@ -48,6 +48,36 @@ binding.
    say what it does in a sentence. The description says what changed and
    why, and how it was checked.
 
+6. **Spec first** (spec-driven development). Behaviour is written down
+   and agreed before it is built.
+   - A change that adds or alters what the app does starts with a spec in
+     `docs/specs/`, following [docs/specs/README.md](docs/specs/README.md):
+     the purpose, numbered acceptance criteria that can each be tested,
+     the states and edge cases, and what is out of scope.
+   - The PRD says what the product needs and `docs/DESIGN.md` says what
+     it looks like. A spec says exactly what one feature does.
+   - A small change carries its spec in the same pull request, as the
+     first commit. A large feature gets its spec agreed in a pull request
+     of its own before any code.
+   - When behaviour changes later, the spec changes first, in the same
+     pull request. Code and spec that disagree are a bug in one of them.
+   - No spec is needed for a refactor, a move, a dependency update or
+     documentation: nothing the app does changes.
+
+7. **Tests first** (test-driven development). Red, green, refactor.
+   - Turn an acceptance criterion into a test, run it and see it fail
+     for the right reason, write the least code that makes it pass, then
+     tidy with the tests green.
+   - Every acceptance criterion has at least one test, and the test's
+     name starts with the criterion it proves, for example
+     `it('AC3: a held varjit swara raises the alert', ...)`.
+   - The pull request shows the order: the commit with the failing tests
+     comes before the commit with the code, or the description quotes
+     the failing output.
+   - A bug fix starts with a test that reproduces the bug.
+   - A refactor adds no tests and changes none; the existing ones must
+     stay green throughout.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 
@@ -93,8 +123,13 @@ Rules for contributors:
 
 ## Tests
 
-- Pure logic in `src/domain/` and sample selection gets unit tests next to
-  the code (`*.test.ts`).
-- User-visible flows get a browser test in `e2e/`, driven by a generated
-  recording played as the microphone.
-- A bug fix comes with a test that fails without it.
+Written before the code they cover (hard rule 7). Which kind of test
+proves a criterion:
+
+- Pure logic (anything in `src/domain/`, helpers, sample selection) gets
+  a unit test next to the code (`*.test.ts`).
+- What the singer sees or does gets a browser test in `e2e/`, driven by a
+  generated recording played as the microphone.
+- How something looks is checked by its visible state in a browser test
+  (the label, the role, the state attribute), not by pixel values. Add a
+  screenshot to the pull request for the reviewer.
