@@ -26,6 +26,7 @@
     "@fontsource/hind": "5.3.0",
     "@fontsource/yatra-one": "5.3.0",
     "clsx": "2.1.1",
+    "es-toolkit": "1.53.2",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

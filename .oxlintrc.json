@@ -1,7 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc", "import"],
+  "jsPlugins": ["./scripts/lint/functional-style.mjs"],
   "rules": {
+    "functional-style/no-loop": "error",
+    "functional-style/no-switch": "error",
+    "functional-style/enum-in-constants": "error",
+    "functional-style/enum-value-is-key": "error",
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
     "max-lines": ["error", { "max": 500 }],
@@ -9,6 +14,33 @@
     "import/default": "off"
   },
   "overrides": [
+    {
+      "files": [
+        "e2e/singer.ts",
+        "scripts/check-raw-values.mjs",
+        "scripts/experiments/drone-bleed.mjs",
+        "scripts/fetch-local-tanpura.mjs",
+        "scripts/lib/raw-values.mjs",
+        "scripts/lib/tanpura-audio.mjs",
+        "scripts/sample-check.mjs",
+        "src/app/theme.test.ts",
+        "src/domain/ragas.test.ts",
+        "src/domain/swaras.test.ts",
+        "src/domain/swaras.ts",
+        "src/features/pitch-tape/components/PitchTape.tsx",
+        "src/features/tanpura/helpers/instruments.test.ts",
+        "src/features/tanpura/helpers/instruments.ts",
+        "src/features/tanpura/helpers/playback.test.ts",
+        "src/features/tanpura/helpers/playback.ts",
+        "src/features/tanpura/services/sample-loop.ts",
+        "src/features/tanpura/services/synth-drone.ts",
+        "src/hooks/usePitch.ts",
+        "src/services/microphone/mic.ts",
+        "src/services/microphone/worklets/capture-processor.ts",
+        "src/services/pitch-detection/pitch-detector.ts"
+      ],
+      "rules": { "functional-style/no-loop": "off", "functional-style/no-switch": "off" }
+    },
     {
       "files": ["src/**"],
       "rules": { "no-restricted-imports": ["error", { "patterns": [
@@ -53,7 +85,7 @@
       ] }] }
     },
     {
-      "files": ["src/components/**", "src/services/**", "src/hooks/**", "src/helpers/**", "src/types/**", "src/domain/**"],
+      "files": ["src/components/**", "src/services/**", "src/hooks/**", "src/helpers/**", "src/constants/**", "src/types/**", "src/domain/**"],
       "rules": { "no-restricted-imports": ["error", { "patterns": [
         { "group": ["@/pages/*/**", "@/features/*/**", "@/components/*/**"], "message": "Import a page, feature or UI component only through its index, for example '@/features/tanpura'." },
         { "group": ["../../**"], "message": "A relative import may not climb two levels: that leaves the module. Use the '@/' alias to cross a boundary." },
