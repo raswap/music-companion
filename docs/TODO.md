@@ -67,8 +67,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       starting from a spec in `docs/specs/` and its failing tests:
   - [ ] Sur meter as the dial, with the paused, silent, in-tune,
         slightly-off, off and out-of-raga states. Spec:
-        [specs/sur-meter.md](specs/sur-meter.md). Add each swara's
-        Devanagari name to the swara table as data first.
+        [specs/sur-meter.md](specs/sur-meter.md). Done so far: each
+        swara's Devanagari letter and form in the swara table.
   - [ ] Sargam ladder, a new feature; the practice page tells it which
         swara is lit.
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each

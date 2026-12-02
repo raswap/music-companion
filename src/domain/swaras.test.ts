@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SWARAS, SWARA_BY_ID, centsBetween, frequencyToSwara, swaraToFrequency } from './swaras'
+import { SWARAS, SWARA_BY_ID, centsBetween, frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
 const SA = 220 // A3, convenient round number
 
@@ -18,6 +18,37 @@ describe('SWARAS table', () => {
     expect(SWARA_BY_ID.M.cents).toBeGreaterThan(SWARA_BY_ID.m.cents)
     expect(SWARA_BY_ID.M.cents).toBeLessThan(SWARA_BY_ID.P.cents)
     expect(SWARA_BY_ID.P.cents).toBeCloseTo(701.955, 2)
+  })
+})
+
+describe('Devanagari names and forms (sur meter spec, AC7)', () => {
+  const form = (ids: readonly SwaraId[]) => ids.map((id) => SWARA_BY_ID[id].form)
+
+  it('AC7: the seven shuddh swaras have their Devanagari names', () => {
+    const shuddh = ['S', 'R', 'G', 'm', 'P', 'D', 'N'] as const
+    expect(shuddh.map((id) => SWARA_BY_ID[id].devanagari)).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि'])
+    expect(form(shuddh)).toEqual(Array(7).fill('shuddh'))
+  })
+
+  it('AC7: a komal swara has the name of its shuddh swara and the form komal', () => {
+    const pairs = [['r', 'R'], ['g', 'G'], ['d', 'D'], ['n', 'N']] as const
+    for (const [komal, shuddh] of pairs) {
+      expect(SWARA_BY_ID[komal].devanagari).toBe(SWARA_BY_ID[shuddh].devanagari)
+    }
+    expect(form(['r', 'g', 'd', 'n'])).toEqual(Array(4).fill('komal'))
+  })
+
+  it('AC7: tivra Ma has the name of Ma and the form tivra', () => {
+    expect(SWARA_BY_ID.M.devanagari).toBe(SWARA_BY_ID.m.devanagari)
+    expect(SWARA_BY_ID.M.form).toBe('tivra')
+  })
+
+  it('AC7: no name carries a typed komal or tivra mark', () => {
+    const TIVRA_OR_KOMAL_MARK = /\u0951|\u0952/
+    for (const swara of SWARAS) {
+      expect(swara.devanagari).not.toBe('')
+      expect(swara.devanagari).not.toMatch(TIVRA_OR_KOMAL_MARK)
+    }
   })
 })
 
