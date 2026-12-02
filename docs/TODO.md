@@ -92,6 +92,17 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] SOLID: the page component owned persistence, raga state and varjit
       detection as well as layout. Persistence now lives in each feature's
       hook and varjit detection in the practice page's `useHeldVarjit`.
+- [ ] Functional style (hard rule 8): 22 files written before the rule
+      still have loops, and `mic.ts` a `switch`. They are listed in
+      `.oxlintrc.json`. Convert them a few per pull request and take each
+      off the list. Decide first whether the per-sample audio loops
+      (capture worklet, pitch detector, synth drone, sample loop) are
+      converted too: array methods there run on the audio thread.
+- [ ] Enum objects (hard rule 8): closed sets still written as string
+      unions, such as the saptak names and the swara forms, become enum
+      objects in `constants/` folders. The swara ids need a decision:
+      `r` and `R` differ only by case, so they cannot be
+      `UPPER_SNAKE_CASE` keys as they are.
 - [ ] Browser tests cover Chromium only; add Firefox and WebKit page-load
       checks when cross-browser work starts.
 
@@ -172,6 +183,21 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [ ] Teacher dashboard, accounts, subscriptions.
 - [ ] Automatic raga identification from free singing.
 
+## 8. Project template
+
+The rules here are meant to start other projects too. When the template
+repository exists it carries:
+
+- [ ] `CONTRIBUTING.md` with hard rules 1 to 9, `CLAUDE.md`, and the
+      architecture document's layers, folder shape and import rules.
+- [ ] The lint config with the import boundaries, the 500-line limit and
+      the functional style plugin (`scripts/lint/`); the raw value guard.
+- [ ] `es-toolkit` as the utility library.
+- [ ] The spec template (`docs/specs/README.md`) and the pull request
+      template.
+- [ ] The CI and security workflows, and Dependabot.
+- [ ] Tailwind, the token file and the shadcn/ui kit setup.
+
 ## Done
 
 - [x] Project scaffold: pnpm, Vite, React, TypeScript, tests, lint.
@@ -192,6 +218,8 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
       YAGNI (CONTRIBUTING.md, loaded by CLAUDE.md).
 - [x] Engineering rules: spec first and tests first (CONTRIBUTING.md hard
       rules 6 and 7), with the spec template in `docs/specs/`.
+- [x] Engineering rules: functional style and one utility library
+      (CONTRIBUTING.md hard rules 8 and 9), enforced by lint.
 - [x] Browser integration tests (Playwright) and CI workflow.
 - [x] Security checks in CI: dependency audit, dependency review, CodeQL,
       Dependabot updates.

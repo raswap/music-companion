@@ -6,6 +6,8 @@
  * (for example to a 22-shruti model) without touching the rest of the app.
  */
 
+import { keyBy } from 'es-toolkit'
+
 /** Single-letter swara ids. Lower case = komal (flat), upper case = shuddh, M = tivra Ma. */
 export type SwaraId = 'S' | 'r' | 'R' | 'g' | 'G' | 'm' | 'M' | 'P' | 'd' | 'D' | 'n' | 'N'
 
@@ -66,9 +68,7 @@ export const SWARAS: readonly Swara[] = [
   define('N', 'Ni', 'Ni', 'नि', 15, 8),
 ]
 
-export const SWARA_BY_ID: Readonly<Record<SwaraId, Swara>> = Object.fromEntries(
-  SWARAS.map((s) => [s.id, s]),
-) as Record<SwaraId, Swara>
+export const SWARA_BY_ID: Readonly<Record<SwaraId, Swara>> = keyBy(SWARAS, (swara) => swara.id)
 
 /** Saptak (octave register) names relative to the singer's madhya Sa. */
 export type Saptak = 'ati-mandra' | 'mandra' | 'madhya' | 'taar' | 'ati-taar'

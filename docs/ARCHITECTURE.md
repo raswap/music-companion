@@ -13,7 +13,7 @@ Four layers. Each may import only from the layers below it.
 | `app` | The shell: entry point, theme, providers, routing when needed | pages, global |
 | `pages` | A screen. Lays out features and wires them together | features, global |
 | `features` | One thing the singer uses on a screen: sur meter, pitch tape, tanpura | global |
-| global | `components`, `services`, `hooks`, `helpers`, `types`, `domain` | other global code |
+| global | `components`, `services`, `hooks`, `helpers`, `constants`, `types`, `domain` | other global code |
 
 Pages never import other pages, and features never import other features.
 When two features must cooperate, the page connects them. Example: the
@@ -51,6 +51,7 @@ src/
   hooks/                Global hooks, such as the pitch hook that feeds
                         both the sur meter and the pitch tape
   helpers/              Global pure functions, such as saved settings
+  constants/            Enum objects shared across features
   types/                Types shared across features
   domain/               Music theory: swaras, Sa, ragas, note stabilizer
 ```
@@ -67,6 +68,7 @@ features/tanpura/
   hooks/          React state and effects specific to this feature
   services/       Stateful engines and I/O; no React
   helpers/        Pure functions
+  constants/      Enum objects: closed sets of named values
   data/           Static data, such as the sample registry
   types.ts        This feature's types
 ```
@@ -77,6 +79,7 @@ features/tanpura/
 | hook | Connects a service or state to React |
 | service | Owns a resource (audio node, stream, timer). Plain TypeScript, testable without React |
 | helper | Pure function: same input, same output, no side effects |
+| constant | An enum object and the type derived from it. No logic. See hard rule 8 in CONTRIBUTING.md |
 | types | Shapes shared by the files above |
 
 Unit tests and styles sit next to the file they belong to.
@@ -102,9 +105,9 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
 - Subfolders inside a page or feature are one level deep
   (`components/`, `hooks/`, ...), so a relative import never needs
   `../../`. Lint rejects a relative import that climbs two levels.
-- Global modules follow the same idea: `@/domain`, `@/services/microphone`
-  and the other service folders expose an index; a global hook is
-  imported by its file, for example `@/hooks/usePitch`.
+- Global modules follow the same idea: `@/domain`, `@/constants`,
+  `@/services/microphone` and the other service folders expose an index;
+  a global hook is imported by its file, for example `@/hooks/usePitch`.
 - The layer table above and the index-only rule are enforced by lint
   (`no-restricted-imports`), so a violation fails CI.
 
