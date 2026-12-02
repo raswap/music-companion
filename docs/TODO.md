@@ -68,11 +68,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Sur meter as the dial, with the paused, silent, in-tune,
         slightly-off, off and out-of-raga states. Spec:
         [specs/sur-meter.md](specs/sur-meter.md).
-  - [ ] Sargam ladder, a new feature; the practice page tells it which
+  - [x] Sargam ladder, a new feature; the practice page tells it which
         swara is lit. Spec: [specs/sargam-ladder.md](specs/sargam-ladder.md).
-        Done so far: the domain function for the swara to sing instead,
-        the ladder's logic and the ladder component. Left: put it on
-        the practice page beside the dial.
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi. Add each
         raga's time of day to `ragas.ts` as data first.
   - [ ] Pitch tape restyled, reading its colours from the tokens.

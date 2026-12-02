@@ -5,6 +5,7 @@ import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaSelector, useSavedRaga } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
+import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
 import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanpura'
 import { usePitch } from '@/hooks/usePitch'
@@ -37,7 +38,8 @@ export function PracticePage() {
       </header>
 
       <section className="feedback">
-        <Stack className="items-center">
+        <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
+          <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
           <SurMeter listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
         </Stack>
         <div className="row between">
