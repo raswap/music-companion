@@ -71,8 +71,8 @@ For everyone.
 
 - A reading that arrives while not listening is ignored: `paused` wins.
 - A deviation that rounds to zero shows "0¢", never "-0¢".
-- The thresholds and the 50-cent scale come from `src/domain`; the meter
-  does not define its own.
+- The thresholds come from `src/domain`; the meter does not define its
+  own. The 50-cent scale is the meter's, defined in one place.
 - The swara shown is the instantaneous reading, as today. The 200 ms
   hold applies only to the raga alert.
 - When the state becomes `out-of-raga` the swara shakes once. It does
