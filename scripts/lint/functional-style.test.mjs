@@ -6,10 +6,11 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(import.meta.dirname, '../..')
 
-/** Lints one source file with the project's config and returns `rule:line` for each of our findings. */
-function lint(fileName, source) {
+/** Lints one source file, at a path such as `constants/state.ts`, and returns `rule:line` for each of our findings. */
+function lint(filePath, source) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'functional-style-'))
-  fs.writeFileSync(path.join(dir, fileName), source)
+  fs.mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true })
+  fs.writeFileSync(path.join(dir, filePath), source)
   const args = ['-c', path.join(ROOT, '.oxlintrc.json'), '--format', 'json', dir]
   const run = () => execFileSync(path.join(ROOT, 'node_modules/.bin/oxlint'), args, { encoding: 'utf8' })
   // oxlint exits non-zero when it finds errors; its report is on stdout either way.
@@ -58,21 +59,23 @@ describe('functional style lint', () => {
     expect(lint('ok.ts', source)).toEqual([])
   })
 
-  it('AC4: reports an enum object outside a constants file', () => {
+  it('AC4: reports an enum object outside a constants folder', () => {
     const source = "export const STATE = { ON: 'ON', OFF: 'OFF' } as const"
-    expect(lint('state.ts', source)).toEqual(['enum-in-constants:1'])
-    expect(lint('constants.ts', source)).toEqual([])
-    expect(lint('constants.mjs', "export const STATE = { ON: 'ON', OFF: 'OFF' }")).toEqual([])
+    expect(lint('helpers/state.ts', source)).toEqual(['enum-in-constants:1'])
+    expect(lint('constants.ts', source)).toEqual(['enum-in-constants:1'])
+    expect(lint('constants/state.ts', source)).toEqual([])
+    expect(lint('features/meter/constants/state.ts', source)).toEqual([])
+    expect(lint('constants/state.mjs', "export const STATE = { ON: 'ON', OFF: 'OFF' }")).toEqual([])
   })
 
   it('AC5: reports an enum member whose value is not its key', () => {
     const source = ['export const INTONATION = {', "  IN_TUNE: 'in-tune',", "  SLIGHTLY_OFF: 'SLIGHTLYOFF',", "  OFF: 'OFF',", '} as const'].join('\n')
-    expect(lint('constants.ts', source)).toEqual(['enum-value-is-key:2', 'enum-value-is-key:3'])
+    expect(lint('constants/intonation.ts', source)).toEqual(['enum-value-is-key:2', 'enum-value-is-key:3'])
   })
 
   it('AC5: accepts an enum object that spreads another', () => {
     const source = ["const BASE = { ON: 'ON' } as const", "export const STATE = { PAUSED: 'PAUSED', ...BASE } as const"].join('\n')
-    expect(lint('constants.ts', source)).toEqual([])
+    expect(lint('constants/state.ts', source)).toEqual([])
   })
 
   it('AC6: does not treat other objects as enum objects', () => {

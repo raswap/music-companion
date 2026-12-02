@@ -6,7 +6,7 @@ Status: agreed
 
 Hard rules 8 and 9 in [CONTRIBUTING.md](../../CONTRIBUTING.md) ask for
 functional code: no loop statements, no `switch`, and closed sets of
-values written as enum objects in a `constants` file. This check makes
+values written as enum objects in a `constants` folder. This check makes
 lint fail when new code breaks them, so review does not have to catch
 it.
 
@@ -22,8 +22,11 @@ object.
 - AC2: Each `switch` statement is reported.
 - AC3: Array methods (`map`, `filter`, `reduce`, `forEach` and the like)
   and lookup tables are not reported.
-- AC4: An enum object declared in a file whose name is not `constants`
-  (`constants.ts`, `constants.mjs`) is reported.
+- AC4: An enum object declared in a file that is not inside a folder
+  named `constants` is reported. `src/constants/intonation.ts` and
+  `src/features/sur-meter/constants/meter.ts` are fine;
+  `src/features/sur-meter/helpers/meter.ts` and a lone `constants.ts`
+  are not.
 - AC5: An enum member whose value is not exactly its key is reported:
   `IN_TUNE: 'in-tune'` and `IN_TUNE: 'INTUNE'` are, `IN_TUNE: 'IN_TUNE'`
   is not.
