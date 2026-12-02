@@ -66,8 +66,14 @@ export function isAllowed(raga: Raga, swara: SwaraId): boolean {
   return raga.allowed.includes(swara)
 }
 
-/** Intonation classification used for colour coding in the UI. */
-export type Intonation = 'in-tune' | 'slightly-off' | 'off' | 'out-of-raga'
+/** How a sung swara sits against the raga and its exact pitch. */
+export const INTONATION = {
+  IN_TUNE: 'in-tune',
+  SLIGHTLY_OFF: 'slightly-off',
+  OFF: 'off',
+  OUT_OF_RAGA: 'out-of-raga',
+} as const
+export type Intonation = (typeof INTONATION)[keyof typeof INTONATION]
 
 export interface IntonationThresholds {
   /** |cents| at or below this is "in tune" (green). */
@@ -83,9 +89,9 @@ export function classify(
   reading: SwaraReading,
   thresholds: IntonationThresholds = DEFAULT_THRESHOLDS,
 ): Intonation {
-  if (!isAllowed(raga, reading.swara.id)) return 'out-of-raga'
+  if (!isAllowed(raga, reading.swara.id)) return INTONATION.OUT_OF_RAGA
   const deviation = Math.abs(reading.cents)
-  if (deviation <= thresholds.inTune) return 'in-tune'
-  if (deviation <= thresholds.slightlyOff) return 'slightly-off'
-  return 'off'
+  if (deviation <= thresholds.inTune) return INTONATION.IN_TUNE
+  if (deviation <= thresholds.slightlyOff) return INTONATION.SLIGHTLY_OFF
+  return INTONATION.OFF
 }
