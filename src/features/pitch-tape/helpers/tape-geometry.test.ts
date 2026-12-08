@@ -19,7 +19,9 @@ describe('tapeRuns: the line', () => {
 
   it('AC1: a reading older than the span is not drawn', () => {
     const [run] = runs([point(10_001, 0), point(9_000, 0), point(0, 0)])
-    expect(run.map(({ x }) => x)).toEqual([0.1, 1])
+    expect(run).toHaveLength(2)
+    expect(run[0].x).toBeCloseTo(0.1, 9)
+    expect(run[1].x).toBe(1)
   })
 
   it('AC2: height is the pitch on an even scale, the bottom of the range at the bottom', () => {
