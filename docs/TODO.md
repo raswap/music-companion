@@ -52,7 +52,7 @@ features, so each one is built in both languages from the start.
       attribute, and the practice page's own text as the first messages.
 - [ ] The unit test that both languages have the same messages, with
       the same places (AC12).
-- [ ] The language switch on the practice page, with the browser tests
+- [x] The language switch on the practice page, with the browser tests
       for switching while listening, Hindi at 390 pixels and no network
       request.
 - [ ] Lint: fail on interface text written straight into a component,
