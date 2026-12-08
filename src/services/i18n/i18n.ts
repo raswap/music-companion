@@ -45,9 +45,21 @@ export function addMessages<M extends Record<string, string>>(
   return { namespace, messages }
 }
 
+let current: Language = LANGUAGE.ENGLISH
+
+/** The language the interface is in now. */
+export const currentLanguage = (): Language => current
+
+/** Calls `listener` after every change of language. Returns the function that stops it. */
+export function onLanguageChange(listener: () => void): () => void {
+  i18n.on('languageChanged', listener)
+  return () => i18n.off('languageChanged', listener)
+}
+
 /** Shows the interface in a language and marks the page with it. */
 function show(language: Language): Language {
   const tag = LANGUAGE_TAG[language]
+  current = language
   void i18n.changeLanguage(tag)
   document.documentElement.lang = tag
   return language
