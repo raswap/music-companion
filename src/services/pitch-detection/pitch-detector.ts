@@ -39,7 +39,11 @@ export class PitchDetector {
     this.options = options
   }
 
-  /** Returns null when the frame is silent, unvoiced, or out of range. */
+  /**
+   * Returns null when the frame is silent, unvoiced, or out of range.
+   * Time: O(n log n) in the frame's samples: Pitchy's McLeod method uses an FFT.
+   * Space: O(1) per call; its buffers are allocated once, in the constructor.
+   */
   detect(frame: Float32Array, sampleRate: number): PitchEstimate | null {
     const rms = rootMeanSquare(frame)
     if (rms < this.options.minRms) return null
@@ -52,6 +56,7 @@ export class PitchDetector {
   }
 }
 
+/** Time: O(n) in the frame's samples. Space: O(1). */
 export function rootMeanSquare(frame: Float32Array): number {
   let sum = 0
   for (let i = 0; i < frame.length; i++) sum += frame[i] * frame[i]

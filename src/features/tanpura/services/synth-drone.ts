@@ -21,6 +21,7 @@ export class SynthDrone implements Voice {
     this.wave = SynthDrone.makeStringWave(ctx)
   }
 
+  /** Time: O(h) in the harmonics, a fixed 24. Space: O(h). */
   private static makeStringWave(ctx: AudioContext): PeriodicWave {
     const harmonics = 24
     const real = new Float32Array(harmonics + 1)
@@ -32,6 +33,7 @@ export class SynthDrone implements Voice {
     return ctx.createPeriodicWave(real, imag, { disableNormalization: false })
   }
 
+  /** Time: O(s) in the strings, a fixed four. Space: O(s) audio nodes, kept until `stop`. */
   start(): void {
     // Strings in playing order: first string, Sa, Sa (jodi), Sa kharaj (mandra).
     const freqs = [this.saHz * this.firstStringRatio, this.saHz, this.saHz * 1.002, this.saHz / 2]
@@ -58,7 +60,10 @@ export class SynthDrone implements Voice {
     this.timer = window.setInterval(() => this.pluckCycle(), 4000)
   }
 
-  /** One pass across the four strings, roughly a second apart, with long sustain. */
+  /**
+   * One pass across the four strings, roughly a second apart, with long sustain.
+   * Time: O(s) in the strings. Space: O(1).
+   */
   private pluckCycle(): void {
     const now = this.ctx.currentTime
     this.envelopes.forEach((env, i) => {
@@ -70,6 +75,7 @@ export class SynthDrone implements Voice {
     })
   }
 
+  /** Time: O(s) in the strings. Space: O(1). */
   stop(): void {
     if (this.timer !== null) window.clearInterval(this.timer)
     this.timer = null

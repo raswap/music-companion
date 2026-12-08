@@ -4,7 +4,10 @@ import type { TanpuraSample } from '../types'
 /** Optional, gitignored manifest written by scripts/fetch-local-tanpura.mjs. */
 const LOCAL_MANIFEST_URL = `${SITE_BASE}tanpura/local/manifest.json`
 
-/** Development-only recordings, if scripts/fetch-local-tanpura.mjs has run. */
+/**
+ * Development-only recordings, if scripts/fetch-local-tanpura.mjs has run.
+ * Time: O(n) in the manifest's entries, after one network request. Space: O(n).
+ */
 export async function loadLocalSamples(): Promise<TanpuraSample[]> {
   // The playground is a development aid; production builds never look for it.
   if (!import.meta.env.DEV) return []

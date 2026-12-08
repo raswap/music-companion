@@ -147,9 +147,11 @@ binding.
       both audible. It covers the capture worklet, the pitch detector,
       the synth drone and the sample loop.
     - A tool cannot prove a complexity class. What is enforced: lint
-      rejects a spread accumulator in `reduce`; a lint check that the
-      cost line is present and CI measurements of the paths where input
-      grows are in the to-do list (section 2a); review covers the rest.
+      rejects a spread accumulator in `reduce`, and fails when a
+      function that walks a collection, sorts or recurses has no cost
+      line ([spec](docs/specs/cost-comment-lint.md)). Whether the stated
+      cost is right is for review. CI measurements of the paths where
+      input grows are in the to-do list (section 2a).
 
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
