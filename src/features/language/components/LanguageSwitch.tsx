@@ -2,19 +2,17 @@ import { Segment, SegmentedControl } from '@/components'
 import { LANGUAGE, type Language } from '@/constants'
 import { useLanguage } from '@/hooks/useLanguage'
 import { useMessages } from '@/hooks/useMessages'
-import { LANGUAGE_TAG } from '@/services/i18n'
-import type { en } from '../messages/en'
-import { LANGUAGE_MESSAGES } from '../messages'
+import { LANGUAGE_TAG, type MessageName } from '@/services/i18n'
 
 /** The message that names each language, in that language's own script. */
-const NAME: Record<Language, keyof typeof en> = {
+const NAME: Record<Language, MessageName<'language'>> = {
   [LANGUAGE.ENGLISH]: 'english',
   [LANGUAGE.HINDI]: 'hindi',
 }
 
 /** The choice between English and Hindi. Changing it changes the whole interface at once. */
 export function LanguageSwitch() {
-  const say = useMessages(LANGUAGE_MESSAGES)
+  const say = useMessages('language')
   const [language, setLanguage] = useLanguage()
   return (
     <SegmentedControl aria-label={say('label')} value={language} onValueChange={setLanguage}>

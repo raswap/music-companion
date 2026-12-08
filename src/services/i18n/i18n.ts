@@ -1,4 +1,6 @@
 import { createInstance } from 'i18next'
+import en from '@/assets/locales/en.json'
+import hi from '@/assets/locales/hi.json'
 import { LANGUAGE, type Language } from '@/constants'
 import { readSetting, writeSetting } from '@/helpers/saved-setting'
 import { LANGUAGE_TAG, chooseLanguage } from './language'
@@ -6,22 +8,26 @@ import { LANGUAGE_TAG, chooseLanguage } from './language'
 const STORAGE_KEY = 'music-companion.language'
 const ENGLISH_TAG = LANGUAGE_TAG[LANGUAGE.ENGLISH]
 
-/** The messages of one page, feature or global module, in every language. */
-export interface MessageSet<M> {
-  readonly namespace: string
-  readonly messages: Record<Language, M>
-}
+/** Every message of the app, by group. The English file is the reference for the names. */
+export type Messages = typeof en
+/** A group of messages: a page, a feature or a subject several features share. */
+export type MessageGroup = keyof Messages
+/** The name of a message in a group. */
+export type MessageName<Group extends MessageGroup> = keyof Messages[Group] & string
+
+/** Typed against the English file, so a group or a message missing from Hindi does not compile. */
+const HINDI: Messages = hi
 
 /**
- * The one i18next instance. It starts in English with no messages; each
- * module adds its own with `addMessages` as it is imported, so both
- * languages are part of the bundle and nothing is fetched.
+ * The one i18next instance, holding both languages from the start: the
+ * locale files are part of the bundle and nothing is fetched. Each group
+ * in them is an i18next namespace.
  */
 export const i18n = createInstance()
 void i18n.init({
   lng: ENGLISH_TAG,
   fallbackLng: ENGLISH_TAG,
-  resources: {},
+  resources: { [ENGLISH_TAG]: en, [LANGUAGE_TAG[LANGUAGE.HINDI]]: HINDI },
   initAsync: false,
   // React escapes what it renders, so i18next must not escape it again.
   interpolation: { escapeValue: false },
@@ -29,21 +35,6 @@ void i18n.init({
   parseMissingKeyHandler: () => '',
   react: { useSuspense: false },
 })
-
-/**
- * Registers a module's messages under its own namespace and returns the
- * set a component passes to `useMessages`.
- * Time: O(l · m) for l languages and m messages. Space: O(l · m).
- */
-export function addMessages<M extends Record<string, string>>(
-  namespace: string,
-  messages: Record<Language, M>,
-): MessageSet<M> {
-  Object.values(LANGUAGE).forEach((language) =>
-    i18n.addResourceBundle(LANGUAGE_TAG[language], namespace, messages[language]),
-  )
-  return { namespace, messages }
-}
 
 let current: Language = LANGUAGE.ENGLISH
 

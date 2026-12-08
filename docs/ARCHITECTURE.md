@@ -54,6 +54,8 @@ src/
   constants/            Enum objects shared across features
   types/                Types shared across features
   domain/               Music theory: swaras, Sa, ragas, note stabilizer
+  assets/               Content, not code. `locales/` holds every message
+                        of the app, one JSON file per language
 ```
 
 ## Inside a page or a feature
@@ -69,7 +71,6 @@ features/tanpura/
   services/       Stateful engines and I/O; no React
   helpers/        Pure functions
   constants/      Enum objects: closed sets of named values
-  messages/       The text it shows, one file per language
   data/           Static data, such as the sample registry
   types.ts        This feature's types
 ```
@@ -81,7 +82,6 @@ features/tanpura/
 | service | Owns a resource (audio node, stream, timer). Plain TypeScript, testable without React |
 | helper | Pure function: same input, same output, no side effects |
 | constant | An enum object and the type derived from it. No logic. See hard rule 8 in CONTRIBUTING.md |
-| messages | Text shown to the singer, in every language. No logic. See "Text and languages" |
 | types | Shapes shared by the files above |
 
 Unit tests and styles sit next to the file they belong to.
@@ -215,21 +215,25 @@ i18next and react-i18next.
 - **No text in components.** Everything the singer reads or a screen
   reader speaks is a message. Lint enforces it
   ([spec](specs/interface-text-lint.md)); components from before the
-  rule are on its legacy list until their feature is converted. A page
-  or feature keeps its messages in `messages/`: `en.ts`, `hi.ts` typed
-  as `typeof en` so the two cannot hold different messages, and an
-  `index.ts` that registers them:
+  rule are on its legacy list until their feature is converted.
+- **The messages are an asset: one JSON file per language**,
+  `src/assets/locales/en.json` and `hi.json`, each with the same groups:
 
-  ```ts
-  export const PRACTICE_MESSAGES = addMessages('practice', {
-    [LANGUAGE.ENGLISH]: en,
-    [LANGUAGE.HINDI]: hi,
-  })
+  ```json
+  {
+    "practice": { "startListening": "Start listening" },
+    "language": { "label": "Language" }
+  }
   ```
 
-- **A component asks for a message by name.**
-  `const say = useMessages(PRACTICE_MESSAGES)` and then
-  `say('startListening')`. A name that does not exist is a type error.
+  A group belongs to a page, a feature or a subject several features
+  share. The files are imported into the app, never fetched, so both
+  languages work offline. This is the one thing a feature does not own:
+  all the Hindi can be read and corrected in one place.
+- **A component asks for a message by group and name.**
+  `const say = useMessages('practice')` and then
+  `say('startListening')`. A group or a name that does not exist is a
+  type error, because TypeScript reads the keys of `en.json`.
 - **Message names are camelCase**, and a place for a value is written
   `{{swara}}`. A sentence is one message, never pieces joined in code.
 - **Helpers return data, not words:** the name of the message and the
@@ -240,8 +244,8 @@ i18next and react-i18next.
   react-i18next.
 - `src/hooks/useLanguage.ts` gives a component the current language
   and the function that changes it.
-- A unit test reads every `messages/` folder and fails when the two
-  languages differ in their messages or in a message's places.
+- A unit test compares the two files and fails when they differ in
+  their groups, their messages or a message's places.
 
 ## State
 
