@@ -55,8 +55,9 @@ features, so each one is built in both languages from the start.
 - [x] The language switch on the practice page, with the browser tests
       for switching while listening, Hindi at 390 pixels and no network
       request.
-- [ ] Lint: fail on interface text written straight into a component,
-      with a legacy list.
+- [x] Lint: fail on interface text written straight into a component
+      ([spec](specs/interface-text-lint.md)). The components not yet
+      converted are on its legacy list in `.oxlintrc.json`.
 - [ ] Global messages for the music: swara names, saptak names, raga
       names, thaats, times of day, descriptions and hints. The raga
       definitions lose their prose.
