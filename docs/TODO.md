@@ -105,9 +105,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       faster than its stated cost allows) and a time budget: one pitch
       detection frame, and drawing the pitch tape from a full history.
       Add a size budget for the script bundle. Spec first.
-- [ ] Know the cost (hard rule 10): add the big-O doc comment to the
-      functions it applies to today: the pitch detector, the capture
-      worklet, the pitch history in `usePitch`, the tape drawing.
+- [ ] Know the cost (hard rule 10): add the "Time: ... Space: ..." line
+      to every existing algorithm, and a lint rule that fails when a
+      function that walks a collection, sorts or recurses has none.
 - [ ] Enum objects (hard rule 8): closed sets still written as string
       unions, such as the saptak names and the swara forms, become enum
       objects in `constants/` folders. The swara ids need a decision:
