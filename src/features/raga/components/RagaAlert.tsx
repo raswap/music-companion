@@ -1,4 +1,7 @@
-import { SWARA_BY_ID, type Raga, type SwaraId } from '@/domain'
+import { Text } from '@/components'
+import type { Raga, SwaraId } from '@/domain'
+import { describeAlert } from '../helpers/raga-alert'
+import { useAlertWords } from '../hooks/useAlertWords'
 
 interface Props {
   raga: Raga
@@ -6,18 +9,14 @@ interface Props {
   varjitSwara: SwaraId | null
 }
 
+/** Says which swara is out of the raga and what to sing in its place. Shows nothing otherwise. */
 export function RagaAlert({ raga, varjitSwara }: Props) {
-  if (!varjitSwara) {
-    return (
-      <div className="raga-alert ok" role="status">
-        <strong>{raga.name}</strong> · {raga.description}
-      </div>
-    )
-  }
-  const hint = raga.hints[varjitSwara] ?? `${SWARA_BY_ID[varjitSwara].name} is not used in ${raga.name}.`
+  const words = useAlertWords(describeAlert(raga, varjitSwara))
   return (
-    <div className="raga-alert warn" role="alert">
-      <strong>Out of raga:</strong> {hint}
-    </div>
+    words && (
+      <Text role="alert" className="flex min-h-control w-full items-center bg-out-of-raga px-4 py-2 font-semibold text-out-of-raga-foreground shadow-md">
+        {words}
+      </Text>
+    )
   )
 }

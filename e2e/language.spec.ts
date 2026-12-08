@@ -130,3 +130,10 @@ test('raga card AC13: the tabs are named in Hindi once Hindi is chosen', async (
   await page.getByRole('radio', { name: 'हिन्दी' }).click()
   await expect(page.getByRole('tablist', { name: 'राग' }).getByRole('tab')).toHaveText(['यमन', 'तोड़ी'])
 })
+
+test('raga alert AC13: says in Hindi which swara is varjit and what to sing in its place', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'हिन्दी' }).click()
+  await page.getByRole('button', { name: 'सुनना शुरू करें' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'यमन में म वर्जित है। तीव्र म लगाइए।' })).toBeVisible({ timeout: 30_000 })
+})
