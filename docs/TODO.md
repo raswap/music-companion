@@ -98,9 +98,18 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [ ] Functional style (hard rule 8): 22 files written before the rule
       still have loops, and `mic.ts` a `switch`. They are listed in
       `.oxlintrc.json`. Convert them a few per pull request and take each
-      off the list. Decide first whether the per-sample audio loops
-      (capture worklet, pitch detector, synth drone, sample loop) are
-      converted too: array methods there run on the audio thread.
+      off the list. The per-sample audio loops (capture worklet, pitch
+      detector, synth drone, sample loop) stay as loops under hard rule
+      10; move those four to a list of their own with that reason.
+- [ ] Know the cost (hard rule 10): measure in CI what lint cannot see.
+      A `pnpm check:perf` with, for each path where input grows, a
+      scaling test (run it on n and on 10n and fail if the time grows
+      faster than its stated cost allows) and a time budget: one pitch
+      detection frame, and drawing the pitch tape from a full history.
+      Add a size budget for the script bundle. Spec first.
+- [ ] Know the cost (hard rule 10): add the "Time: ... Space: ..." line
+      to every existing algorithm, and a lint rule that fails when a
+      function that walks a collection, sorts or recurses has none.
 - [ ] Enum objects (hard rule 8): closed sets still written as string
       unions, such as the saptak names and the swara forms, become enum
       objects in `constants/` folders. The swara ids need a decision:
@@ -192,7 +201,7 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 The rules here are meant to start other projects too. When the template
 repository exists it carries:
 
-- [ ] `CONTRIBUTING.md` with hard rules 1 to 9, `CLAUDE.md`, and the
+- [ ] `CONTRIBUTING.md` with hard rules 1 to 10, `CLAUDE.md`, and the
       architecture document's layers, folder shape and import rules.
 - [ ] The lint config with the import boundaries, the 500-line limit and
       the functional style plugin (`scripts/lint/`); the raw value guard.
@@ -224,6 +233,7 @@ repository exists it carries:
       rules 6 and 7), with the spec template in `docs/specs/`.
 - [x] Engineering rules: functional style and one utility library
       (CONTRIBUTING.md hard rules 8 and 9), enforced by lint.
+- [x] Engineering rules: know the cost (CONTRIBUTING.md hard rule 10).
 - [x] Browser integration tests (Playwright) and CI workflow.
 - [x] Security checks in CI: dependency audit, dependency review, CodeQL,
       Dependabot updates.
