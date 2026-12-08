@@ -118,6 +118,28 @@ binding.
    name from `es-toolkit`, so only what is used is bundled. Do not add
    lodash or a second utility library.
 
+10. **Know the cost.** Time and memory are part of correctness.
+    - For a function whose input can grow (audio frames, the pitch
+      history, any list that grows with use), its doc comment says what
+      it costs in time and in memory, in big-O terms. Choose the cheapest
+      approach that stays simple.
+    - No accidental quadratic work. No linear search (`find`,
+      `includes`, `indexOf`, `filter`) inside a pass over the same data:
+      build a `Map` or a `Set` first, or use `keyBy` or `groupBy`. No
+      rebuilding an array or an object on every step of a `reduce`.
+    - Data bounded by the music is exempt: twelve swaras, one raga's
+      scale. Clarity wins there; do not optimise it.
+    - The audio path, meaning code that runs for every sample or every
+      audio frame, must not allocate per sample. It may use loop
+      statements over typed arrays. This is the one standing exception
+      to rule 8: a function call per sample and garbage collection are
+      both audible. It covers the capture worklet, the pitch detector,
+      the synth drone and the sample loop.
+    - A tool cannot prove a complexity class, so this rule is enforced
+      in three ways: lint rejects a spread accumulator in `reduce`; CI
+      measures the paths where input grows (to-do, section 2a); review
+      covers the rest.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 
