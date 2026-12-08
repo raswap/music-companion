@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { INTONATION } from '../src/constants/intonation.ts'
+import { LADDER_BLOCK } from '../src/features/sargam-ladder/constants/ladder.ts'
 
 /**
  * End-to-end tests against the production build. Chromium's microphone is a
@@ -138,6 +139,82 @@ test('sur meter AC18: the whole dial fits a screen 390 pixels wide', async ({ pa
   expect(box!.x).toBeGreaterThanOrEqual(0)
   expect(box!.x + box!.width).toBeLessThanOrEqual(390)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+/** The sargam ladder, found the way assistive technology finds it. */
+const ladder = (page: Page) => page.getByRole('list', { name: 'Sargam ladder' })
+const ladderLabels = (page: Page) => ladder(page).getByRole('listitem').locator('[data-part="swara"]').allTextContents()
+
+test('sargam ladder AC1, AC11: lists the raga from Sa to upper Sa and follows a change of raga', async ({ page }) => {
+  await page.goto('./')
+  expect(await ladderLabels(page)).toEqual(['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa'])
+  await page.selectOption('#raga', 'todi')
+  expect(await ladderLabels(page)).toEqual(['Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa'])
+})
+
+test('sargam ladder AC3, AC13: a column on a wide screen, a row that fits on a phone', async ({ page }) => {
+  await page.goto('./')
+  expect(await ladder(page).evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column-reverse')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await ladder(page).evaluate((el) => getComputedStyle(el).flexDirection)).toBe('row')
+  const boxes = await ladder(page).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, right }) => ({ left, right })))
+  expect(boxes).toHaveLength(8)
+  expect(boxes.every(({ left, right }) => left >= 0 && right <= 390)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('sargam ladder AC5, AC7, AC8, AC10: marks what is sung and never disagrees with the sur meter', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  // Sample the ladder and the meter together, from the same frame.
+  await page.evaluate(
+    ({ BLOCK, METER }) => {
+      const w = window as unknown as { __ladder: Set<string>; __clashes: Set<string> }
+      w.__ladder = new Set()
+      w.__clashes = new Set()
+      /** The meter states that go with each kind of sung block (AC10). */
+      const agrees: Record<string, string[]> = {
+        [BLOCK.IN_TUNE]: [METER.IN_TUNE],
+        [BLOCK.OFF_PITCH]: [METER.SLIGHTLY_OFF, METER.OFF],
+        [BLOCK.VARJIT]: [METER.OUT_OF_RAGA],
+      }
+      const singing = Object.values(METER) as string[]
+      setInterval(() => {
+        const meter = document.querySelector('[aria-label="Sur meter"]')?.getAttribute('data-state') ?? ''
+        const blocks = [...document.querySelectorAll('[aria-label="Sargam ladder"] [role="listitem"]')]
+        blocks
+          .map((block) => `${block.querySelector('[data-part="swara"]')?.textContent}|${block.getAttribute('data-state')}`)
+          .filter((entry) => !entry.endsWith(`|${BLOCK.REST}`))
+          .forEach((entry) => w.__ladder.add(entry))
+        const sung = blocks.find((block) => block.getAttribute('aria-current'))?.getAttribute('data-state')
+        // With a sung block the meter must be in a matching state; with none it must not be reading a swara.
+        const ok = sung ? agrees[sung].includes(meter) : !singing.includes(meter)
+        if (!ok) w.__clashes.add(`ladder ${sung ?? 'at rest'} with meter ${meter}`)
+      }, 40)
+    },
+    { BLOCK: LADDER_BLOCK, METER: INTONATION },
+  )
+  const seen = () => page.evaluate(() => [...(window as unknown as { __ladder: Set<string> }).__ladder])
+  await expect
+    .poll(seen, { timeout: LOOP_MS + 12_000, intervals: [500] })
+    .toEqual(
+      expect.arrayContaining([
+        ...['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni'].map((s) => `${s}|${LADDER_BLOCK.IN_TUNE}`),
+        `Ma|${LADDER_BLOCK.VARJIT}`,
+        `Ma♯|${LADDER_BLOCK.USE_INSTEAD}`,
+      ]),
+    )
+  expect(await page.evaluate(() => [...(window as unknown as { __clashes: Set<string> }).__clashes])).toEqual([])
+})
+
+test('sargam ladder AC12: the lit block does not pulse with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  const lit = ladder(page).locator(`[data-state="${LADDER_BLOCK.IN_TUNE}"]`)
+  await expect(lit).toBeVisible({ timeout: LOOP_MS })
+  expect(await lit.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
 })
 
 test('microphone: devices are listed after permission and can be switched while listening', async ({ page }) => {
