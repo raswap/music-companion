@@ -146,10 +146,10 @@ binding.
       to rule 8: a function call per sample and garbage collection are
       both audible. It covers the capture worklet, the pitch detector,
       the synth drone and the sample loop.
-    - A tool cannot prove a complexity class, so this rule is enforced
-      in three ways: lint rejects a spread accumulator in `reduce`; CI
-      measures the paths where input grows (to-do, section 2a); review
-      covers the rest.
+    - A tool cannot prove a complexity class. What is enforced: lint
+      rejects a spread accumulator in `reduce`; a lint check that the
+      cost line is present and CI measurements of the paths where input
+      grows are in the to-do list (section 2a); review covers the rest.
 
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
