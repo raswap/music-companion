@@ -237,7 +237,13 @@ i18next and react-i18next.
 - **Message names are camelCase**, and a place for a value is written
   `{{swara}}`. A sentence is one message, never pieces joined in code.
 - **Helpers return data, not words:** the name of the message and the
-  values for its places. Only a component calls `say`.
+  values for its places. Only a component or a hook calls `say`. When
+  a view needs several messages put together, a hook in the feature's
+  `hooks/` does it (`useMeterWords`), so the component only places the
+  words.
+- **Messages about the music are shared.** Swara and saptak names are
+  the `music` group, and `src/domain` has `SWARA_NAME` and
+  `SAPTAK_NAME` to find a name from the domain's ids.
 - `src/services/i18n/` owns the i18next instance, the choice of
   language and where it is saved. Nothing else imports i18next.
   `src/hooks/useMessages.ts` is the only file that imports

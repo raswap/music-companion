@@ -115,3 +115,12 @@ test.describe('the language switch', () => {
     expect(overflow).toEqual({ page: 0, cut: [] })
   })
 })
+
+test('sur meter AC19: speaks Hindi once Hindi is chosen, while listening', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'हिन्दी' }).click()
+  const meter = page.getByRole('group', { name: 'सुर मीटर' })
+  await expect(meter.getByRole('status')).toHaveText('रुका हुआ')
+  await page.getByRole('button', { name: 'सुनना शुरू करें' }).click()
+  await expect(meter.locator('[data-part="pill"]').filter({ hasText: 'सुर में' })).toBeVisible({ timeout: 20_000 })
+})

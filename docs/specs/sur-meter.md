@@ -16,6 +16,10 @@ pill and as a `data-state` attribute on its root. The states are the
 members of the `METER_STATE` enum object, so the attribute reads
 `IN_TUNE`, not `in-tune`.
 
+The criteria quote the English wording. The meter is in English and
+Hindi ([i18n.md](i18n.md)); the Hindi for every piece of its text is in
+the table under "Wording".
+
 - AC1: When the app is not listening, the state is `PAUSED` and the pill
   reads "Paused".
 - AC2: When the app is listening and there is no sustained pitch, the
@@ -37,8 +41,8 @@ What the dial shows.
   the swara table, for example "Ma♯") and its Devanagari name, with a
   line below the name for a komal swara and a stroke above it for tivra
   Ma. In the `PAUSED` and `SILENT` states it shows neither.
-- AC8: With a reading, the saptak and the frequency in hertz to one
-  decimal place are shown next to the dial.
+- AC8: With a reading, the frequency in hertz to one decimal place and
+  the saptak's name are shown next to the dial: "173.2 Hz · madhya".
 - AC9: In the `IN_TUNE`, `SLIGHTLY_OFF` and `OFF` states the deviation
   is shown as a signed whole number of cents: "+4¢", "-12¢", "0¢".
 - AC10: In those three states a needle shows the deviation: straight up
@@ -55,21 +59,63 @@ The hint under the dial.
 
 - AC13: In the `SLIGHTLY_OFF` state the hint reads "Ease down a little
   to settle on Ga." when sharp and "Ease up a little to settle on Ga."
-  when flat, with the swara's label.
+  when flat, with the swara's full name: "tivra Ma", not "Ma♯".
 - AC14: In the `OFF` state the hint reads "Come down to Ga." when sharp
   and "Come up to Ga." when flat.
 - AC15: In every other state the sur meter shows no hint.
 
 For everyone.
 
-- AC16: The meter is a status region whose text is the swara's full
-  name and the pill text, for example "tivra Ma, in tune". The cents
-  value is not part of it, so a screen reader is not interrupted on
-  every small change.
+- AC16: The meter is a group named "Sur meter" with a status region
+  whose text is the swara's full name and the pill text, for example
+  "tivra Ma, In tune". With no swara it is the pill text alone. The
+  cents value is not part of it, so a screen reader is not interrupted
+  on every small change.
 - AC17: With `prefers-reduced-motion`, the tick ring does not turn and
   nothing pulses or shakes.
 - AC18: At a viewport 390 pixels wide the whole dial is visible and the
   page does not scroll sideways.
+
+In both languages.
+
+- AC19: Every piece of the meter's text is shown in the language in use
+  and changes at once when the language does: the pill, the hint, the
+  saptak's name, the status region and the group's name. The wording is
+  in the table below.
+- AC20: The swara on the dial is shown in Latin and in Devanagari in
+  both languages, and the Devanagari is marked as Hindi (`lang="hi"`).
+  The cents value and the frequency keep Latin digits: "+4¢",
+  "173.2 Hz".
+
+The ring.
+
+- AC21: In the `SLIGHTLY_OFF` and `OFF` states the stretch of ring
+  between the in-tune zone and the needle is filled, on the needle's
+  side. With the needle inside the zone, or with no needle, it is not
+  drawn.
+
+## Wording
+
+| | English | Hindi |
+| --- | --- | --- |
+| Group's name | Sur meter | सुर मीटर |
+| Pill | Paused | रुका हुआ |
+| Pill | Listening | सुन रहा है |
+| Pill | In tune | सुर में |
+| Pill | Slightly sharp, Slightly flat | थोड़ा चढ़ा, थोड़ा उतरा |
+| Pill | Sharp, Flat | चढ़ा, उतरा |
+| Pill | Out of raga | राग से बाहर |
+| Hint, slightly sharp | Ease down a little to settle on Ga. | ग पर टिकने के लिए थोड़ा नीचे आइए। |
+| Hint, slightly flat | Ease up a little to settle on Ga. | ग पर टिकने के लिए थोड़ा ऊपर जाइए। |
+| Hint, sharp | Come down to Ga. | नीचे ग पर आइए। |
+| Hint, flat | Come up to Ga. | ऊपर ग पर जाइए। |
+| Status region | tivra Ma, In tune | तीव्र म, सुर में |
+| Next to the dial | 173.2 Hz · madhya | 173.2 Hz · मध्य |
+
+The meter's text is the `surMeter` group of the locale files, and the
+swara and saptak names come from their `music` group. The helper that describes the meter returns the name of
+each message and the values for its places; a hook turns them into
+words, and the component only places them.
 
 ## States and edge cases
 
