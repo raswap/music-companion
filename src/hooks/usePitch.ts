@@ -51,6 +51,11 @@ export interface PitchState {
 /**
  * Opens the microphone on demand and turns frames into swara readings.
  * `saHz` can change while listening; the mapping updates on the next frame.
+ *
+ * Per audio frame, with h the points kept (ten seconds' worth, under a thousand):
+ * Time: O(h), to drop the points that have aged out and copy the history for React.
+ * Space: O(h) for that copy. The copy on every frame is the cost the to-do list
+ * means by "stop re-rendering React on every audio frame".
  */
 export function usePitch(saHz: number) {
   const [listening, setListening] = useState(false)

@@ -104,6 +104,7 @@ export function saptakForOctave(octave: number): Saptak {
  *
  * The nearest match is chosen by absolute cents distance, so the deviation is
  * always within roughly ±60 cents (half the widest gap between neighbours).
+ * Time: O(s) in the swara table, always twelve, so constant per reading. Space: O(1).
  */
 export function frequencyToSwara(frequency: number, saHz: number): SwaraReading {
   if (!(frequency > 0) || !(saHz > 0)) {

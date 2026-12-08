@@ -41,7 +41,10 @@ const height = (block: LadderBlock) => (block.upperSa ? CENTS_PER_OCTAVE : block
 const isSung = (reading: SwaraReading) => (block: LadderBlock) =>
   block.swara.id === reading.swara.id && block.upperSa === (reading.swara.id === SWARA_BY_ID.S.id && reading.octave >= TAAR)
 
-/** A copy of `blocks` in which those matching `which` take on `change`. */
+/**
+ * A copy of `blocks` in which those matching `which` take on `change`.
+ * Time: O(n) in the blocks. Space: O(n) for the copy.
+ */
 const mark = (blocks: LadderBlock[], which: (block: LadderBlock) => boolean, change: Partial<LadderBlock>) =>
   blocks.map((block) => (which(block) ? { ...block, ...change } : block))
 
@@ -51,7 +54,10 @@ const inTune = (blocks: LadderBlock[], reading: SwaraReading) => mark(blocks, is
 const offPitch = (blocks: LadderBlock[], reading: SwaraReading) =>
   mark(blocks, isSung(reading), { state: LADDER_BLOCK.OFF_PITCH, arrow: reading.cents > 0 ? ARROW.DOWN : ARROW.UP })
 
-/** Adds a block for the varjit swara and points the one to sing instead, if the raga has one, away from it. */
+/**
+ * Adds a block for the varjit swara and points the one to sing instead, if the raga has one, away from it.
+ * Time: O(n log n) in the blocks, for the sort. Space: O(n).
+ */
 function varjit(blocks: LadderBlock[], reading: SwaraReading, raga: Raga) {
   const sung = reading.swara
   const instead = swaraToUseInstead(raga, sung.id)
@@ -70,7 +76,10 @@ const MARKED: Record<Intonation, (blocks: LadderBlock[], reading: SwaraReading, 
   [INTONATION.OUT_OF_RAGA]: varjit,
 }
 
-/** The ladder's blocks from the lower Sa up, marked for what is being sung. */
+/**
+ * The ladder's blocks from the lower Sa up, marked for what is being sung.
+ * Time: O(n log n) in the raga's allowed swaras, for the sort; n is at most twelve. Space: O(n).
+ */
 export function describeLadder({ raga, listening, reading, intonation }: LadderInput): LadderBlock[] {
   const scale = sortBy(
     raga.allowed.map((id) => resting(SWARA_BY_ID[id])),

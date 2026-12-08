@@ -105,9 +105,14 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       faster than its stated cost allows) and a time budget: one pitch
       detection frame, and drawing the pitch tape from a full history.
       Add a size budget for the script bundle. Spec first.
-- [ ] Know the cost (hard rule 10): add the "Time: ... Space: ..." line
-      to every existing algorithm, and a lint rule that fails when a
-      function that walks a collection, sorts or recurses has none.
+- [x] Know the cost (hard rule 10): a lint rule fails when a function
+      that walks a collection, sorts or recurses has no "Time: ...
+      Space: ..." line ([spec](specs/cost-comment-lint.md)), and every
+      such function in `src/` and the lint tooling has one.
+- [ ] Know the cost (hard rule 10): add the cost line to the 16
+      functions in the three files still exempt in `.oxlintrc.json`: the
+      drone-bleed experiment, the tanpura audio script library and the
+      test singer.
 - [ ] Enum objects (hard rule 8): closed sets still written as string
       unions, such as the saptak names and the swara forms, become enum
       objects in `constants/` folders. The swara ids need a decision:

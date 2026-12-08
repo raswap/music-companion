@@ -28,6 +28,7 @@ export interface MicrophoneDevice {
  * Input devices the browser offers. Labels are only populated once the page
  * has been granted microphone access at least once, so call this after a
  * successful `start()` or on a `devicechange` event.
+ * Time: O(d) in the machine's media devices. Space: O(d).
  */
 export async function listMicrophones(): Promise<MicrophoneDevice[]> {
   if (!navigator.mediaDevices?.enumerateDevices) return []
@@ -146,6 +147,7 @@ export class MicrophoneInput {
     this.sink.connect(this.ctx.destination)
   }
 
+  /** Time: O(t) in the stream's tracks, normally one. Space: O(1). */
   stop(): void {
     this.worklet?.port.close()
     this.worklet?.disconnect()

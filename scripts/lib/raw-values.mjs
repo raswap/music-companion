@@ -18,7 +18,11 @@ export function isScanned(path) {
   return SCANNED.test(path) && !TEST_FILE.test(path)
 }
 
-/** Raw values in a file's text, in reading order, as `{ line, kind, value }`. */
+/**
+ * Raw values in a file's text, in reading order, as `{ line, kind, value }`.
+ * Time: O(c + f log f): c characters, each read once per kind of value (four), and f findings on
+ * the busiest line, sorted. Space: O(c) for the lines plus O(f) for the findings.
+ */
 export function findRawValues(text) {
   return text.split('\n').flatMap((source, index) => {
     let rest = source
@@ -37,6 +41,8 @@ export function findRawValues(text) {
  * Checks `{ path, text }` files against the list of legacy paths.
  * `findings` are raw values in scanned files that are not on the list;
  * `stale` are listed paths that are clean or gone and must come off it.
+ * Time: O(c + n * l): c characters in all the files, n files and l legacy paths (each file is
+ * looked up in the short legacy list). Space: O(c).
  */
 export function checkFiles(files, legacy) {
   const findings = []

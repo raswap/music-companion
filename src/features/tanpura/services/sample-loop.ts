@@ -26,6 +26,7 @@ export class SampleLoop implements Voice {
     this.timer = window.setInterval(() => this.schedule(), 250)
   }
 
+  /** Time: O(a) in the sources still scheduled. Space: O(1). */
   stop(): void {
     if (this.timer !== null) window.clearInterval(this.timer)
     this.timer = null
@@ -39,7 +40,11 @@ export class SampleLoop implements Voice {
     this.active = []
   }
 
-  /** Keep roughly one second of audio scheduled ahead of the clock. */
+  /**
+   * Keep roughly one second of audio scheduled ahead of the clock.
+   * Time: O(k + a): k loops started to fill the lookahead, usually none or one, and a sources
+   * still scheduled. Space: O(a) for the list that replaces the old one.
+   */
   private schedule(): void {
     const lookahead = 1.0
     const duration = this.buffer.duration / this.playbackRate

@@ -38,6 +38,12 @@ class CaptureProcessor extends AudioWorkletProcessor {
     this.ring = new Float32Array(this.frameSize)
   }
 
+  /**
+   * Called on the audio thread for every block of samples.
+   * Time: O(m) in the block's samples, plus O(F) each time a frame is posted (once per hop),
+   * F being the frame size. Space: O(1) per sample. Each posted frame is one new F-sample
+   * array, handed over to the main thread without copying.
+   */
   process(inputs: Float32Array[][]): boolean {
     const channel = inputs[0]?.[0]
     if (!channel) return true

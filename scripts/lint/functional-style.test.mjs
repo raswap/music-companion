@@ -28,6 +28,9 @@ function lint(filePath, source) {
     .sort()
 }
 
+/** Findings of the functional style rules alone; the cost comment has its own tests below. */
+const style = (filePath, source) => lint(filePath, source).filter((finding) => !finding.startsWith('cost-comment'))
+
 describe('functional style lint', () => {
   it('AC1: reports every kind of loop statement', () => {
     const source = [
@@ -40,12 +43,12 @@ describe('functional style lint', () => {
       '  while (items.length > 9)',
       '}',
     ].join('\n')
-    expect(lint('loops.ts', source)).toEqual(['no-loop:2', 'no-loop:3', 'no-loop:4', 'no-loop:5', 'no-loop:6'])
+    expect(style('loops.ts', source)).toEqual(['no-loop:2', 'no-loop:3', 'no-loop:4', 'no-loop:5', 'no-loop:6'])
   })
 
   it('AC2: reports a switch statement', () => {
     const source = ['export function pick(kind: string) {', '  switch (kind) {', "    case 'a':", '      return 1', '    default:', '      return 0', '  }', '}'].join('\n')
-    expect(lint('pick.ts', source)).toEqual(['no-switch:2'])
+    expect(style('pick.ts', source)).toEqual(['no-switch:2'])
   })
 
   it('AC3: accepts array methods, lookup tables and the words in text', () => {
@@ -56,26 +59,26 @@ describe('functional style lint', () => {
       "export const text = 'for a while, switch to this' // for (;;) switch",
       'export const log = (items: number[]) => items.forEach((n) => console.log(n))',
     ].join('\n')
-    expect(lint('ok.ts', source)).toEqual([])
+    expect(style('ok.ts', source)).toEqual([])
   })
 
   it('AC4: reports an enum object outside a constants folder', () => {
     const source = "export const STATE = { ON: 'ON', OFF: 'OFF' } as const"
-    expect(lint('helpers/state.ts', source)).toEqual(['enum-in-constants:1'])
-    expect(lint('constants.ts', source)).toEqual(['enum-in-constants:1'])
-    expect(lint('constants/state.ts', source)).toEqual([])
-    expect(lint('features/meter/constants/state.ts', source)).toEqual([])
-    expect(lint('constants/state.mjs', "export const STATE = { ON: 'ON', OFF: 'OFF' }")).toEqual([])
+    expect(style('helpers/state.ts', source)).toEqual(['enum-in-constants:1'])
+    expect(style('constants.ts', source)).toEqual(['enum-in-constants:1'])
+    expect(style('constants/state.ts', source)).toEqual([])
+    expect(style('features/meter/constants/state.ts', source)).toEqual([])
+    expect(style('constants/state.mjs', "export const STATE = { ON: 'ON', OFF: 'OFF' }")).toEqual([])
   })
 
   it('AC5: reports an enum member whose value is not its key', () => {
     const source = ['export const INTONATION = {', "  IN_TUNE: 'in-tune',", "  SLIGHTLY_OFF: 'SLIGHTLYOFF',", "  OFF: 'OFF',", '} as const'].join('\n')
-    expect(lint('constants/intonation.ts', source)).toEqual(['enum-value-is-key:2', 'enum-value-is-key:3'])
+    expect(style('constants/intonation.ts', source)).toEqual(['enum-value-is-key:2', 'enum-value-is-key:3'])
   })
 
   it('AC5: accepts an enum object that spreads another', () => {
     const source = ["const BASE = { ON: 'ON' } as const", "export const STATE = { PAUSED: 'PAUSED', ...BASE } as const"].join('\n')
-    expect(lint('constants/state.ts', source)).toEqual([])
+    expect(style('constants/state.ts', source)).toEqual([])
   })
 
   it('AC6: does not treat other objects as enum objects', () => {
@@ -85,7 +88,7 @@ describe('functional style lint', () => {
       "export const WORDS = { SHARP: { name: 'Sharp' } }",
       'export const EMPTY = {}',
     ].join('\n')
-    expect(lint('tables.ts', source)).toEqual([])
+    expect(style('tables.ts', source)).toEqual([])
   })
 })
 
