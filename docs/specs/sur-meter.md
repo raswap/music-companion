@@ -94,6 +94,14 @@ The ring.
   side. With the needle inside the zone, or with no needle, it is not
   drawn.
 
+Holding still ([stable-layout.md](stable-layout.md)).
+
+- AC22: The line beside the dial keeps its place and height in every
+  state, and is empty with no reading.
+- AC23: The line under the dial has one fixed height in every state. It
+  shows the hint, or what the page hands the meter to show there (the
+  raga alert), or nothing.
+
 ## Wording
 
 | | English | Hindi |
