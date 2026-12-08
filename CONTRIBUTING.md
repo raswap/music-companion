@@ -178,9 +178,13 @@ binding.
     - Why: logic in a helper or a hook is tested without rendering
       anything, reused without copying, and read without markup around
       it.
-    - Lint for this rule is in the to-do list (section 2a), with the
-      components that break it today on a legacy list. Until then it is
-      for review.
+    - Enforced by lint for the plain cases
+      ([spec](docs/specs/component-logic-lint.md)): one of React's own
+      hooks, a function that is not a component, arithmetic, and
+      searching, sorting or formatting. Components written before the
+      rule are listed in `.oxlintrc.json` with the checks off; take a
+      file off the list when you move its logic, and never add one.
+      The rest, such as a lookup table of data, is for review.
 
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.

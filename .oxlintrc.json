@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["react", "typescript", "oxc", "import"],
-  "jsPlugins": ["./scripts/lint/functional-style.mjs", "./scripts/lint/interface-text.mjs"],
+  "jsPlugins": ["./scripts/lint/functional-style.mjs", "./scripts/lint/interface-text.mjs", "./scripts/lint/component-logic.mjs"],
   "rules": {
     "functional-style/no-loop": "error",
     "functional-style/no-switch": "error",
@@ -9,6 +9,9 @@
     "functional-style/enum-value-is-key": "error",
     "functional-style/cost-comment": "error",
     "interface-text/no-literal-text": "error",
+    "component-logic/no-react-hook": "error",
+    "component-logic/components-only": "error",
+    "component-logic/no-computation": "error",
     "oxc/no-accumulating-spread": "error",
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
@@ -20,6 +23,26 @@
     {
       "files": ["e2e/singer.ts", "scripts/experiments/drone-bleed.mjs", "scripts/lib/tanpura-audio.mjs"],
       "rules": { "functional-style/cost-comment": "off" }
+    },
+    {
+      "files": [
+        "src/features/microphone/components/InputLevel.tsx",
+        "src/features/microphone/components/MicSelector.tsx",
+        "src/features/pitch-tape/components/PitchTape.tsx",
+        "src/features/raga/components/RagaCard.tsx",
+        "src/features/raga/components/RagaSelector.tsx",
+        "src/features/sa/components/SaSelector.tsx",
+        "src/features/sargam-ladder/components/SargamLadder.tsx",
+        "src/features/sur-meter/components/DialFace.tsx",
+        "src/features/sur-meter/components/SurMeter.tsx",
+        "src/features/tanpura/components/TanpuraControls.tsx",
+        "src/pages/practice/PracticePage.tsx"
+      ],
+      "rules": {
+        "component-logic/no-react-hook": "off",
+        "component-logic/components-only": "off",
+        "component-logic/no-computation": "off"
+      }
     },
     {
       "files": [

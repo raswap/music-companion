@@ -140,11 +140,12 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       functions in the three files still exempt in `.oxlintrc.json`: the
       drone-bleed experiment, the tanpura audio script library and the
       test singer.
-- [ ] No logic in components (hard rule 11): a lint rule for `.tsx`
-      files, spec first. It fails on a call to one of React's own hooks,
-      a function that is not a component, a calculation, and a search,
-      sort or filter. Components that break the rule today go on a
-      legacy list.
+- [x] No logic in components (hard rule 11): lint rules for `.tsx`
+      files ([spec](specs/component-logic-lint.md)). They fail on one
+      of React's own hooks, a function that is not a component,
+      arithmetic, and searching, sorting or formatting. The eleven
+      components that break them today are on a legacy list in
+      `.oxlintrc.json`.
 - [ ] No logic in components (hard rule 11): move what is there today.
       Known cases: the decibel sum in the input level, the stray arc in
       the dial, the saptak wording in the sur meter, the raga lookup in

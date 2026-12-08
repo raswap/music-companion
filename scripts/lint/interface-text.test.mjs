@@ -65,7 +65,7 @@ describe('interface text lint', () => {
   })
 
   it('AC8: every file on the legacy list still has text in it', () => {
-    const withText = filesReported('scripts/lint/interface-text.mjs', RULE, legacy)
+    const withText = filesReported('scripts/lint/interface-text.mjs', [RULE], legacy)
     expect(legacy.filter((file) => !withText.includes(file))).toEqual([])
   })
 })
