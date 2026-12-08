@@ -1,32 +1,8 @@
-import { execFileSync } from 'node:child_process'
-import fs from 'node:fs'
-import os from 'node:os'
-import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-
-const ROOT = path.resolve(import.meta.dirname, '../..')
+import { lintFixture } from './fixture.mjs'
 
 /** Lints one source file, at a path such as `constants/state.ts`, and returns `rule:line` for each of our findings. */
-function lint(filePath, source) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'functional-style-'))
-  fs.mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true })
-  fs.writeFileSync(path.join(dir, filePath), source)
-  const args = ['-c', path.join(ROOT, '.oxlintrc.json'), '--format', 'json', dir]
-  const run = () => execFileSync(path.join(ROOT, 'node_modules/.bin/oxlint'), args, { encoding: 'utf8' })
-  // oxlint exits non-zero when it finds errors; its report is on stdout either way.
-  const output = (() => {
-    try {
-      return run()
-    } catch (error) {
-      return error.stdout
-    }
-  })()
-  fs.rmSync(dir, { recursive: true })
-  return JSON.parse(output)
-    .diagnostics.filter((diagnostic) => diagnostic.code.startsWith('functional-style'))
-    .map((diagnostic) => `${diagnostic.code.replace(/^functional-style\((.*)\)$/, '$1')}:${diagnostic.labels[0].span.line}`)
-    .sort()
-}
+const lint = (filePath, source) => lintFixture('functional-style', filePath, source)
 
 /** Findings of the functional style rules alone; the cost comment has its own tests below. */
 const style = (filePath, source) => lint(filePath, source).filter((finding) => !finding.startsWith('cost-comment'))
