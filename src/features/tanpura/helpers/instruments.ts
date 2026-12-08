@@ -5,12 +5,19 @@ import { nearestSample, playbackRateFor } from './playback'
 export const AUTO_INSTRUMENT = 'auto'
 export const SET_PREFIX = 'set:'
 
-/** Prefer recordings whose first string matches; fall back to all when none do. */
+/**
+ * Prefer recordings whose first string matches; fall back to all when none do.
+ * Time: O(n) in the samples. Space: O(n).
+ */
 function matchingFirstString(samples: readonly TanpuraSample[], firstString: FirstString): readonly TanpuraSample[] {
   const matching = samples.filter((s) => (s.firstString ?? 'P') === firstString)
   return matching.length ? matching : samples
 }
 
+/**
+ * The recording to play for a Sa, an instrument choice and a first string.
+ * Time: O(n) in the samples: a constant number of passes. Space: O(n).
+ */
 export function pickSample(
   saHz: number,
   instrument: string,
@@ -28,6 +35,10 @@ export function pickSample(
   return nearestSample(matchingFirstString(samples, firstString), saHz)
 }
 
+/**
+ * The choices for the instrument menu: one per set, one per single recording, then "auto".
+ * Time: O(n) in the samples. Space: O(n).
+ */
 export function instrumentOptions(samples: readonly TanpuraSample[]): InstrumentOption[] {
   const sets = new Map<string, { label: string; count: number }>()
   const singles: TanpuraSample[] = []

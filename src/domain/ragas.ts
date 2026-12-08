@@ -62,6 +62,7 @@ export const TODI: Raga = {
 
 export const RAGAS: readonly Raga[] = [YAMAN, TODI]
 
+/** Time: O(r) in the number of ragas. Space: O(1). */
 export function ragaById(id: string): Raga | undefined {
   return RAGAS.find((r) => r.id === id)
 }
@@ -74,6 +75,7 @@ export function isAllowed(raga: Raga, swara: SwaraId): boolean {
  * The swara to sing instead of one the raga does not allow: the allowed
  * swara with the same letter (tivra Ma for shuddh Ma in Yaman). Null when
  * the raga has no swara with that letter, or allows `swara` as it is.
+ * Time: O(n) in the raga's allowed swaras, at most twelve. Space: O(1).
  */
 export function swaraToUseInstead(raga: Raga, swara: SwaraId): SwaraId | null {
   if (isAllowed(raga, swara)) return null
