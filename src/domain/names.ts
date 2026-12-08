@@ -1,5 +1,8 @@
-import type { MusicMessage } from './messages'
+import type { MessageName } from '@/services/i18n'
 import type { Saptak, SwaraId } from './swaras'
+
+/** The name of a message in the `music` group of the locale files. */
+export type MusicMessage = MessageName<'music'>
 
 /** The message that names each swara in full: "komal Re", "tivra Ma". */
 export const SWARA_NAME: Record<SwaraId, MusicMessage> = {

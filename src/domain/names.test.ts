@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { en } from './messages/en'
-import { hi } from './messages/hi'
+import english from '@/assets/locales/en.json'
+import hindi from '@/assets/locales/hi.json'
 import { SAPTAK_NAME, SWARA_NAME } from './names'
 import { SWARAS, type Saptak, type SwaraId } from './swaras'
+
+const { music: en } = english
+const { music: hi } = hindi
 
 const swaraIn = (messages: typeof en, id: SwaraId) => messages[SWARA_NAME[id]]
 const saptakIn = (messages: typeof en, saptak: Saptak) => messages[SAPTAK_NAME[saptak]]
