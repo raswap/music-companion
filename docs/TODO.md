@@ -72,8 +72,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         swara is lit. Spec: [specs/sargam-ladder.md](specs/sargam-ladder.md).
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi, and the
         raga's colours on the page. Spec:
-        [specs/raga-card.md](specs/raga-card.md). Add each raga's time of
-        day to `ragas.ts` as data first.
+        [specs/raga-card.md](specs/raga-card.md). Done so far: each
+        raga's time of day in the raga data.
   - [ ] Pitch tape restyled, reading its colours from the tokens.
   - [ ] Tanpura with the string board.
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.
