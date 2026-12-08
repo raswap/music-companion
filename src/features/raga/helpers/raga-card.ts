@@ -44,9 +44,3 @@ export const ragaChooser = (onChange: (raga: Raga) => void) => (id: string) => {
   const next = ragaById(id)
   if (next) onChange(next)
 }
-
-/** What the alert says while a varjit swara is held; null when there is nothing to say. */
-export function alertText(raga: Raga, varjit: SwaraId | null): string | null {
-  if (!varjit) return null
-  return raga.hints[varjit] ?? `${SWARA_BY_ID[varjit].name} is not used in ${raga.name}.`
-}

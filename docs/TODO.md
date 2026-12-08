@@ -72,7 +72,7 @@ features, so each one is built in both languages from the start.
 - [x] The raga card in both languages, with its logic out of the
       component: raga names, thaats, times of day and descriptions as
       music messages.
-- [ ] The raga alert on the kit and in both languages, as one sentence
+- [x] The raga alert on the kit and in both languages, as one sentence
       with places (spec: [specs/raga-card.md](specs/raga-card.md)).
 - [x] The raga card on the practice page in place of the drop-down,
       with the raga's colours.
@@ -111,12 +111,12 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         [specs/sur-meter.md](specs/sur-meter.md).
   - [x] Sargam ladder, a new feature; the practice page tells it which
         swara is lit. Spec: [specs/sargam-ladder.md](specs/sargam-ladder.md).
-  - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi, and the
+  - [x] Raga card: tabs, aroha, avaroha, vadi and samvadi, and the
         raga's colours on the page. Spec:
         [specs/raga-card.md](specs/raga-card.md). Done so far: each
         raga's time of day, the Tabs kit component, the card in both
-        languages, and the card on the practice page with the raga's
-        colours. Left: restyle the alert on the kit.
+        languages, the card on the practice page with the raga's
+        colours, and the alert on the kit.
   - [ ] Pitch tape restyled, reading its colours from the tokens.
   - [ ] Tanpura with the string board.
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.

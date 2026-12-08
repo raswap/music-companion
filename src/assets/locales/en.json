@@ -64,6 +64,8 @@
     "aroha": "Aroha",
     "avaroha": "Avaroha",
     "when": "{{time}} · {{thaat}} thaat",
-    "vadiSamvadi": "Vadi {{vadi}} · Samvadi {{samvadi}}"
+    "vadiSamvadi": "Vadi {{vadi}} · Samvadi {{samvadi}}",
+    "varjitUseInstead": "{{swara}} is varjit in {{raga}}. Use {{instead}}.",
+    "notUsed": "{{swara}} is not used in {{raga}}."
   }
 }
