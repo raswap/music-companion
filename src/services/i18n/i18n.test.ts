@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LANGUAGE } from '@/constants'
-import { setLanguage, startLanguage } from './i18n'
+import { currentLanguage, onLanguageChange, setLanguage, startLanguage } from './i18n'
 
 const KEY = 'music-companion.language'
 let store: Map<string, string>
@@ -48,5 +48,24 @@ describe('the language of the page', () => {
     expect(store.get(KEY)).toBe(LANGUAGE.ENGLISH)
     expect(startLanguage()).toBe(LANGUAGE.ENGLISH)
     expect(root.lang).toBe('en')
+  })
+
+  it('AC3: the current language follows the choice', () => {
+    browser(['hi-IN'])
+    startLanguage()
+    expect(currentLanguage()).toBe(LANGUAGE.HINDI)
+    setLanguage(LANGUAGE.ENGLISH)
+    expect(currentLanguage()).toBe(LANGUAGE.ENGLISH)
+  })
+
+  it('AC3: a listener hears every change until it stops listening', () => {
+    const heard: string[] = []
+    setLanguage(LANGUAGE.ENGLISH)
+    const stop = onLanguageChange(() => heard.push(currentLanguage()))
+    setLanguage(LANGUAGE.HINDI)
+    setLanguage(LANGUAGE.ENGLISH)
+    stop()
+    setLanguage(LANGUAGE.HINDI)
+    expect(heard).toEqual([LANGUAGE.HINDI, LANGUAGE.ENGLISH])
   })
 })
