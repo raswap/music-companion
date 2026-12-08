@@ -137,7 +137,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] SOLID: the page component owned persistence, raga state and varjit
       detection as well as layout. Persistence now lives in each feature's
       hook and varjit detection in the practice page's `useHeldVarjit`.
-- [ ] Functional style (hard rule 8): 22 files written before the rule
+- [ ] Functional style (hard rule 8): 20 files written before the rule
       still have loops, and `mic.ts` a `switch`. They are listed in
       `.oxlintrc.json`. Convert them a few per pull request and take each
       off the list. The per-sample audio loops (capture worklet, pitch
