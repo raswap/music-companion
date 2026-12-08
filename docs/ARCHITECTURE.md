@@ -46,7 +46,7 @@ src/
   components/           Global UI kit (shadcn/ui): Button, SelectField,
                         SliderField, Panel, Text, Heading, ...
   services/             Global engines: microphone capture, pitch
-                        detection, audio context
+                        detection, audio context, languages (i18n)
   hooks/                Global hooks, such as the pitch hook that feeds
                         both the sur meter and the pitch tape
   helpers/              Global pure functions, such as saved settings
@@ -68,6 +68,7 @@ features/tanpura/
   services/       Stateful engines and I/O; no React
   helpers/        Pure functions
   constants/      Enum objects: closed sets of named values
+  messages/       The text it shows, one file per language
   data/           Static data, such as the sample registry
   types.ts        This feature's types
 ```
@@ -79,6 +80,7 @@ features/tanpura/
 | service | Owns a resource (audio node, stream, timer). Plain TypeScript, testable without React |
 | helper | Pure function: same input, same output, no side effects |
 | constant | An enum object and the type derived from it. No logic. See hard rule 8 in CONTRIBUTING.md |
+| messages | Text shown to the singer, in every language. No logic. See "Text and languages" |
 | types | Shapes shared by the files above |
 
 Unit tests and styles sit next to the file they belong to.
@@ -203,6 +205,35 @@ Tailwind knows: `--transition-duration-fast` gives `duration-fast`, while
 
 A new raga gets its colours by adding one `:root[data-raga='<id>']` block
 to the theme file.
+
+## Text and languages
+
+The interface is in English and Hindi ([spec](specs/i18n.md)), using
+i18next and react-i18next.
+
+- **No text in components.** Everything the singer reads or a screen
+  reader speaks is a message. A page or feature keeps its messages in
+  `messages/`: `en.ts`, `hi.ts` typed as `typeof en` so the two cannot
+  hold different messages, and an `index.ts` that registers them:
+
+  ```ts
+  export const PRACTICE_MESSAGES = addMessages('practice', {
+    [LANGUAGE.ENGLISH]: en,
+    [LANGUAGE.HINDI]: hi,
+  })
+  ```
+
+- **A component asks for a message by name.**
+  `const say = useMessages(PRACTICE_MESSAGES)` and then
+  `say('startListening')`. A name that does not exist is a type error.
+- **Message names are camelCase**, and a place for a value is written
+  `{{swara}}`. A sentence is one message, never pieces joined in code.
+- **Helpers return data, not words:** the name of the message and the
+  values for its places. Only a component calls `say`.
+- `src/services/i18n/` owns the i18next instance, the choice of
+  language and where it is saved. Nothing else imports i18next.
+  `src/hooks/useMessages.ts` is the only file that imports
+  react-i18next.
 
 ## State
 

@@ -60,6 +60,7 @@
         { "group": ["@/pages/*/**", "@/features/*/**", "@/components/*/**"], "message": "Import a page, feature or UI component only through its index, for example '@/features/tanpura'." },
         { "group": ["../../**"], "message": "A relative import may not climb two levels: that leaves the module. Use the '@/' alias to cross a boundary." },
         { "group": ["@base-ui/react", "@base-ui/react/**"], "message": "Only src/components may import the primitive library. Use the kit from '@/components'." },
+        { "group": ["i18next", "react-i18next"], "message": "Only the i18n service and the useMessages hook import the translation library. Use 'useMessages' from '@/hooks/useMessages'." },
         { "group": ["@/app", "@/app/**", "@/pages", "@/pages/**"], "message": "This layer may not import from a layer above it. See docs/ARCHITECTURE.md." }
       ] }] }
     },
@@ -69,6 +70,7 @@
         { "group": ["@/pages/*/**", "@/features/*/**", "@/components/*/**"], "message": "Import a page, feature or UI component only through its index, for example '@/features/tanpura'." },
         { "group": ["../../**"], "message": "A relative import may not climb two levels: that leaves the module. Use the '@/' alias to cross a boundary." },
         { "group": ["@base-ui/react", "@base-ui/react/**"], "message": "Only src/components may import the primitive library. Use the kit from '@/components'." },
+        { "group": ["i18next", "react-i18next"], "message": "Only the i18n service and the useMessages hook import the translation library. Use 'useMessages' from '@/hooks/useMessages'." },
         { "group": ["@/app", "@/app/**", "@/pages", "@/pages/**", "@/features", "@/features/**"], "message": "This layer may not import from a layer above it. See docs/ARCHITECTURE.md." }
       ] }] }
     },
@@ -78,6 +80,7 @@
         { "group": ["@/pages/*/**", "@/features/*/**", "@/components/*/**"], "message": "Import a page, feature or UI component only through its index, for example '@/features/tanpura'." },
         { "group": ["../**"], "message": "Files at the root of a page or feature may only import from inside it, or across a boundary with '@/'." },
         { "group": ["@base-ui/react", "@base-ui/react/**"], "message": "Only src/components may import the primitive library. Use the kit from '@/components'." },
+        { "group": ["i18next", "react-i18next"], "message": "Only the i18n service and the useMessages hook import the translation library. Use 'useMessages' from '@/hooks/useMessages'." },
         { "group": ["@/app", "@/app/**", "@/pages", "@/pages/**"], "message": "This layer may not import from a layer above it. See docs/ARCHITECTURE.md." }
       ] }] }
     },
@@ -87,6 +90,7 @@
         { "group": ["@/pages/*/**", "@/features/*/**", "@/components/*/**"], "message": "Import a page, feature or UI component only through its index, for example '@/features/tanpura'." },
         { "group": ["../**"], "message": "Files at the root of a page or feature may only import from inside it, or across a boundary with '@/'." },
         { "group": ["@base-ui/react", "@base-ui/react/**"], "message": "Only src/components may import the primitive library. Use the kit from '@/components'." },
+        { "group": ["i18next", "react-i18next"], "message": "Only the i18n service and the useMessages hook import the translation library. Use 'useMessages' from '@/hooks/useMessages'." },
         { "group": ["@/app", "@/app/**", "@/pages", "@/pages/**", "@/features", "@/features/**"], "message": "This layer may not import from a layer above it. See docs/ARCHITECTURE.md." }
       ] }] }
     },
