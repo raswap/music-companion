@@ -1,6 +1,7 @@
 export { cn } from './lib/cn'
 export { Button } from './ui/button'
 export { Heading } from './ui/heading'
+export { Segment, SegmentedControl } from './ui/segmented-control'
 export { Stack } from './ui/stack'
 export { Tabs, TabsList, TabsPanel, TabsTab } from './ui/tabs'
 export { Text } from './ui/text'
