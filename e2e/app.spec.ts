@@ -43,13 +43,16 @@ async function recordStates(page: Page): Promise<void> {
 const states = (page: Page) => page.evaluate(() => [...(window as unknown as { __states: Set<string> }).__states])
 const alerts = (page: Page) => page.evaluate(() => [...(window as unknown as { __alerts: Set<string> }).__alerts])
 
+/** A raga's tab on the raga card. */
+const ragaTab = (page: Page, name: string) => page.getByRole('tablist', { name: 'Raga' }).getByRole('tab', { name })
+
 test('loads cleanly and shows the practice screen', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('./')
   await expect(page).toHaveTitle('Music Companion')
   await expect(page.getByRole('heading', { name: 'Music Companion' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible()
-  await expect(page.locator('#raga')).toHaveValue('yaman')
+  await expect(ragaTab(page, 'Yaman')).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('canvas.pitch-tape')).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -78,7 +81,7 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
 
 test('Todi: shuddh Re, Ga and Dha are flagged, tivra Ma and Ni are accepted', async ({ page }) => {
   await page.goto('./')
-  await page.selectOption('#raga', 'todi')
+  await ragaTab(page, 'Todi').click()
   await expect(page.locator('.raga-alert')).toContainText('Todi')
   await page.getByRole('button', { name: 'Start listening' }).click()
   await recordStates(page)
@@ -148,7 +151,7 @@ const ladderLabels = (page: Page) => ladder(page).getByRole('listitem').locator(
 test('sargam ladder AC1, AC11: lists the raga from Sa to upper Sa and follows a change of raga', async ({ page }) => {
   await page.goto('./')
   expect(await ladderLabels(page)).toEqual(['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa'])
-  await page.selectOption('#raga', 'todi')
+  await ragaTab(page, 'Todi').click()
   expect(await ladderLabels(page)).toEqual(['Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa'])
 })
 
@@ -262,15 +265,60 @@ test('tanpura: recordings load and follow the chosen Sa and instrument', async (
   expect(errors).toEqual([])
 })
 
+const primaryColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
+
+test('raga card AC1, AC2, AC9: one tab per raga; choosing one moves the page and its colours to that raga', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByRole('tablist', { name: 'Raga' }).getByRole('tab')).toHaveText(['Yaman', 'Todi'])
+  await expect(page.locator('html')).toHaveAttribute('data-raga', 'yaman')
+  const yamanColour = await primaryColour(page)
+
+  await ragaTab(page, 'Todi').click()
+  await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-raga', 'todi')
+  expect(await primaryColour(page)).not.toBe(yamanColour)
+  expect(await ladderLabels(page)).toEqual(['Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa'])
+})
+
+test('raga card AC3: the arrow keys move between the tabs and Enter chooses', async ({ page }) => {
+  await page.goto('./')
+  await ragaTab(page, 'Yaman').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(ragaTab(page, 'Todi')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
+})
+
+test('raga card AC5 to AC8: on a wide screen it outlines the raga', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./')
+  const card = page.locator('[data-slot="tabs"]')
+  await expect(card.locator('[data-part="name"]')).toHaveText('Yaman')
+  await expect(card.locator('[data-part="when"]')).toHaveText('Evening · Kalyan thaat')
+  await expect(card.locator('[data-part="aroha"] [data-part="step"]')).toHaveText(['Ni', 'Re', 'Ga', 'Ma♯', 'Dha', 'Ni', 'Sa'])
+  await expect(card.locator('[data-part="vadi"]')).toHaveText('Vadi Ga · Samvadi Ni')
+  await expect(card.locator('[data-part="description"]')).toBeVisible()
+})
+
+test('raga card AC12: on a phone it is a strip of the tabs and the aroha, and the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await expect(ragaTab(page, 'Yaman')).toBeInViewport()
+  await expect(ragaTab(page, 'Todi')).toBeInViewport()
+  await expect(page.locator('[data-part="aroha"]')).toBeVisible()
+  await expect(page.locator('[data-slot="tabs"] [data-part="description"]')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
 test('choices survive a reload', async ({ page }) => {
   await page.goto('./')
-  await page.selectOption('#raga', 'todi')
+  await ragaTab(page, 'Todi').click()
   await page.selectOption('#tanpura-instrument', { label: 'Flat tanpura (recorded in E)' })
   await page.locator('#tanpura-brightness').fill('-6')
   await page.locator('#mic-echo-cancellation').uncheck()
 
   await page.reload()
-  await expect(page.locator('#raga')).toHaveValue('todi')
+  await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('#tanpura-instrument option:checked')).toHaveText('Flat tanpura (recorded in E)')
   await expect(page.locator('#tanpura-brightness')).toHaveValue('-6')
   await expect(page.locator('#mic-echo-cancellation')).not.toBeChecked()

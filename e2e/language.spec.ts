@@ -124,3 +124,9 @@ test('sur meter AC19: speaks Hindi once Hindi is chosen, while listening', async
   await page.getByRole('button', { name: 'सुनना शुरू करें' }).click()
   await expect(meter.locator('[data-part="pill"]').filter({ hasText: 'सुर में' })).toBeVisible({ timeout: 20_000 })
 })
+
+test('raga card AC13: the tabs are named in Hindi once Hindi is chosen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'हिन्दी' }).click()
+  await expect(page.getByRole('tablist', { name: 'राग' }).getByRole('tab')).toHaveText(['यमन', 'तोड़ी'])
+})

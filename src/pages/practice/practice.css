@@ -15,10 +15,6 @@
   gap: 1rem;
   flex-wrap: wrap;
 }
-.raga-selector {
-  min-width: 200px;
-}
-
 .feedback {
   display: grid;
   gap: 1rem;
