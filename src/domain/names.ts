@@ -1,3 +1,4 @@
+import { RAGA_TIME, type RagaTime } from '@/constants'
 import type { MessageName } from '@/services/i18n'
 import type { Saptak, SwaraId } from './swaras'
 
@@ -27,4 +28,10 @@ export const SAPTAK_NAME: Record<Saptak, MusicMessage> = {
   madhya: 'madhya',
   taar: 'taar',
   'ati-taar': 'atiTaar',
+}
+
+/** The message that names each time of day a raga is sung in. */
+export const RAGA_TIME_NAME: Record<RagaTime, MusicMessage> = {
+  [RAGA_TIME.LATE_MORNING]: 'lateMorning',
+  [RAGA_TIME.EVENING]: 'evening',
 }

@@ -29,7 +29,6 @@
         "src/features/microphone/components/InputLevel.tsx",
         "src/features/microphone/components/MicSelector.tsx",
         "src/features/pitch-tape/components/PitchTape.tsx",
-        "src/features/raga/components/RagaCard.tsx",
         "src/features/raga/components/RagaSelector.tsx",
         "src/features/sa/components/SaSelector.tsx",
         "src/features/tanpura/components/TanpuraControls.tsx",
@@ -47,7 +46,6 @@
         "src/features/microphone/components/MicSelector.tsx",
         "src/features/pitch-tape/components/PitchTape.tsx",
         "src/features/raga/components/RagaAlert.tsx",
-        "src/features/raga/components/RagaCard.tsx",
         "src/features/raga/components/RagaSelector.tsx",
         "src/features/sa/components/SaSelector.tsx",
         "src/features/tanpura/components/TanpuraControls.tsx"

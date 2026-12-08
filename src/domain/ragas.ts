@@ -1,4 +1,5 @@
 import { INTONATION, RAGA_TIME, type Intonation, type RagaTime } from '@/constants'
+import type { MusicMessage } from './names'
 import { SWARA_BY_ID, type SwaraId, type SwaraReading } from './swaras'
 
 export interface Raga {
@@ -13,6 +14,8 @@ export interface Raga {
   avaroha: readonly SwaraId[]
   vadi: SwaraId
   samvadi: SwaraId
+  /** The messages that say what the raga is called, its thaat and a short teaching note. */
+  words: { name: MusicMessage; thaat: MusicMessage; description: MusicMessage }
   /** Short teaching note shown in the UI. */
   description: string
   /** Corrective hints keyed by the forbidden swara that was sung. */
@@ -29,6 +32,7 @@ export const YAMAN: Raga = {
   avaroha: ['S', 'N', 'D', 'P', 'M', 'G', 'R', 'S'],
   vadi: 'G',
   samvadi: 'N',
+  words: { name: 'yaman', thaat: 'kalyanThaat', description: 'yamanDescription' },
   description: 'All shuddh swaras with tivra Ma. Sampoorna, evening raga of the Kalyan thaat.',
   hints: {
     m: 'Shuddh Ma is varjit in Yaman. Use tivra Ma (Ma♯).',
@@ -49,6 +53,7 @@ export const TODI: Raga = {
   avaroha: ['S', 'N', 'd', 'P', 'M', 'g', 'r', 'S'],
   vadi: 'd',
   samvadi: 'g',
+  words: { name: 'todi', thaat: 'todiThaat', description: 'todiDescription' },
   description:
     'Komal Re, Ga and Dha with tivra Ma and shuddh Ni. Late-morning raga of the Todi thaat (Miyan ki Todi).',
   hints: {
