@@ -1,6 +1,6 @@
 # Sur meter
 
-Status: agreed
+Status: built
 
 ## Purpose
 
@@ -112,8 +112,8 @@ The ring.
 | Status region | tivra Ma, In tune | तीव्र म, सुर में |
 | Next to the dial | 173.2 Hz · madhya | 173.2 Hz · मध्य |
 
-The swara and saptak names come from the music messages in
-`src/domain`. The helper that describes the meter returns the name of
+The meter's text is the `surMeter` group of the locale files, and the
+swara and saptak names come from their `music` group. The helper that describes the meter returns the name of
 each message and the values for its places; a hook turns them into
 words, and the component only places them.
 

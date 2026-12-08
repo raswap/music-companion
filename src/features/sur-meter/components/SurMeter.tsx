@@ -1,17 +1,9 @@
 import { Stack, Text, cn } from '@/components'
-import type { Saptak } from '@/domain'
 import { SWARA_MARK } from '@/helpers/swara-mark'
 import { METER_STATE, type MeterState } from '../constants/meter'
 import { describeMeter, type MeterInput } from '../helpers/meter'
+import { useMeterWords } from '../hooks/useMeterWords'
 import { DialFace } from './DialFace'
-
-const SAPTAK_LABEL: Record<Saptak, string> = {
-  'ati-mandra': 'ati mandra',
-  mandra: 'mandra',
-  madhya: 'madhya',
-  taar: 'taar',
-  'ati-taar': 'ati taar',
-}
 
 const QUIET = { ink: 'text-muted-foreground', pill: 'bg-background text-muted-foreground' }
 const OFF_PITCH = { ink: 'text-primary-foreground', pill: 'bg-primary-foreground text-slightly-off' }
@@ -33,17 +25,19 @@ const SHORT_LABEL = 2
 
 /** The dial that shows which swara is being sung and how far it is from exact. */
 export function SurMeter(props: MeterInput) {
-  const { state, reading, pill, cents, needle, hint, status } = describeMeter(props)
+  const view = describeMeter(props)
+  const words = useMeterWords(view)
+  const { state, reading, cents, needle } = view
   const { ink } = LOOK[state]
 
   return (
-    <Stack role="group" aria-label="Sur meter" data-state={state} className="@container w-full max-w-dial items-center gap-4">
+    <Stack role="group" aria-label={words.label} data-state={state} className="@container w-full max-w-dial items-center gap-4">
       <Text role="status" className="sr-only">
-        {status}
+        {words.status}
       </Text>
-      {reading && (
+      {words.reading && (
         <Text data-part="reading" tone="muted" className="self-end font-mono text-sm tabular-nums">
-          {`${reading.frequency.toFixed(1)} Hz · ${SAPTAK_LABEL[reading.saptak]}`}
+          {words.reading}
         </Text>
       )}
       <Stack className="relative aspect-square w-full items-center justify-center gap-2">
@@ -58,7 +52,7 @@ export function SurMeter(props: MeterInput) {
             >
               {reading.swara.label}
             </Text>
-            <Text data-part="devanagari" data-form={reading.swara.form} className={cn('font-display text-dial-script', SWARA_MARK[reading.swara.form])}>
+            <Text data-part="devanagari" lang="hi" data-form={reading.swara.form} className={cn('font-display text-dial-script', SWARA_MARK[reading.swara.form])}>
               {reading.swara.devanagari}
             </Text>
           </Stack>
@@ -69,12 +63,12 @@ export function SurMeter(props: MeterInput) {
           </Text>
         )}
         <Text data-part="pill" className={cn('relative flex h-9 items-center gap-2 rounded-full px-4 text-sm font-semibold', LOOK[state].pill)}>
-          {pill}
+          {words.pill}
         </Text>
       </Stack>
-      {hint && (
+      {words.hint && (
         <Text data-part="hint" className="flex h-control w-full items-center bg-slightly-off px-4 font-semibold text-slightly-off-foreground shadow-md">
-          {hint}
+          {words.hint}
         </Text>
       )}
     </Stack>

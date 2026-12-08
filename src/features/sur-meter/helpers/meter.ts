@@ -1,6 +1,7 @@
 import { clamp } from 'es-toolkit'
 import { INTONATION, type Intonation } from '@/constants'
 import { DEFAULT_THRESHOLDS, type SwaraReading } from '@/domain'
+import type { MessageName } from '@/services/i18n'
 import { METER_STATE, SIDE, type MeterState, type Side } from '../constants/meter'
 
 export interface MeterInput {
@@ -9,20 +10,23 @@ export interface MeterInput {
   intonation: Intonation | null
 }
 
+/** The name of one of the sur meter's messages in the locale files. */
+export type MeterMessage = MessageName<'surMeter'>
+
 export interface MeterView {
   state: MeterState
   /** The reading whose swara is shown; null when paused or silent. */
   reading: SwaraReading | null
-  /** Text of the status pill. */
-  pill: string
+  /** The message for the status pill. */
+  pill: MeterMessage
   /** The deviation as text, for example "+4¢"; null when it is not shown. */
   cents: string | null
   /** Needle rotation in degrees, 0 pointing straight up; null when there is no needle. */
   needle: number | null
-  /** Advice under the dial; null when there is none. */
-  hint: string | null
-  /** What a screen reader hears: the swara and the state, never the cents value. */
-  status: string
+  /** The message of advice under the dial, with a place for the swara; null when there is none. */
+  hint: MeterMessage | null
+  /** The frequency in hertz to one decimal place, for example "173.2"; null with no reading. */
+  hertz: string | null
 }
 
 /** A deviation of this many cents turns the needle a quarter turn. */
@@ -43,59 +47,58 @@ function centsText(cents: number): string {
   return `${whole === 0 ? 0 : whole}¢` // never "-0¢"
 }
 
-const NOTHING_SUNG = { reading: null, cents: null, needle: null, hint: null }
+const NOTHING_SUNG = { reading: null, cents: null, needle: null, hint: null, hertz: null }
 
 /** What the meter shows when there is no swara to describe. */
 const IDLE = {
-  [METER_STATE.PAUSED]: { state: METER_STATE.PAUSED, pill: 'Paused', status: 'Paused', ...NOTHING_SUNG },
-  [METER_STATE.SILENT]: { state: METER_STATE.SILENT, pill: 'Listening', status: 'Listening', ...NOTHING_SUNG },
+  [METER_STATE.PAUSED]: { state: METER_STATE.PAUSED, pill: 'paused', ...NOTHING_SUNG },
+  [METER_STATE.SILENT]: { state: METER_STATE.SILENT, pill: 'listening', ...NOTHING_SUNG },
 } satisfies Record<string, MeterView>
-
-/** How each side is named, and which way to move from it. */
-const SIDE_WORDING: Record<Side, { name: string; move: string }> = {
-  [SIDE.SHARP]: { name: 'Sharp', move: 'down' },
-  [SIDE.FLAT]: { name: 'Flat', move: 'up' },
-}
-type SideWording = (typeof SIDE_WORDING)[Side]
 
 interface Wording {
   /** Whether the deviation is shown as a cents value and a needle. */
   measured: boolean
-  pill: (side: SideWording) => string
-  hint: (side: SideWording, label: string) => string | null
+  /** The pill's message on each side of the exact pitch. */
+  pill: Record<Side, MeterMessage>
+  /** The hint's message on each side; null for no hint. */
+  hint: Record<Side, MeterMessage> | null
 }
+
+const same = (message: MeterMessage): Record<Side, MeterMessage> => ({ [SIDE.SHARP]: message, [SIDE.FLAT]: message })
 
 /** One entry per intonation; a missing one is a compile error. */
 const WORDING: Record<Intonation, Wording> = {
-  [INTONATION.IN_TUNE]: { measured: true, pill: () => 'In tune', hint: () => null },
+  [INTONATION.IN_TUNE]: { measured: true, pill: same('inTune'), hint: null },
   [INTONATION.SLIGHTLY_OFF]: {
     measured: true,
-    pill: (side) => `Slightly ${side.name.toLowerCase()}`,
-    hint: (side, label) => `Ease ${side.move} a little to settle on ${label}.`,
+    pill: { [SIDE.SHARP]: 'slightlySharp', [SIDE.FLAT]: 'slightlyFlat' },
+    hint: { [SIDE.SHARP]: 'easeDown', [SIDE.FLAT]: 'easeUp' },
   },
   [INTONATION.OFF]: {
     measured: true,
-    pill: (side) => side.name,
-    hint: (side, label) => `Come ${side.move} to ${label}.`,
+    pill: { [SIDE.SHARP]: 'sharp', [SIDE.FLAT]: 'flat' },
+    hint: { [SIDE.SHARP]: 'comeDown', [SIDE.FLAT]: 'comeUp' },
   },
-  [INTONATION.OUT_OF_RAGA]: { measured: false, pill: () => 'Out of raga', hint: () => null },
+  [INTONATION.OUT_OF_RAGA]: { measured: false, pill: same('outOfRaga'), hint: null },
 }
 
-/** Turns what the app hears into what the sur meter shows. */
+/**
+ * Turns what the app hears into what the sur meter shows. Text is given
+ * as the names of messages; the component's hook turns them into words.
+ */
 export function describeMeter({ listening, reading, intonation }: MeterInput): MeterView {
   if (!listening) return IDLE[METER_STATE.PAUSED]
   if (!reading || !intonation) return IDLE[METER_STATE.SILENT]
 
-  const side = SIDE_WORDING[reading.cents > 0 ? SIDE.SHARP : SIDE.FLAT]
+  const side = reading.cents > 0 ? SIDE.SHARP : SIDE.FLAT
   const wording = WORDING[intonation]
-  const pill = wording.pill(side)
   return {
     state: intonation,
     reading,
-    pill,
-    status: `${reading.swara.name}, ${pill.toLowerCase()}`,
+    pill: wording.pill[side],
     cents: wording.measured ? centsText(reading.cents) : null,
     needle: wording.measured ? needleDegrees(reading.cents) : null,
-    hint: wording.hint(side, reading.swara.label),
+    hint: wording.hint?.[side] ?? null,
+    hertz: reading.frequency.toFixed(1),
   }
 }
