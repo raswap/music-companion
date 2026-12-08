@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { RAGA_TIME } from '@/constants'
 import { RAGAS, YAMAN, type Raga } from '@/domain'
-import { alertText, describeRaga, ragaChooser } from './raga-card'
+import { describeRaga, ragaChooser } from './raga-card'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
 const labels = (swaras: readonly { label: string }[]) => swaras.map((swara) => swara.label)
@@ -43,22 +43,5 @@ describe('ragaChooser', () => {
     choose('todi')
     choose('no-such-raga')
     expect(onChange.mock.calls).toEqual([[TODI]])
-  })
-})
-
-describe('alertText', () => {
-  it("AC10: the raga's hint for a held varjit swara", () => {
-    expect(alertText(YAMAN, 'm')).toBe(YAMAN.hints.m)
-    expect(alertText(TODI, 'R')).toBe(TODI.hints.R)
-  })
-
-  it('AC10: a plain sentence when the raga has no hint for it', () => {
-    const noHints: Raga = { ...YAMAN, hints: {} }
-    expect(alertText(noHints, 'm')).toBe('Ma is not used in Yaman.')
-    expect(alertText(noHints, 'r')).toBe('komal Re is not used in Yaman.')
-  })
-
-  it('AC11: nothing when no varjit swara is held', () => {
-    expect(alertText(YAMAN, null)).toBeNull()
   })
 })

@@ -35,7 +35,7 @@ async function recordStates(page: Page): Promise<void> {
       const meter = document.querySelector('[aria-label="Sur meter"]')
       const name = meter?.querySelector('[data-part="swara"]')?.textContent?.trim() ?? ''
       if (name) w.__states.add(`${name}|${meter?.getAttribute('data-state')}`)
-      const alert = document.querySelector('.raga-alert.warn')?.textContent?.trim()
+      const alert = document.querySelector('[role="alert"]')?.textContent?.trim()
       if (alert) w.__alerts.add(alert)
     }, 40)
   })
@@ -71,7 +71,7 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
     .toEqual(expect.arrayContaining([...expected, `Ma|${INTONATION.OUT_OF_RAGA}`]))
   await expect
     .poll(() => alerts(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
-    .toEqual(expect.arrayContaining([expect.stringContaining('Shuddh Ma is varjit in Yaman')]))
+    .toEqual(expect.arrayContaining(['Ma is varjit in Yaman. Use tivra Ma.']))
 
   // Nothing in the aroha may be reported as out of raga except shuddh Ma.
   const outOfRaga = (await states(page)).filter((s) => s.endsWith(`|${INTONATION.OUT_OF_RAGA}`))
@@ -82,7 +82,7 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
 test('Todi: shuddh Re, Ga and Dha are flagged, tivra Ma and Ni are accepted', async ({ page }) => {
   await page.goto('./')
   await ragaTab(page, 'Todi').click()
-  await expect(page.locator('.raga-alert')).toContainText('Todi')
+  await expect(page.getByRole('alert')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start listening' }).click()
   await recordStates(page)
 
@@ -96,7 +96,7 @@ test('Todi: shuddh Re, Ga and Dha are flagged, tivra Ma and Ni are accepted', as
     )
   await expect
     .poll(() => alerts(page), { timeout: LOOP_MS + 12_000, intervals: [500] })
-    .toEqual(expect.arrayContaining([expect.stringContaining('varjit in Todi')]))
+    .toEqual(expect.arrayContaining(['Re is varjit in Todi. Use komal Re.', 'Ma is varjit in Todi. Use tivra Ma.']))
 })
 
 test('sur meter AC1, AC16: is a labelled group that says "Paused" until listening starts', async ({ page }) => {
