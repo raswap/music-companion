@@ -153,6 +153,35 @@ binding.
       cost is right is for review. CI measurements of the paths where
       input grows are in the to-do list (section 2a).
 
+11. **No logic in components.** A `.tsx` file says what is on screen. It
+    does not work anything out.
+    - A component may: call hooks and helpers and use what they return;
+      lay out elements; render a ready list with `map`; show or hide
+      with `&&` or `? :` on a value it was given; pick class names from
+      a lookup table keyed by a state; and hand an event's value to a
+      handler.
+    - Everything else lives elsewhere:
+      - calculations, formatting, searching, sorting and filtering go
+        in a **helper** (a pure function in `helpers/`);
+      - React state, effects, refs and memoisation go in a **hook** in
+        `hooks/`. A component never calls `useState`, `useEffect`,
+        `useMemo`, `useRef`, `useReducer` or `useCallback` itself; it
+        calls the hook that does;
+      - a lookup table of anything other than class names goes in the
+        messages (text), a constant or a helper (data).
+    - A component file holds components and nothing else: no other
+      functions.
+    - Class names stay with the component. They are how it looks, and a
+      helper that returned them would have to know the styling.
+    - Helpers are this project's utilities, with es-toolkit as the
+      library (rule 9). There is no separate `utils/` folder.
+    - Why: logic in a helper or a hook is tested without rendering
+      anything, reused without copying, and read without markup around
+      it.
+    - Lint for this rule is in the to-do list (section 2a), with the
+      components that break it today on a legacy list. Until then it is
+      for review.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 
