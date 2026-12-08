@@ -46,5 +46,9 @@
     "comeUp": "Come up to {{swara}}.",
     "status": "{{swara}}, {{state}}",
     "reading": "{{hertz}} Hz · {{saptak}}"
+  },
+  "sargamLadder": {
+    "label": "Sargam ladder",
+    "varjit": "varjit"
   }
 }

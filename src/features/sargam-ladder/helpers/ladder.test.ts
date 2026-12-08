@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INTONATION, type Intonation } from '@/constants'
 import { RAGAS, SWARA_BY_ID, YAMAN, type Raga, type SwaraId, type SwaraReading } from '@/domain'
 import { ARROW, LADDER_BLOCK } from '../constants/ladder'
-import { describeLadder } from './ladder'
+import { describeLadder, isSungState } from './ladder'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
 
@@ -108,5 +108,12 @@ describe('describeLadder', () => {
   ] as const)('AC10: the meter state %s goes with a %s block of kind %s', (intonation, id, state) => {
     const sung = singing(YAMAN, intonation, reading(id, 20)).find((block) => block.swara.id === id)
     expect(sung?.state).toBe(state)
+  })
+})
+
+describe('isSungState', () => {
+  it('AC11: the block being sung is the one in tune, off pitch or varjit', () => {
+    const sung = Object.values(LADDER_BLOCK).filter(isSungState)
+    expect(sung).toEqual([LADDER_BLOCK.IN_TUNE, LADDER_BLOCK.OFF_PITCH, LADDER_BLOCK.VARJIT])
   })
 })

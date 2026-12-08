@@ -1,13 +1,9 @@
 import { Stack, Text, cn } from '@/components'
 import { SWARA_BY_ID } from '@/domain'
 import { SWARA_MARK } from '@/helpers/swara-mark'
-import { ARROW, LADDER_BLOCK, type Arrow, type LadderBlockState } from '../constants/ladder'
-import { describeLadder, type LadderBlock, type LadderInput } from '../helpers/ladder'
-
-const ARROW_GLYPH: Record<Arrow, string> = {
-  [ARROW.UP]: '↑',
-  [ARROW.DOWN]: '↓',
-}
+import { useMessages } from '@/hooks/useMessages'
+import { LADDER_BLOCK, type LadderBlockState } from '../constants/ladder'
+import { ARROW_GLYPH, describeLadder, isSungState, type LadderBlock, type LadderInput } from '../helpers/ladder'
 
 const LOOK: Record<LadderBlockState, string> = {
   [LADDER_BLOCK.REST]: 'bg-card text-card-foreground',
@@ -19,27 +15,25 @@ const LOOK: Record<LadderBlockState, string> = {
 /** The two Sa blocks mark the tonic while they rest. */
 const TONIC_AT_REST = 'border-thick border-secondary bg-background text-secondary'
 
-/** The states in which a block is the swara being sung. */
-const SUNG: readonly LadderBlockState[] = [LADDER_BLOCK.IN_TUNE, LADDER_BLOCK.OFF_PITCH, LADDER_BLOCK.VARJIT]
-
-function Block({ block: { swara, state, arrow } }: { block: LadderBlock }) {
+/** One swara of the ladder. `varjitNote` is the word shown on a varjit block, in the language in use. */
+function Block({ block: { swara, state, arrow }, varjitNote }: { block: LadderBlock; varjitNote: string }) {
   const tonicAtRest = swara.id === SWARA_BY_ID.S.id && state === LADDER_BLOCK.REST
   return (
     <Stack
       role="listitem"
       data-state={state}
-      aria-current={SUNG.includes(state) ? 'true' : undefined}
+      aria-current={isSungState(state) ? 'true' : undefined}
       className={cn('relative h-control-lg min-w-0 flex-1 items-center justify-center md:flex-none', tonicAtRest ? TONIC_AT_REST : LOOK[state])}
     >
       <Text data-part="swara" className={cn('font-display text-sm text-inherit md:text-2xl', state === LADDER_BLOCK.VARJIT && 'line-through')}>
         {swara.label}
       </Text>
-      <Text data-part="devanagari" data-form={swara.form} className={cn('text-xs text-inherit', SWARA_MARK[swara.form])}>
+      <Text data-part="devanagari" lang="hi" data-form={swara.form} className={cn('text-xs text-inherit', SWARA_MARK[swara.form])}>
         {swara.devanagari}
       </Text>
       {state === LADDER_BLOCK.VARJIT && (
         <Text data-part="note" className="absolute top-full text-xs md:start-1 md:top-0">
-          varjit
+          {varjitNote}
         </Text>
       )}
       {arrow && (
@@ -62,10 +56,11 @@ function Block({ block: { swara, state, arrow } }: { block: LadderBlock }) {
 
 /** The raga as a scale: its swaras from Sa to upper Sa, marked for what is being sung. */
 export function SargamLadder(props: LadderInput) {
+  const say = useMessages('sargamLadder')
   return (
-    <Stack role="list" aria-label="Sargam ladder" className="w-full flex-row gap-1 md:w-32 md:flex-col-reverse">
+    <Stack role="list" aria-label={say('label')} className="w-full flex-row gap-1 md:w-32 md:flex-col-reverse">
       {describeLadder(props).map((block) => (
-        <Block key={block.key} block={block} />
+        <Block key={block.key} block={block} varjitNote={say('varjit')} />
       ))}
     </Stack>
   )

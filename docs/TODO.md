@@ -67,8 +67,10 @@ features, so each one is built in both languages from the start.
 - [x] Swara and saptak names as the `music` group of the locale files.
 - [x] The sur meter in both languages, with its logic out of the
       component (hard rule 11).
-- [ ] The other features already on the kit, one pull request each:
-      sargam ladder, raga card. Raga names, thaats, times of day,
+- [x] The sargam ladder in both languages, with its logic out of the
+      component.
+- [ ] The raga card and the raga alert, the last features already on
+      the kit. Raga names, thaats, times of day,
       descriptions and hints come with the raga card.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.

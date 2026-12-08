@@ -46,5 +46,9 @@
     "comeUp": "ऊपर {{swara}} पर जाइए।",
     "status": "{{swara}}, {{state}}",
     "reading": "{{hertz}} Hz · {{saptak}}"
+  },
+  "sargamLadder": {
+    "label": "सरगम सीढ़ी",
+    "varjit": "वर्जित"
   }
 }
