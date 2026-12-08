@@ -1,20 +1,24 @@
 import { useId } from 'react'
 import { cn } from '@/components'
 import { METER_STATE, type MeterState } from '../constants/meter'
-import { CENTRE, FACE_RADIUS, RING_RADIUS, VIEW_SIZE, ringArc } from '../helpers/dial-geometry'
-import { IN_TUNE_ZONE_DEGREES } from '../helpers/meter'
+import {
+  CENTRE,
+  FACE_RADIUS,
+  IN_TUNE_ZONE,
+  NEEDLE_PATH,
+  NEEDLE_REACH,
+  RING_RADIUS,
+  RING_WIDTH,
+  SHADOW_CENTRE,
+  VIEW_SIZE,
+  strayArc,
+} from '../helpers/dial-geometry'
 
 interface Props {
   state: MeterState
   /** Needle rotation in degrees; null for no needle. */
   needle: number | null
 }
-
-const RING_WIDTH = 28
-/** How far the needle's outer edge is from the centre. */
-const NEEDLE_REACH = RING_RADIUS + 18
-const SHADOW_OFFSET = 8
-const ZONE = ringArc(-IN_TUNE_ZONE_DEGREES, IN_TUNE_ZONE_DEGREES)
 
 interface Look {
   face: string
@@ -33,12 +37,6 @@ const LOOK: Record<MeterState, Look> = {
   [METER_STATE.OUT_OF_RAGA]: { face: 'fill-out-of-raga-subtle', ticks: 'stroke-out-of-raga', zone: null },
 }
 
-/** The stretch of ring between the in-tune zone and a needle that is outside it. */
-function strayArc(needle: number | null): string | null {
-  if (needle === null || Math.abs(needle) <= IN_TUNE_ZONE_DEGREES) return null
-  return needle > 0 ? ringArc(IN_TUNE_ZONE_DEGREES, needle) : ringArc(needle, -IN_TUNE_ZONE_DEGREES)
-}
-
 /** The drawing behind the swara: face, ring, in-tune zone and needle. */
 export function DialFace({ state, needle }: Props) {
   const patternId = useId()
@@ -55,7 +53,7 @@ export function DialFace({ state, needle }: Props) {
           <path d="M22 2 42 22 22 42 2 22Z" fill="none" strokeWidth="2" className="stroke-primary-foreground/10" />
         </pattern>
       </defs>
-      <circle cx={x + SHADOW_OFFSET} cy={y + SHADOW_OFFSET} r={FACE_RADIUS} className="fill-shadow" />
+      <circle cx={SHADOW_CENTRE.x} cy={SHADOW_CENTRE.y} r={FACE_RADIUS} className="fill-shadow" />
       <circle cx={x} cy={y} r={FACE_RADIUS} className={cn('transition-colors duration-base', face)} />
       <circle cx={x} cy={y} r={FACE_RADIUS} fill={`url(#${patternId})`} />
       <circle {...circle} r={RING_RADIUS} strokeWidth={RING_WIDTH} className="stroke-muted" />
@@ -68,18 +66,14 @@ export function DialFace({ state, needle }: Props) {
         className={cn('origin-center transform-fill', ticks, state !== METER_STATE.PAUSED && 'animate-turn motion-reduce:animate-none')}
       />
       {zone && (
-        <path d={ZONE} fill="none" strokeWidth={inTune ? RING_WIDTH : 6} strokeDasharray={inTune ? undefined : '10 8'} className={zone} />
+        <path d={IN_TUNE_ZONE} fill="none" strokeWidth={inTune ? RING_WIDTH : 6} strokeDasharray={inTune ? undefined : '10 8'} className={zone} />
       )}
       {stray && <path d={stray} fill="none" strokeWidth={RING_WIDTH} className="stroke-slightly-off" />}
       {needle !== null && (
         <g data-part="needle" style={{ rotate: `${needle}deg` }} className="origin-center transform-fill">
           {/* An unseen circle gives the group a box centred on the dial, so it turns about the centre. */}
           <circle {...circle} r={NEEDLE_REACH} />
-          <path
-            d={`M${x} ${y - NEEDLE_REACH + 60}L${x - 20} ${y - NEEDLE_REACH}H${x + 20}Z`}
-            strokeWidth="4"
-            className="fill-secondary stroke-primary-foreground"
-          />
+          <path d={NEEDLE_PATH} strokeWidth="4" className="fill-secondary stroke-primary-foreground" />
         </g>
       )}
     </svg>
