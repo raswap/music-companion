@@ -1,3 +1,3 @@
 export { RagaAlert } from './components/RagaAlert'
-export { RagaSelector } from './components/RagaSelector'
+export { RagaCard } from './components/RagaCard'
 export { useSavedRaga } from './hooks/useSavedRaga'

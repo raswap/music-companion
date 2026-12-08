@@ -4,7 +4,7 @@ import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
 import { LanguageSwitch } from '@/features/language'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
-import { RagaAlert, RagaSelector, useSavedRaga } from '@/features/raga'
+import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
 import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
@@ -12,6 +12,7 @@ import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanp
 import { useMessages } from '@/hooks/useMessages'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
+import { useRagaColours } from './hooks/useRagaColours'
 import './practice.css'
 
 /** The practice screen: lays out the features and connects them. */
@@ -27,6 +28,7 @@ export function PracticePage() {
 
   const intonation = pitch.reading ? classify(raga, pitch.reading) : null
   const varjit = useHeldVarjit(pitch.reading, raga)
+  useRagaColours(raga)
 
   return (
     <main className="app">
@@ -38,8 +40,9 @@ export function PracticePage() {
           <Text tone="muted">{say('tagline')}</Text>
         </div>
         <LanguageSwitch />
-        <RagaSelector raga={raga} onChange={setRaga} />
       </header>
+
+      <RagaCard raga={raga} onChange={setRaga} />
 
       <section className="feedback">
         <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
