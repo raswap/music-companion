@@ -41,6 +41,26 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 - [ ] Pilot: five students from the guru's class use it for a week and rate
       it (PRD section 10). Prepare a five-question feedback form.
 
+## 2-i. Hindi interface (P1)
+
+Spec: [specs/i18n.md](specs/i18n.md). Comes before the remaining
+features, so each one is built in both languages from the start.
+
+- [ ] Agree the spec and the fixed Hindi terms in it.
+- [ ] Foundation: i18next set up with typed message names, the choice
+      of language (browser first, then the saved choice), the `lang`
+      attribute, a language switch on the page, and the test that both
+      languages have the same messages.
+- [ ] Lint: fail on interface text written straight into a component,
+      with a legacy list.
+- [ ] Global messages for the music: swara names, saptak names, raga
+      names, thaats, times of day, descriptions and hints. The raga
+      definitions lose their prose.
+- [ ] The features already on the kit, one pull request each: sur meter,
+      sargam ladder, raga card.
+- [ ] Every later feature is built in both languages as it moves onto
+      the kit.
+
 ## 2a. Code health (P2)
 
 Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
