@@ -1,11 +1,19 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { LANGUAGE, type Language } from '@/constants'
 import { RAGAS, YAMAN, type Raga } from '@/domain'
+import { setLanguage } from '@/services/i18n'
 import { RagaCard } from './RagaCard'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
-const render = (raga: Raga) => renderToStaticMarkup(createElement(RagaCard, { raga, onChange: () => {} }))
+// Choosing a language marks the page, and there is no page in a unit test.
+vi.stubGlobal('document', { documentElement: { lang: '' } })
+
+function render(raga: Raga, language: Language = LANGUAGE.ENGLISH) {
+  setLanguage(language)
+  return renderToStaticMarkup(createElement(RagaCard, { raga, onChange: () => {} }))
+}
 
 const tabs = (html: string) => html.match(/<button[^>]*role="tab"[^>]*>[^<]*/g) ?? []
 const part = (html: string, name: string) => html.match(new RegExp(`data-part="${name}"[^>]*>([^<]*)<`))?.[1] ?? null
@@ -19,7 +27,7 @@ describe('RagaCard', () => {
   it('AC1: has a tab list named "Raga" with one tab per raga, in order', () => {
     const html = render(YAMAN)
     expect(html).toMatch(/role="tablist"[^>]*aria-label="Raga"|aria-label="Raga"[^>]*role="tablist"/)
-    expect(tabs(html).map((tab) => tab.replace(/^.*>/, ''))).toEqual(RAGAS.map((raga) => raga.name))
+    expect(tabs(html).map((tab) => tab.replace(/^.*>/, ''))).toEqual(['Yaman', 'Todi'])
   })
 
   it('AC1: the tab of the current raga is the selected one', () => {
@@ -42,10 +50,28 @@ describe('RagaCard', () => {
 
   it('AC7: names the vadi and the samvadi', () => {
     expect(part(render(YAMAN), 'vadi')).toBe('Vadi Ga · Samvadi Ni')
+    expect(part(render(TODI), 'vadi')).toBe('Vadi komal Dha · Samvadi komal Ga')
   })
 
   it('AC8: shows the description', () => {
-    expect(part(render(YAMAN), 'description')).toBe(YAMAN.description)
+    expect(part(render(YAMAN), 'description')).toBe('All shuddh swaras with tivra Ma. Sampoorna, evening raga of the Kalyan thaat.')
+  })
+
+  it('AC13: in Hindi the tabs, the name, the time and the thaat are in Hindi', () => {
+    const html = render(TODI, LANGUAGE.HINDI)
+    expect(html).toMatch(/role="tablist"[^>]*aria-label="राग"|aria-label="राग"[^>]*role="tablist"/)
+    expect(tabs(html).map((tab) => tab.replace(/^.*>/, ''))).toEqual(['यमन', 'तोड़ी'])
+    expect(part(html, 'name')).toBe('तोड़ी')
+    expect(part(html, 'when')).toBe('दिन का दूसरा प्रहर · तोड़ी थाट')
+  })
+
+  it('AC13: in Hindi the row titles, the vadi line and the description are in Hindi, and the scale stays in Latin labels', () => {
+    const html = render(YAMAN, LANGUAGE.HINDI)
+    expect(html).toContain('>आरोह<')
+    expect(html).toContain('>अवरोह<')
+    expect(part(html, 'vadi')).toBe('वादी ग · संवादी नि')
+    expect(part(html, 'description')).toBe('सभी स्वर शुद्ध, म तीव्र। संपूर्ण जाति का, कल्याण थाट का शाम का राग।')
+    expect(steps(html, 'aroha')).toEqual(['Ni', 'Re', 'Ga', 'Ma♯', 'Dha', 'Ni', 'Sa'])
   })
 
   it('AC12 and the strip: below md only the tabs and the aroha are shown', () => {

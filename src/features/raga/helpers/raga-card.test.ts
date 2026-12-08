@@ -1,18 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { RAGA_TIME } from '@/constants'
 import { RAGAS, YAMAN, type Raga } from '@/domain'
-import { alertText, describeRaga } from './raga-card'
+import { alertText, describeRaga, ragaChooser } from './raga-card'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
 const labels = (swaras: readonly { label: string }[]) => swaras.map((swara) => swara.label)
 
 describe('describeRaga', () => {
-  it('AC5: gives the name, the time of day in words and the thaat', () => {
-    expect(describeRaga(YAMAN)).toMatchObject({ name: 'Yaman', time: 'Evening', thaat: 'Kalyan thaat' })
-    expect(describeRaga(TODI)).toMatchObject({ name: 'Todi', time: 'Late morning', thaat: 'Todi thaat' })
+  it('AC5: gives the messages for the name, the time of day and the thaat', () => {
+    expect(describeRaga(YAMAN)).toMatchObject({ name: 'yaman', time: 'evening', thaat: 'kalyanThaat' })
+    expect(describeRaga(TODI)).toMatchObject({ name: 'todi', time: 'lateMorning', thaat: 'todiThaat' })
   })
 
-  it('AC5: has words for every time of day', () => {
+  it('AC5: has a message for every time of day', () => {
     const times = Object.values(RAGA_TIME)
     const worded = times.map((time) => describeRaga({ ...YAMAN, time }).time)
     expect(worded.every((words) => words.length > 0)).toBe(true)
@@ -25,13 +25,24 @@ describe('describeRaga', () => {
     expect(labels(describeRaga(TODI).aroha)).toEqual(['Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Dha♭', 'Ni', 'Sa'])
   })
 
-  it('AC7: gives the vadi and the samvadi', () => {
-    expect(describeRaga(YAMAN)).toMatchObject({ vadi: { label: 'Ga' }, samvadi: { label: 'Ni' } })
-    expect(describeRaga(TODI)).toMatchObject({ vadi: { label: 'Dha♭' }, samvadi: { label: 'Ga♭' } })
+  it('AC7: gives the messages that name the vadi and the samvadi in full', () => {
+    expect(describeRaga(YAMAN)).toMatchObject({ vadi: 'ga', samvadi: 'ni' })
+    expect(describeRaga(TODI)).toMatchObject({ vadi: 'komalDha', samvadi: 'komalGa' })
   })
 
-  it('AC8: gives the one-line description', () => {
-    expect(describeRaga(YAMAN).description).toBe(YAMAN.description)
+  it('AC8: gives the message for the one-line description', () => {
+    expect(describeRaga(YAMAN).description).toBe('yamanDescription')
+    expect(describeRaga(TODI).description).toBe('todiDescription')
+  })
+})
+
+describe('ragaChooser', () => {
+  it('AC2: hands on the raga whose tab was chosen, and ignores an id that is no raga', () => {
+    const onChange = vi.fn()
+    const choose = ragaChooser(onChange)
+    choose('todi')
+    choose('no-such-raga')
+    expect(onChange.mock.calls).toEqual([[TODI]])
   })
 })
 
