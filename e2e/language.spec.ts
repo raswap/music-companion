@@ -1,9 +1,21 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { LANGUAGE } from '../src/constants/language.ts'
 
 /** Where the chosen language is saved. */
 const KEY = 'music-companion.language'
 const root = 'html'
+
+/** Every request the page makes from the moment a language is chosen until its text is shown. */
+async function requestsWhileSwitching(page: Page, language: string, listenButton: string): Promise<string[]> {
+  await page.goto('./')
+  await page.waitForLoadState('networkidle')
+  const requests: string[] = []
+  page.on('request', (request) => requests.push(request.url()))
+  await page.getByRole('radio', { name: language }).click()
+  await expect(page.getByRole('button', { name: listenButton })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  return requests
+}
 
 test('AC2, AC5: an English browser gets the page in English', async ({ page }) => {
   await page.goto('./')
@@ -34,6 +46,10 @@ test.describe('in a browser that prefers Hindi', () => {
     await page.goto('./')
     await expect(page.locator(root)).toHaveAttribute('lang', 'en')
     await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible()
+  })
+
+  test('AC17: switching to English makes no network request', async ({ page }) => {
+    expect(await requestsWhileSwitching(page, 'English', 'Start listening')).toEqual([])
   })
 
   test('a saved value that is not a language is ignored', async ({ page }) => {
@@ -81,16 +97,7 @@ test.describe('the language switch', () => {
   })
 
   test('AC17: switching makes no network request', async ({ page }) => {
-    await page.goto('./')
-    await page.waitForLoadState('networkidle')
-    const requests: string[] = []
-    page.on('request', (request) => requests.push(request.url()))
-    await page.getByRole('radio', { name: 'हिन्दी' }).click()
-    await expect(page.getByRole('button', { name: 'सुनना शुरू करें' })).toBeVisible()
-    await page.getByRole('radio', { name: 'English' }).click()
-    await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible()
-    await page.waitForLoadState('networkidle')
-    expect(requests).toEqual([])
+    expect(await requestsWhileSwitching(page, 'हिन्दी', 'सुनना शुरू करें')).toEqual([])
   })
 
   test('AC16: in Hindi the page fits a screen 390 pixels wide and no button is cut off', async ({ page }) => {
