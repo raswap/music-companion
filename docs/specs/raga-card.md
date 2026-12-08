@@ -28,8 +28,7 @@ What the card shows for the current raga.
 - AC5: Its name, its time of day ("Evening", "Late morning") and its
   thaat.
 - AC6: Its aroha and its avaroha, each as the swaras' Latin labels in
-  order, with the komal line and the tivra stroke drawn as on the sur
-  meter.
+  order ("Ni Re Ga Ma♯ Dha Ni Sa").
 - AC7: Its vadi and its samvadi, named as such.
 - AC8: Its one-line description from the raga definitions.
 
