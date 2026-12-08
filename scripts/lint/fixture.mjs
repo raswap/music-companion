@@ -35,17 +35,18 @@ export function lintFixture(plugin, filePath, source) {
 }
 
 /**
- * Lints files of the repository with one rule of ours switched on and
- * nothing switched off, and returns the files it reported, relative to
- * the repository.
+ * Lints files of the repository with some rules of one plugin of ours
+ * switched on and nothing switched off, and returns the files it
+ * reported, relative to the repository.
  * Time: O(n) in the findings. Space: O(n).
  */
-export function filesReported(pluginFile, rule, files) {
+export function filesReported(pluginFile, rules, files) {
+  if (files.length === 0) return []
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lint-rule-'))
   const config = path.join(dir, 'oxlintrc.json')
-  fs.writeFileSync(config, JSON.stringify({ jsPlugins: [path.join(ROOT, pluginFile)], rules: { [rule]: 'error' } }))
+  fs.writeFileSync(config, JSON.stringify({ jsPlugins: [path.join(ROOT, pluginFile)], rules: Object.fromEntries(rules.map((rule) => [rule, 'error'])) }))
   const found = diagnostics(['-c', config, ...files.map((file) => path.join(ROOT, file))])
   fs.rmSync(dir, { recursive: true })
-  const plugin = rule.split('/')[0]
+  const plugin = rules[0].split('/')[0]
   return [...new Set(found.filter((diagnostic) => diagnostic.code.startsWith(plugin)).map((diagnostic) => path.relative(ROOT, path.resolve(ROOT, diagnostic.filename))))]
 }
