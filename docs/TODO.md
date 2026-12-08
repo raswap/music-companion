@@ -76,8 +76,9 @@ features, so each one is built in both languages from the start.
       with places (spec: [specs/raga-card.md](specs/raga-card.md)).
 - [x] The raga card on the practice page in place of the drop-down,
       with the raga's colours.
-- [ ] Then the raga definitions lose their `name`, `thaat`,
-      `description` and `hints` text, and the swara table its `name`. Raga names, thaats, times of day,
+- [x] The raga definitions lose their `name`, `thaat`, `description`
+      and `hints` text, and the swara table its `name`: all of it is in
+      the locale files now. Raga names, thaats, times of day,
       descriptions and hints come with the raga card.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.

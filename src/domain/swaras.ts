@@ -6,7 +6,7 @@
  * (for example to a 22-shruti model) without touching the rest of the app.
  */
 
-import { keyBy } from 'es-toolkit'
+import { keyBy, minBy } from 'es-toolkit'
 
 /** Single-letter swara ids. Lower case = komal (flat), upper case = shuddh, M = tivra Ma. */
 export type SwaraId = 'S' | 'r' | 'R' | 'g' | 'G' | 'm' | 'M' | 'P' | 'd' | 'D' | 'n' | 'N'
@@ -17,8 +17,6 @@ export type SwaraForm = 'shuddh' | 'komal' | 'tivra'
 export interface Swara {
   id: SwaraId
   form: SwaraForm
-  /** Full name, e.g. "komal Re", "tivra Ma". */
-  name: string
   /** Display label used in the UI, e.g. "Re♭", "Ma♯". */
   label: string
   /**
@@ -40,11 +38,10 @@ function formOf(id: SwaraId): SwaraForm {
   return id === 'm' || id === id.toUpperCase() ? 'shuddh' : 'komal'
 }
 
-function define(id: SwaraId, name: string, label: string, devanagari: string, num: number, den: number): Swara {
+function define(id: SwaraId, label: string, devanagari: string, num: number, den: number): Swara {
   return {
     id,
     form: formOf(id),
-    name,
     label,
     devanagari,
     ratio: [num, den],
@@ -54,18 +51,18 @@ function define(id: SwaraId, name: string, label: string, devanagari: string, nu
 
 /** The twelve swara positions in one saptak, ascending from Sa. */
 export const SWARAS: readonly Swara[] = [
-  define('S', 'Sa', 'Sa', 'सा', 1, 1),
-  define('r', 'komal Re', 'Re♭', 'रे', 16, 15),
-  define('R', 'Re', 'Re', 'रे', 9, 8),
-  define('g', 'komal Ga', 'Ga♭', 'ग', 6, 5),
-  define('G', 'Ga', 'Ga', 'ग', 5, 4),
-  define('m', 'Ma', 'Ma', 'म', 4, 3),
-  define('M', 'tivra Ma', 'Ma♯', 'म', 45, 32),
-  define('P', 'Pa', 'Pa', 'प', 3, 2),
-  define('d', 'komal Dha', 'Dha♭', 'ध', 8, 5),
-  define('D', 'Dha', 'Dha', 'ध', 5, 3),
-  define('n', 'komal Ni', 'Ni♭', 'नि', 9, 5),
-  define('N', 'Ni', 'Ni', 'नि', 15, 8),
+  define('S', 'Sa', 'सा', 1, 1),
+  define('r', 'Re♭', 'रे', 16, 15),
+  define('R', 'Re', 'रे', 9, 8),
+  define('g', 'Ga♭', 'ग', 6, 5),
+  define('G', 'Ga', 'ग', 5, 4),
+  define('m', 'Ma', 'म', 4, 3),
+  define('M', 'Ma♯', 'म', 45, 32),
+  define('P', 'Pa', 'प', 3, 2),
+  define('d', 'Dha♭', 'ध', 8, 5),
+  define('D', 'Dha', 'ध', 5, 3),
+  define('n', 'Ni♭', 'नि', 9, 5),
+  define('N', 'Ni', 'नि', 15, 8),
 ]
 
 export const SWARA_BY_ID: Readonly<Record<SwaraId, Swara>> = keyBy(SWARAS, (swara) => swara.id)
@@ -115,15 +112,9 @@ export function frequencyToSwara(frequency: number, saHz: number): SwaraReading 
   let octave = Math.floor(centsFromSa / CENTS_PER_OCTAVE)
   const within = centsFromSa - octave * CENTS_PER_OCTAVE // 0 <= within < 1200
 
-  let best = SWARAS[0]
-  let bestDeviation = within
-  for (const swara of SWARAS) {
-    const deviation = within - swara.cents
-    if (Math.abs(deviation) < Math.abs(bestDeviation)) {
-      best = swara
-      bestDeviation = deviation
-    }
-  }
+  // Sa is at 0 cents, so the nearest swara is never further away than `within`.
+  let best = minBy(SWARAS, (swara) => Math.abs(within - swara.cents)) ?? SWARAS[0]
+  let bestDeviation = within - best.cents
 
   // The Sa of the next saptak sits at 1200 cents; a high Ni may be closer to it.
   const deviationFromUpperSa = within - CENTS_PER_OCTAVE

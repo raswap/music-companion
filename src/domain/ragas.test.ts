@@ -7,43 +7,33 @@ const SA = 220
 
 describe('Yaman', () => {
   it('allows all shuddh swaras plus tivra Ma', () => {
-    for (const id of ['S', 'R', 'G', 'M', 'P', 'D', 'N'] as SwaraId[]) {
-      expect(isAllowed(YAMAN, id)).toBe(true)
-    }
+    const swaras: SwaraId[] = ['S', 'R', 'G', 'M', 'P', 'D', 'N']
+    swaras.forEach((id) => expect(isAllowed(YAMAN, id)).toBe(true))
   })
 
   it('forbids shuddh Ma and all komal swaras', () => {
-    for (const id of ['m', 'r', 'g', 'd', 'n'] as SwaraId[]) {
-      expect(isAllowed(YAMAN, id)).toBe(false)
-      expect(YAMAN.hints[id]).toBeTruthy()
-    }
+    const swaras: SwaraId[] = ['m', 'r', 'g', 'd', 'n']
+    swaras.forEach((id) => expect(isAllowed(YAMAN, id)).toBe(false))
   })
 
   it('aroha and avaroha only use allowed swaras', () => {
-    for (const id of [...YAMAN.aroha, ...YAMAN.avaroha]) {
-      expect(isAllowed(YAMAN, id)).toBe(true)
-    }
+    ;[...YAMAN.aroha, ...YAMAN.avaroha].forEach((id) => expect(isAllowed(YAMAN, id)).toBe(true))
   })
 })
 
 describe('Todi', () => {
   it('allows komal Re, Ga, Dha with tivra Ma and shuddh Ni', () => {
-    for (const id of ['S', 'r', 'g', 'M', 'P', 'd', 'N'] as SwaraId[]) {
-      expect(isAllowed(TODI, id)).toBe(true)
-    }
+    const swaras: SwaraId[] = ['S', 'r', 'g', 'M', 'P', 'd', 'N']
+    swaras.forEach((id) => expect(isAllowed(TODI, id)).toBe(true))
   })
 
   it('forbids the shuddh Re, Ga, Dha, shuddh Ma and komal Ni', () => {
-    for (const id of ['R', 'G', 'm', 'D', 'n'] as SwaraId[]) {
-      expect(isAllowed(TODI, id)).toBe(false)
-      expect(TODI.hints[id]).toBeTruthy()
-    }
+    const swaras: SwaraId[] = ['R', 'G', 'm', 'D', 'n']
+    swaras.forEach((id) => expect(isAllowed(TODI, id)).toBe(false))
   })
 
   it('aroha and avaroha only use allowed swaras', () => {
-    for (const id of [...TODI.aroha, ...TODI.avaroha]) {
-      expect(isAllowed(TODI, id)).toBe(true)
-    }
+    ;[...TODI.aroha, ...TODI.avaroha].forEach((id) => expect(isAllowed(TODI, id)).toBe(true))
   })
 
   it('has vadi and samvadi inside the raga', () => {
@@ -67,12 +57,8 @@ describe('RAGAS registry', () => {
     expect(ragaById('nope')).toBeUndefined()
   })
 
-  it('every raga has seven swaras, every varjit swara has a hint', () => {
-    for (const raga of RAGAS) {
-      expect(raga.allowed).toHaveLength(7)
-      const varjit = (['S','r','R','g','G','m','M','P','d','D','n','N'] as SwaraId[]).filter((s) => !isAllowed(raga, s))
-      for (const v of varjit) expect(raga.hints[v], `${raga.name} hint for ${v}`).toBeTruthy()
-    }
+  it('every raga has seven swaras', () => {
+    expect(RAGAS.filter((raga) => raga.allowed.length !== 7)).toEqual([])
   })
 })
 
@@ -98,7 +84,7 @@ describe('classify', () => {
 
 describe('swaraToUseInstead (sargam ladder spec, AC8)', () => {
   /** A raga with no Ma and no Ni, to stand for one that lacks a letter. */
-  const FIVE_SWARAS: Raga = { ...YAMAN, id: 'five', name: 'Five', allowed: ['S', 'R', 'G', 'P', 'D'] }
+  const FIVE_SWARAS: Raga = { ...YAMAN, id: 'five', allowed: ['S', 'R', 'G', 'P', 'D'] }
 
   it.each([
     { raga: YAMAN, varjit: 'm', instead: 'M' },
@@ -109,7 +95,7 @@ describe('swaraToUseInstead (sargam ladder spec, AC8)', () => {
     { raga: TODI, varjit: 'm', instead: 'M' },
     { raga: TODI, varjit: 'D', instead: 'd' },
     { raga: TODI, varjit: 'n', instead: 'N' },
-  ] as const)('AC8: in $raga.name, the swara to sing instead of $varjit is $instead', ({ raga, varjit, instead }) => {
+  ] as const)('AC8: in $raga.id, the swara to sing instead of $varjit is $instead', ({ raga, varjit, instead }) => {
     expect(swaraToUseInstead(raga, varjit)).toBe(instead)
   })
 
