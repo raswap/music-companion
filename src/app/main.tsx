@@ -4,8 +4,10 @@ import './theme.css'
 import './index.css'
 import { PracticePage } from '@/pages/practice'
 import { startLanguage } from '@/services/i18n'
+import { loadFonts } from './fonts'
 
 startLanguage()
+loadFonts()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
