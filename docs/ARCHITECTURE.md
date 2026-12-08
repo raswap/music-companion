@@ -234,6 +234,8 @@ i18next and react-i18next.
   language and where it is saved. Nothing else imports i18next.
   `src/hooks/useMessages.ts` is the only file that imports
   react-i18next.
+- A unit test reads every `messages/` folder and fails when the two
+  languages differ in their messages or in a message's places.
 
 ## State
 
