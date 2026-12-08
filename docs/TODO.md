@@ -76,8 +76,9 @@ features, so each one is built in both languages from the start.
       with places (spec: [specs/raga-card.md](specs/raga-card.md)).
 - [x] The raga card on the practice page in place of the drop-down,
       with the raga's colours.
-- [ ] Then the raga definitions lose their `name`, `thaat`,
-      `description` and `hints` text, and the swara table its `name`. Raga names, thaats, times of day,
+- [x] The raga definitions lose their `name`, `thaat`, `description`
+      and `hints` text, and the swara table its `name`: all of it is in
+      the locale files now. Raga names, thaats, times of day,
       descriptions and hints come with the raga card.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.
@@ -136,7 +137,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
 - [x] SOLID: the page component owned persistence, raga state and varjit
       detection as well as layout. Persistence now lives in each feature's
       hook and varjit detection in the practice page's `useHeldVarjit`.
-- [ ] Functional style (hard rule 8): 22 files written before the rule
+- [ ] Functional style (hard rule 8): 20 files written before the rule
       still have loops, and `mic.ts` a `switch`. They are listed in
       `.oxlintrc.json`. Convert them a few per pull request and take each
       off the list. The per-sample audio loops (capture worklet, pitch

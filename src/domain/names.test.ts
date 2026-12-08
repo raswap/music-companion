@@ -13,8 +13,21 @@ const swaraIn = (messages: typeof en, id: SwaraId) => messages[SWARA_NAME[id]]
 const saptakIn = (messages: typeof en, saptak: Saptak) => messages[SAPTAK_NAME[saptak]]
 
 describe('names of the swaras (i18n AC7)', () => {
-  it('every swara has a name in English, the one in the swara table', () => {
-    expect(SWARAS.map((swara) => swaraIn(en, swara.id))).toEqual(SWARAS.map((swara) => swara.name))
+  it('every swara has a name in English, with its form before the letter', () => {
+    expect(SWARAS.map((swara) => swaraIn(en, swara.id))).toEqual([
+      'Sa',
+      'komal Re',
+      'Re',
+      'komal Ga',
+      'Ga',
+      'Ma',
+      'tivra Ma',
+      'Pa',
+      'komal Dha',
+      'Dha',
+      'komal Ni',
+      'Ni',
+    ])
   })
 
   it('every swara has a name in Hindi, with its form before the letter', () => {
@@ -49,8 +62,8 @@ describe('names of the saptaks (i18n AC7)', () => {
 })
 
 describe('what is said about the ragas (i18n AC7)', () => {
-  it('every raga has a name in both languages, the English one as in its definition', () => {
-    expect(RAGAS.map((raga) => en[raga.words.name])).toEqual(RAGAS.map((raga) => raga.name))
+  it('every raga has a name in both languages', () => {
+    expect(RAGAS.map((raga) => en[raga.words.name])).toEqual(['Yaman', 'Todi'])
     expect(RAGAS.map((raga) => hi[raga.words.name])).toEqual(['यमन', 'तोड़ी'])
   })
 
@@ -59,7 +72,7 @@ describe('what is said about the ragas (i18n AC7)', () => {
       ['Kalyan', 'कल्याण'],
       ['Todi', 'तोड़ी'],
     ])
-    expect(RAGAS.map((raga) => en[raga.words.description])).toEqual(RAGAS.map((raga) => raga.description))
+    expect(RAGAS.filter((raga) => !en[raga.words.description].endsWith('.'))).toEqual([])
     expect(RAGAS.filter((raga) => !hi[raga.words.description].endsWith('।'))).toEqual([])
   })
 
