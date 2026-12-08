@@ -46,11 +46,15 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 Spec: [specs/i18n.md](specs/i18n.md). Comes before the remaining
 features, so each one is built in both languages from the start.
 
-- [ ] Agree the spec and the fixed Hindi terms in it.
-- [ ] Foundation: i18next set up with typed message names, the choice
-      of language (browser first, then the saved choice), the `lang`
-      attribute, a language switch on the page, and the test that both
-      languages have the same messages.
+- [x] Agree the spec and the fixed Hindi terms in it.
+- [x] Foundation: i18next set up with typed message names, the choice
+      of language (the saved choice, else the browser's), the `lang`
+      attribute, and the practice page's own text as the first messages.
+- [ ] The unit test that both languages have the same messages, with
+      the same places (AC12).
+- [ ] The language switch on the practice page, with the browser tests
+      for switching while listening, Hindi at 390 pixels and no network
+      request.
 - [ ] Lint: fail on interface text written straight into a component,
       with a legacy list.
 - [ ] Global messages for the music: swara names, saptak names, raga
