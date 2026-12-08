@@ -237,6 +237,8 @@ i18next and react-i18next.
   react-i18next.
 - `src/hooks/useLanguage.ts` gives a component the current language
   and the function that changes it.
+- A unit test reads every `messages/` folder and fails when the two
+  languages differ in their messages or in a message's places.
 
 ## State
 

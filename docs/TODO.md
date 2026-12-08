@@ -50,7 +50,7 @@ features, so each one is built in both languages from the start.
 - [x] Foundation: i18next set up with typed message names, the choice
       of language (the saved choice, else the browser's), the `lang`
       attribute, and the practice page's own text as the first messages.
-- [ ] The unit test that both languages have the same messages, with
+- [x] The unit test that both languages have the same messages, with
       the same places (AC12).
 - [x] The language switch on the practice page, with the browser tests
       for switching while listening, Hindi at 390 pixels and no network
