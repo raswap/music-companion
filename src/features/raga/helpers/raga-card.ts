@@ -20,8 +20,10 @@ export interface RagaSummary {
   description: string
 }
 
+/** Time: O(n) in the ids. Space: O(n). */
 const swaras = (ids: readonly SwaraId[]) => ids.map((id) => SWARA_BY_ID[id])
 
+/** Time: O(n) in the steps of the aroha and avaroha. Space: O(n). */
 export function describeRaga(raga: Raga): RagaSummary {
   return {
     name: raga.name,
