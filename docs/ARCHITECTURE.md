@@ -42,6 +42,7 @@ src/
     raga/               Raga selector and out-of-raga alert
     sa/                 Sa selector
     sargam-ladder/      The raga's swaras as a ladder, current one lit
+    language/           The switch between English and Hindi
 
   components/           Global UI kit (shadcn/ui): Button, SelectField,
                         SliderField, Panel, Text, Heading, ...
@@ -236,6 +237,8 @@ i18next and react-i18next.
   language and where it is saved. Nothing else imports i18next.
   `src/hooks/useMessages.ts` is the only file that imports
   react-i18next.
+- `src/hooks/useLanguage.ts` gives a component the current language
+  and the function that changes it.
 - A unit test reads every `messages/` folder and fails when the two
   languages differ in their messages or in a message's places.
 

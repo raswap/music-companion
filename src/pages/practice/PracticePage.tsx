@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Button, Heading, Stack, Text } from '@/components'
 import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
+import { LanguageSwitch } from '@/features/language'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaSelector, useSavedRaga } from '@/features/raga'
@@ -37,6 +38,7 @@ export function PracticePage() {
           </Heading>
           <Text tone="muted">{say('tagline')}</Text>
         </div>
+        <LanguageSwitch />
         <RagaSelector raga={raga} onChange={setRaga} />
       </header>
 

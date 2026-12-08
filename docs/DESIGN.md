@@ -15,6 +15,7 @@ On a wide screen the page is three columns:
 
 | Region | Feature | What it shows |
 | --- | --- | --- |
+| Header, beside the title | `language` | The language switch: two joined segments, "English" and "हिन्दी", each in its own script. The chosen one is filled. |
 | Left column, full height | `sargam-ladder` (new) | The raga's swaras from Sa up to upper Sa, one block each, in Latin and Devanagari. Sa and upper Sa are outlined in the `secondary` colour. The block for the swara being sung is lit. |
 | Centre | `sur-meter` | A circular dial with the swara in the display face, the cents value and a status pill. Below it: the listen button and the input level. |
 | Right, top | `raga` | A card in the `secondary` colour: raga tabs, name, time of day and thaat, aroha, avaroha, vadi and samvadi. |
