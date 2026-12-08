@@ -75,7 +75,7 @@ features/tanpura/
 
 | Kind | Rule of thumb |
 | --- | --- |
-| component | Renders. Gets data through props or a hook |
+| component | Renders. Gets data through props or a hook. Holds no logic: see hard rule 11 in CONTRIBUTING.md |
 | hook | Connects a service or state to React |
 | service | Owns a resource (audio node, stream, timer). Plain TypeScript, testable without React |
 | helper | Pure function: same input, same output, no side effects |

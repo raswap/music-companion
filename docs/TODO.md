@@ -139,6 +139,17 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       functions in the three files still exempt in `.oxlintrc.json`: the
       drone-bleed experiment, the tanpura audio script library and the
       test singer.
+- [ ] No logic in components (hard rule 11): a lint rule for `.tsx`
+      files, spec first. It fails on a call to one of React's own hooks,
+      a function that is not a component, a calculation, and a search,
+      sort or filter. Components that break the rule today go on a
+      legacy list.
+- [ ] No logic in components (hard rule 11): move what is there today.
+      Known cases: the decibel sum in the input level, the stray arc in
+      the dial, the saptak wording in the sur meter, the raga lookup in
+      the raga card and selector, the shift wording and first-string
+      list in the tanpura controls, the drawing effect in the pitch
+      tape, and the state and memo in the practice page.
 - [ ] Enum objects (hard rule 8): closed sets still written as string
       unions, such as the saptak names and the swara forms, become enum
       objects in `constants/` folders. The swara ids need a decision:
@@ -230,7 +241,7 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 The rules here are meant to start other projects too. When the template
 repository exists it carries:
 
-- [ ] `CONTRIBUTING.md` with hard rules 1 to 10, `CLAUDE.md`, and the
+- [ ] `CONTRIBUTING.md` with hard rules 1 to 11, `CLAUDE.md`, and the
       architecture document's layers, folder shape and import rules.
 - [ ] The lint config with the import boundaries, the 500-line limit and
       the functional style plugin (`scripts/lint/`); the raw value guard.
