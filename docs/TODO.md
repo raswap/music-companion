@@ -73,7 +73,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [ ] Raga card: tabs, aroha, avaroha, vadi and samvadi, and the
         raga's colours on the page. Spec:
         [specs/raga-card.md](specs/raga-card.md). Done so far: each
-        raga's time of day in the raga data.
+        raga's time of day, the Tabs kit component and the card
+        component. Left: put the card on the practice page, restyle the
+        alert and switch the raga's colours.
   - [ ] Pitch tape restyled, reading its colours from the tokens.
   - [ ] Tanpura with the string board.
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.
