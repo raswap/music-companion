@@ -34,8 +34,8 @@ Which block is marked. A block's state is a member of the
   is sharp, up when flat.
 - AC7: When the swara is not allowed, a `VARJIT` block for it appears
   among the others at its place in rising order. It shows the swara
-  struck through and the word "varjit". It is not there in any other
-  state.
+  struck through and the word "varjit" ("वर्जित" in Hindi). It is not
+  there in any other state.
 - AC8: With a `VARJIT` block showing, the allowed swara that has the
   same letter (tivra Ma for shuddh Ma in Yaman, komal Re for shuddh Re
   in Todi) is `USE_INSTEAD`, with an arrow pointing from the varjit
@@ -51,12 +51,18 @@ Which block is marked. A block's state is a member of the
 
 For everyone.
 
-- AC11: The ladder is a list named "Sargam ladder" with one item per
-  block, and the marked block is the current item (`aria-current`). It
-  is not a live region: the sur meter does the announcing.
+- AC11: The ladder is a list named "Sargam ladder" ("सरगम सीढ़ी" in
+  Hindi) with one item per block, and the block for the swara being
+  sung (`IN_TUNE`, `OFF_PITCH` or `VARJIT`) is the current item
+  (`aria-current`). It is not a live region: the sur meter does the
+  announcing.
 - AC12: With `prefers-reduced-motion` nothing on the ladder pulses.
 - AC13: At a viewport 390 pixels wide every block is visible and the
   page does not scroll sideways.
+- AC14: The ladder is in English and Hindi ([i18n.md](i18n.md)): its
+  name and the word on the varjit block follow the language in use. The
+  swaras are shown in Latin and Devanagari in both languages, and the
+  Devanagari is marked as Hindi (`lang="hi"`).
 
 ## States and edge cases
 
