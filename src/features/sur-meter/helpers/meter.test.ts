@@ -15,35 +15,35 @@ const singing = (id: SwaraId, cents: number, intonation: Intonation) =>
 
 describe('describeMeter: state and pill', () => {
   it('AC1: not listening is paused', () => {
-    expect(describeMeter({ listening: false, reading: null, intonation: null })).toMatchObject({ state: METER_STATE.PAUSED, pill: 'Paused' })
+    expect(describeMeter({ listening: false, reading: null, intonation: null })).toMatchObject({ state: METER_STATE.PAUSED, pill: 'paused' })
   })
 
   it('AC1: a reading that arrives while not listening is ignored', () => {
     const view = describeMeter({ listening: false, reading: reading('G', 4), intonation: INTONATION.IN_TUNE })
-    expect(view).toMatchObject({ state: METER_STATE.PAUSED, pill: 'Paused', cents: null, needle: null, hint: null })
+    expect(view).toMatchObject({ state: METER_STATE.PAUSED, pill: 'paused', cents: null, needle: null, hint: null })
   })
 
   it('AC2: listening with no sustained pitch is silent', () => {
-    expect(describeMeter({ listening: true, reading: null, intonation: null })).toMatchObject({ state: METER_STATE.SILENT, pill: 'Listening' })
+    expect(describeMeter({ listening: true, reading: null, intonation: null })).toMatchObject({ state: METER_STATE.SILENT, pill: 'listening' })
   })
 
   it('AC3: in tune', () => {
-    expect(singing('G', 4, INTONATION.IN_TUNE)).toMatchObject({ state: METER_STATE.IN_TUNE, pill: 'In tune' })
+    expect(singing('G', 4, INTONATION.IN_TUNE)).toMatchObject({ state: METER_STATE.IN_TUNE, pill: 'inTune' })
   })
 
   it('AC4: slightly off names the direction', () => {
-    expect(singing('G', 24, INTONATION.SLIGHTLY_OFF)).toMatchObject({ state: METER_STATE.SLIGHTLY_OFF, pill: 'Slightly sharp' })
-    expect(singing('G', -24, INTONATION.SLIGHTLY_OFF)).toMatchObject({ state: METER_STATE.SLIGHTLY_OFF, pill: 'Slightly flat' })
+    expect(singing('G', 24, INTONATION.SLIGHTLY_OFF)).toMatchObject({ state: METER_STATE.SLIGHTLY_OFF, pill: 'slightlySharp' })
+    expect(singing('G', -24, INTONATION.SLIGHTLY_OFF)).toMatchObject({ state: METER_STATE.SLIGHTLY_OFF, pill: 'slightlyFlat' })
   })
 
   it('AC5: off names the direction', () => {
-    expect(singing('G', 44, INTONATION.OFF)).toMatchObject({ state: METER_STATE.OFF, pill: 'Sharp' })
-    expect(singing('G', -44, INTONATION.OFF)).toMatchObject({ state: METER_STATE.OFF, pill: 'Flat' })
+    expect(singing('G', 44, INTONATION.OFF)).toMatchObject({ state: METER_STATE.OFF, pill: 'sharp' })
+    expect(singing('G', -44, INTONATION.OFF)).toMatchObject({ state: METER_STATE.OFF, pill: 'flat' })
   })
 
   it('AC6: out of raga whatever the deviation', () => {
-    expect(singing('m', 2, INTONATION.OUT_OF_RAGA)).toMatchObject({ state: METER_STATE.OUT_OF_RAGA, pill: 'Out of raga' })
-    expect(singing('m', -40, INTONATION.OUT_OF_RAGA)).toMatchObject({ state: METER_STATE.OUT_OF_RAGA, pill: 'Out of raga' })
+    expect(singing('m', 2, INTONATION.OUT_OF_RAGA)).toMatchObject({ state: METER_STATE.OUT_OF_RAGA, pill: 'outOfRaga' })
+    expect(singing('m', -40, INTONATION.OUT_OF_RAGA)).toMatchObject({ state: METER_STATE.OUT_OF_RAGA, pill: 'outOfRaga' })
   })
 })
 
@@ -89,14 +89,14 @@ describe('describeMeter: cents and needle', () => {
 })
 
 describe('describeMeter: hint', () => {
-  it('AC13: slightly off says which way to ease, with the swara label', () => {
-    expect(singing('G', 24, INTONATION.SLIGHTLY_OFF).hint).toBe('Ease down a little to settle on Ga.')
-    expect(singing('M', -24, INTONATION.SLIGHTLY_OFF).hint).toBe('Ease up a little to settle on Ma♯.')
+  it('AC13: slightly off says which way to ease', () => {
+    expect(singing('G', 24, INTONATION.SLIGHTLY_OFF).hint).toBe('easeDown')
+    expect(singing('M', -24, INTONATION.SLIGHTLY_OFF).hint).toBe('easeUp')
   })
 
   it('AC14: off says which way to come', () => {
-    expect(singing('G', 44, INTONATION.OFF).hint).toBe('Come down to Ga.')
-    expect(singing('r', -44, INTONATION.OFF).hint).toBe('Come up to Re♭.')
+    expect(singing('G', 44, INTONATION.OFF).hint).toBe('comeDown')
+    expect(singing('r', -44, INTONATION.OFF).hint).toBe('comeUp')
   })
 
   it('AC15: no hint in any other state', () => {
@@ -120,15 +120,14 @@ describe('describeMeter: the reading to show', () => {
   })
 })
 
-describe('describeMeter: status text', () => {
-  it('AC16: the swara name and the pill text, without the cents value', () => {
-    expect(singing('M', 4, INTONATION.IN_TUNE).status).toBe('tivra Ma, in tune')
-    expect(singing('G', 24, INTONATION.SLIGHTLY_OFF).status).toBe('Ga, slightly sharp')
-    expect(singing('m', 4, INTONATION.OUT_OF_RAGA).status).toBe('Ma, out of raga')
+describe('describeMeter: the frequency', () => {
+  it('AC8: in hertz to one decimal place, as text', () => {
+    expect(singing('G', 4, INTONATION.IN_TUNE).hertz).toBe('220.0')
+    expect(describeMeter({ listening: true, reading: { ...reading('G', 4), frequency: 173.24 }, intonation: INTONATION.IN_TUNE }).hertz).toBe('173.2')
   })
 
-  it('AC16: only the pill text when there is no swara', () => {
-    expect(describeMeter({ listening: true, reading: null, intonation: null }).status).toBe('Listening')
-    expect(describeMeter({ listening: false, reading: null, intonation: null }).status).toBe('Paused')
+  it('AC8: none when paused or silent', () => {
+    expect(describeMeter({ listening: false, reading: reading('G', 4), intonation: INTONATION.IN_TUNE }).hertz).toBeNull()
+    expect(describeMeter({ listening: true, reading: null, intonation: null }).hertz).toBeNull()
   })
 })
