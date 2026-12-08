@@ -33,7 +33,6 @@
         "src/features/raga/components/RagaSelector.tsx",
         "src/features/sa/components/SaSelector.tsx",
         "src/features/sargam-ladder/components/SargamLadder.tsx",
-        "src/features/sur-meter/components/SurMeter.tsx",
         "src/features/tanpura/components/TanpuraControls.tsx",
         "src/pages/practice/PracticePage.tsx"
       ],
@@ -53,7 +52,6 @@
         "src/features/raga/components/RagaSelector.tsx",
         "src/features/sa/components/SaSelector.tsx",
         "src/features/sargam-ladder/components/SargamLadder.tsx",
-        "src/features/sur-meter/components/SurMeter.tsx",
         "src/features/tanpura/components/TanpuraControls.tsx"
       ],
       "rules": { "interface-text/no-literal-text": "off" }

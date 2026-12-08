@@ -1,0 +1,17 @@
+export const en = {
+  label: 'Sur meter',
+  paused: 'Paused',
+  listening: 'Listening',
+  inTune: 'In tune',
+  slightlySharp: 'Slightly sharp',
+  slightlyFlat: 'Slightly flat',
+  sharp: 'Sharp',
+  flat: 'Flat',
+  outOfRaga: 'Out of raga',
+  easeDown: 'Ease down a little to settle on {{swara}}.',
+  easeUp: 'Ease up a little to settle on {{swara}}.',
+  comeDown: 'Come down to {{swara}}.',
+  comeUp: 'Come up to {{swara}}.',
+  status: '{{swara}}, {{state}}',
+  reading: '{{hertz}} Hz · {{saptak}}',
+}

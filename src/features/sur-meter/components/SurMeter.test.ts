@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { INTONATION, LANGUAGE, type Intonation, type Language } from '@/constants'
 import { SWARA_BY_ID, type SwaraId, type SwaraReading } from '@/domain'
 import { setLanguage } from '@/services/i18n'
@@ -12,6 +12,9 @@ function reading(id: SwaraId, cents: number): SwaraReading {
   return { swara, octave: 0, saptak: 'madhya', cents, frequency: 173.24, centsFromSa: swara.cents + cents }
 }
 
+// The tables below render while the file loads, and choosing a language marks the page.
+vi.stubGlobal('document', { documentElement: { lang: '' } })
+
 function render(listening: boolean, id?: SwaraId, cents = 0, intonation: Intonation | null = null, language: Language = LANGUAGE.ENGLISH) {
   setLanguage(language)
   return renderToStaticMarkup(createElement(SurMeter, { listening, reading: id ? reading(id, cents) : null, intonation }))
@@ -21,7 +24,6 @@ const hindi = (listening: boolean, id?: SwaraId, cents = 0, intonation: Intonati
   render(listening, id, cents, intonation, LANGUAGE.HINDI)
 const status = (html: string) => html.match(/<p[^>]*role="status"[^>]*>([^<]*)</)?.[1]
 
-beforeEach(() => vi.stubGlobal('document', { documentElement: { lang: '' } }))
 
 /** Text of the element marked `data-part="name"`, or null when it is not rendered. */
 function part(html: string, name: string): string | null {

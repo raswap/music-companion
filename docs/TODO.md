@@ -61,8 +61,12 @@ features, so each one is built in both languages from the start.
 - [ ] Global messages for the music: swara names, saptak names, raga
       names, thaats, times of day, descriptions and hints. The raga
       definitions lose their prose.
-- [ ] The features already on the kit, one pull request each: sur meter,
-      sargam ladder, raga card.
+- [x] Swara and saptak names as music messages in `src/domain`.
+- [x] The sur meter in both languages, with its logic out of the
+      component (hard rule 11).
+- [ ] The other features already on the kit, one pull request each:
+      sargam ladder, raga card. Raga names, thaats, times of day,
+      descriptions and hints come with the raga card.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.
 
