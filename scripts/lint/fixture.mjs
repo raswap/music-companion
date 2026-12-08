@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-const ROOT = path.resolve(import.meta.dirname, '../..')
+export const ROOT = path.resolve(import.meta.dirname, '../..')
 const OXLINT = path.join(ROOT, 'node_modules/.bin/oxlint')
 
 /** oxlint's diagnostics as data. It exits non-zero when it finds errors; its report is on stdout either way. */
@@ -32,4 +32,20 @@ export function lintFixture(plugin, filePath, source) {
     .filter((diagnostic) => diagnostic.code.startsWith(plugin))
     .map((diagnostic) => `${diagnostic.code.replace(/^.*\((.*)\)$/, '$1')}:${diagnostic.labels[0].span.line}`)
     .sort()
+}
+
+/**
+ * Lints files of the repository with one rule of ours switched on and
+ * nothing switched off, and returns the files it reported, relative to
+ * the repository.
+ * Time: O(n) in the findings. Space: O(n).
+ */
+export function filesReported(pluginFile, rule, files) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lint-rule-'))
+  const config = path.join(dir, 'oxlintrc.json')
+  fs.writeFileSync(config, JSON.stringify({ jsPlugins: [path.join(ROOT, pluginFile)], rules: { [rule]: 'error' } }))
+  const found = diagnostics(['-c', config, ...files.map((file) => path.join(ROOT, file))])
+  fs.rmSync(dir, { recursive: true })
+  const plugin = rule.split('/')[0]
+  return [...new Set(found.filter((diagnostic) => diagnostic.code.startsWith(plugin)).map((diagnostic) => path.relative(ROOT, path.resolve(ROOT, diagnostic.filename))))]
 }
