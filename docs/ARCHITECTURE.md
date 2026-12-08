@@ -212,7 +212,9 @@ The interface is in English and Hindi ([spec](specs/i18n.md)), using
 i18next and react-i18next.
 
 - **No text in components.** Everything the singer reads or a screen
-  reader speaks is a message. A page or feature keeps its messages in
+  reader speaks is a message. Lint enforces it
+  ([spec](specs/interface-text-lint.md)); components from before the
+  rule are on its legacy list until their feature is converted. A page or feature keeps its messages in
   `messages/`: `en.ts`, `hi.ts` typed as `typeof en` so the two cannot
   hold different messages, and an `index.ts` that registers them:
 
