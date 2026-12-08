@@ -8,12 +8,15 @@ import { SaSelector } from '@/features/sa'
 import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
 import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanpura'
+import { useMessages } from '@/hooks/useMessages'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
+import { PRACTICE_MESSAGES } from './messages'
 import './practice.css'
 
 /** The practice screen: lays out the features and connects them. */
 export function PracticePage() {
+  const say = useMessages(PRACTICE_MESSAGES)
   const [raga, setRaga] = useSavedRaga()
   const [sa, setSa] = useState<SaSetting>(DEFAULT_SA)
   const [tanpuraSettings, setTanpuraSettings] = useTanpuraSettings()
@@ -30,9 +33,9 @@ export function PracticePage() {
       <header className="app-header">
         <div>
           <Heading level={1} className="text-secondary">
-            Music Companion
+            {say('appName')}
           </Heading>
-          <Text tone="muted">Practice with tanpura and live swara feedback</Text>
+          <Text tone="muted">{say('tagline')}</Text>
         </div>
         <RagaSelector raga={raga} onChange={setRaga} />
       </header>
@@ -44,7 +47,7 @@ export function PracticePage() {
         </Stack>
         <div className="row between">
           <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
-            {pitch.listening ? 'Stop listening' : 'Start listening'}
+            {say(pitch.listening ? 'stopListening' : 'startListening')}
           </Button>
           {pitch.listening && <InputLevel level={pitch.level} />}
         </div>
@@ -80,7 +83,7 @@ export function PracticePage() {
       </div>
 
       <footer className="app-footer">
-        <p>Audio stays on your device. Nothing is recorded or uploaded.</p>
+        <p>{say('privacy')}</p>
       </footer>
     </main>
   )
