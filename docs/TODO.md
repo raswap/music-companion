@@ -118,7 +118,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         raga's time of day, the Tabs kit component, the card in both
         languages, the card on the practice page with the raga's
         colours, and the alert on the kit.
-  - [ ] Pitch tape restyled, reading its colours from the tokens.
+  - [ ] Pitch tape restyled, reading its colours from the tokens, in
+        both languages and with its drawing logic out of the
+        component. Spec: [specs/pitch-tape.md](specs/pitch-tape.md).
   - [ ] Tanpura with the string board.
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.
   - [ ] Practice page layout: three columns on wide screens, the phone
