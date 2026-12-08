@@ -23,6 +23,23 @@ export interface LadderBlock {
   arrow: Arrow | null
 }
 
+/** The sign drawn for each arrow. */
+export const ARROW_GLYPH: Record<Arrow, string> = {
+  [ARROW.UP]: '↑',
+  [ARROW.DOWN]: '↓',
+}
+
+const SUNG: Record<LadderBlockState, boolean> = {
+  [LADDER_BLOCK.REST]: false,
+  [LADDER_BLOCK.IN_TUNE]: true,
+  [LADDER_BLOCK.OFF_PITCH]: true,
+  [LADDER_BLOCK.VARJIT]: true,
+  [LADDER_BLOCK.USE_INSTEAD]: false,
+}
+
+/** Whether a block in this state is the swara being sung, not one at rest or one pointed at. */
+export const isSungState = (state: LadderBlockState): boolean => SUNG[state]
+
 const CENTS_PER_OCTAVE = 1200
 const TAAR = 1
 
