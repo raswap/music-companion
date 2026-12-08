@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INTONATION } from '@/constants'
+import { INTONATION, RAGA_TIME } from '@/constants'
 import { RAGAS, TODI, YAMAN, classify, isAllowed, ragaById, swaraToUseInstead, type Raga } from './ragas'
 import { frequencyToSwara, swaraToFrequency, type SwaraId } from './swaras'
 
@@ -122,5 +122,17 @@ describe('swaraToUseInstead (sargam ladder spec, AC8)', () => {
   it('AC8: none for a swara the raga allows', () => {
     expect(swaraToUseInstead(YAMAN, 'G')).toBeNull()
     expect(swaraToUseInstead(TODI, 'r')).toBeNull()
+  })
+})
+
+describe('time of day (raga card spec, AC5)', () => {
+  it('AC5: every raga has a time of day from the enum', () => {
+    const times = Object.values(RAGA_TIME) as string[]
+    expect(RAGAS.every((raga) => times.includes(raga.time))).toBe(true)
+  })
+
+  it('AC5: Yaman is an evening raga and Todi a late-morning one', () => {
+    expect(YAMAN.time).toBe(RAGA_TIME.EVENING)
+    expect(TODI.time).toBe(RAGA_TIME.LATE_MORNING)
   })
 })

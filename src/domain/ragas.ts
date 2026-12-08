@@ -1,10 +1,11 @@
-import { INTONATION, type Intonation } from '@/constants'
+import { INTONATION, RAGA_TIME, type Intonation, type RagaTime } from '@/constants'
 import { SWARA_BY_ID, type SwaraId, type SwaraReading } from './swaras'
 
 export interface Raga {
   id: string
   name: string
   thaat: string
+  time: RagaTime
   /** Swaras permitted in the raga. Anything else is varjit (forbidden). */
   allowed: readonly SwaraId[]
   /** Ascending pattern. A trailing apostrophe convention is not used; octaves are implied. */
@@ -22,6 +23,7 @@ export const YAMAN: Raga = {
   id: 'yaman',
   name: 'Yaman',
   thaat: 'Kalyan',
+  time: RAGA_TIME.EVENING,
   allowed: ['S', 'R', 'G', 'M', 'P', 'D', 'N'],
   aroha: ['N', 'R', 'G', 'M', 'D', 'N', 'S'],
   avaroha: ['S', 'N', 'D', 'P', 'M', 'G', 'R', 'S'],
@@ -41,6 +43,7 @@ export const TODI: Raga = {
   id: 'todi',
   name: 'Todi',
   thaat: 'Todi',
+  time: RAGA_TIME.LATE_MORNING,
   allowed: ['S', 'r', 'g', 'M', 'P', 'd', 'N'],
   aroha: ['S', 'r', 'g', 'M', 'd', 'N', 'S'],
   avaroha: ['S', 'N', 'd', 'P', 'M', 'g', 'r', 'S'],

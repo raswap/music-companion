@@ -1,6 +1,6 @@
 # Raga card and raga alert
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
