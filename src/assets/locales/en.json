@@ -16,7 +16,15 @@
     "mandra": "mandra",
     "madhya": "madhya",
     "taar": "taar",
-    "atiTaar": "ati taar"
+    "atiTaar": "ati taar",
+    "yaman": "Yaman",
+    "todi": "Todi",
+    "kalyanThaat": "Kalyan",
+    "todiThaat": "Todi",
+    "evening": "Evening",
+    "lateMorning": "Late morning",
+    "yamanDescription": "All shuddh swaras with tivra Ma. Sampoorna, evening raga of the Kalyan thaat.",
+    "todiDescription": "Komal Re, Ga and Dha with tivra Ma and shuddh Ni. Late-morning raga of the Todi thaat (Miyan ki Todi)."
   },
   "practice": {
     "appName": "Music Companion",
@@ -50,5 +58,12 @@
   "sargamLadder": {
     "label": "Sargam ladder",
     "varjit": "varjit"
+  },
+  "raga": {
+    "label": "Raga",
+    "aroha": "Aroha",
+    "avaroha": "Avaroha",
+    "when": "{{time}} · {{thaat}} thaat",
+    "vadiSamvadi": "Vadi {{vadi}} · Samvadi {{samvadi}}"
   }
 }

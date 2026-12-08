@@ -1,6 +1,7 @@
 import { Heading, Stack, Tabs, TabsList, TabsPanel, TabsTab, Text, cn } from '@/components'
-import { RAGAS, type Raga } from '@/domain'
-import { describeRaga, type RagaSummary } from '../helpers/raga-card'
+import type { Raga } from '@/domain'
+import { describeRaga, ragaChooser, type RagaSummary } from '../helpers/raga-card'
+import { useRagaWords } from '../hooks/useRagaWords'
 
 interface Props {
   raga: Raga
@@ -29,20 +30,17 @@ function Steps({ part, title, swaras, className }: { part: string; title: string
 
 /** Chooses the raga and outlines it: when it is sung, its scale up and down, its strongest swaras. */
 export function RagaCard({ raga, onChange }: Props) {
-  const { name, time, thaat, aroha, avaroha, vadi, samvadi, description } = describeRaga(raga)
-  const choose = (id: string) => {
-    const next = RAGAS.find((candidate) => candidate.id === id)
-    if (next) onChange(next)
-  }
+  const summary = describeRaga(raga)
+  const words = useRagaWords(summary)
 
   return (
     <Tabs
       value={raga.id}
-      onValueChange={choose}
+      onValueChange={ragaChooser(onChange)}
       className="flex-row items-center justify-between gap-4 bg-secondary p-4 text-secondary-foreground md:flex-col md:items-stretch md:p-6"
     >
-      <TabsList aria-label="Raga" className="border-secondary-foreground">
-        {RAGAS.map((option) => (
+      <TabsList aria-label={words.label} className="border-secondary-foreground">
+        {words.tabs.map((option) => (
           <TabsTab
             key={option.id}
             value={option.id}
@@ -55,14 +53,18 @@ export function RagaCard({ raga, onChange }: Props) {
       <TabsPanel value={raga.id}>
         <Stack className="gap-1 md:gap-2">
           <Heading level={2} data-part="name" className={cn('text-4xl text-inherit', WIDE_ONLY)}>
-            {name}
+            {words.name}
           </Heading>
-          <Text data-part="when" className={cn('font-semibold text-inherit', WIDE_ONLY)}>{`${time} · ${thaat}`}</Text>
-          <Steps part="aroha" title="Aroha" swaras={aroha} />
-          <Steps part="avaroha" title="Avaroha" swaras={avaroha} className="hidden md:flex" />
-          <Text data-part="vadi" className={cn('font-semibold text-inherit', WIDE_ONLY)}>{`Vadi ${vadi.label} · Samvadi ${samvadi.label}`}</Text>
+          <Text data-part="when" className={cn('font-semibold text-inherit', WIDE_ONLY)}>
+            {words.when}
+          </Text>
+          <Steps part="aroha" title={words.arohaTitle} swaras={summary.aroha} />
+          <Steps part="avaroha" title={words.avarohaTitle} swaras={summary.avaroha} className="hidden md:flex" />
+          <Text data-part="vadi" className={cn('font-semibold text-inherit', WIDE_ONLY)}>
+            {words.vadi}
+          </Text>
           <Text data-part="description" className={cn('text-sm text-inherit', WIDE_ONLY)}>
-            {description}
+            {words.description}
           </Text>
         </Stack>
       </TabsPanel>

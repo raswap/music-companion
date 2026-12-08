@@ -16,7 +16,15 @@
     "mandra": "मंद्र",
     "madhya": "मध्य",
     "taar": "तार",
-    "atiTaar": "अति तार"
+    "atiTaar": "अति तार",
+    "yaman": "यमन",
+    "todi": "तोड़ी",
+    "kalyanThaat": "कल्याण",
+    "todiThaat": "तोड़ी",
+    "evening": "शाम",
+    "lateMorning": "दिन का दूसरा प्रहर",
+    "yamanDescription": "सभी स्वर शुद्ध, म तीव्र। संपूर्ण जाति का, कल्याण थाट का शाम का राग।",
+    "todiDescription": "रे, ग और ध कोमल, म तीव्र और नि शुद्ध। तोड़ी थाट का, दिन के दूसरे प्रहर का राग (मियाँ की तोड़ी)।"
   },
   "practice": {
     "appName": "Music Companion",
@@ -50,5 +58,12 @@
   "sargamLadder": {
     "label": "सरगम सीढ़ी",
     "varjit": "वर्जित"
+  },
+  "raga": {
+    "label": "राग",
+    "aroha": "आरोह",
+    "avaroha": "अवरोह",
+    "when": "{{time}} · {{thaat}} थाट",
+    "vadiSamvadi": "वादी {{vadi}} · संवादी {{samvadi}}"
   }
 }

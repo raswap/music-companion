@@ -69,8 +69,15 @@ features, so each one is built in both languages from the start.
       component (hard rule 11).
 - [x] The sargam ladder in both languages, with its logic out of the
       component.
-- [ ] The raga card and the raga alert, the last features already on
-      the kit. Raga names, thaats, times of day,
+- [x] The raga card in both languages, with its logic out of the
+      component: raga names, thaats, times of day and descriptions as
+      music messages.
+- [ ] The raga alert on the kit and in both languages, as one sentence
+      with places (spec: [specs/raga-card.md](specs/raga-card.md)).
+- [ ] The raga card on the practice page in place of the drop-down,
+      with the raga's colours. Then the raga definitions lose their
+      `name`, `thaat`, `description` and `hints` text, and the swara
+      table its `name`. Raga names, thaats, times of day,
       descriptions and hints come with the raga card.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.
