@@ -88,3 +88,49 @@ describe('functional style lint', () => {
     expect(lint('tables.ts', source)).toEqual([])
   })
 })
+
+describe('cost comment lint (docs/specs/cost-comment-lint.md)', () => {
+  const COST = '/** Doubles each item. Time: O(n) in the items. Space: O(n). */'
+  const body = 'export const double = (items: number[]) => items.map((item) => item * 2)'
+
+  it('AC1: reports a function that walks a collection and has no comment', () => {
+    expect(lint('double.ts', body)).toEqual(['cost-comment:1'])
+  })
+
+  it.each([
+    ['a function declaration', 'export function total(items: number[]) {\n  return items.reduce((sum, item) => sum + item, 0)\n}'],
+    ['a function from es-toolkit', "import { sortBy } from 'es-toolkit'\nexport const sorted = (items: number[]) => sortBy(items, [(item) => item])"],
+    ['a loop statement', 'export function last(items: number[]) {\n  let seen = 0\n  for (const item of items) seen = item\n  return seen\n}'],
+    ['a call to itself', 'export function depth(node: { child?: object }): number {\n  return node.child ? 1 + depth(node.child) : 0\n}'],
+    ['a class method', 'export class Meter {\n  peak(frame: Float32Array) {\n    return frame.reduce((max, sample) => Math.max(max, sample), 0)\n  }\n}'],
+  ])('AC1: reports %s', (_what, source) => {
+    expect(lint('work.ts', source).filter((finding) => finding.startsWith('cost-comment'))).toHaveLength(1)
+  })
+
+  it('AC2: reports a comment that states only one of the two costs', () => {
+    expect(lint('double.ts', `/** Time: O(n). */\n${body}`)).toEqual(['cost-comment:2'])
+    expect(lint('double.ts', `/** Space: O(n). */\n${body}`)).toEqual(['cost-comment:2'])
+  })
+
+  it('AC3: accepts a block comment or line comments with both costs', () => {
+    expect(lint('double.ts', `${COST}\n${body}`)).toEqual([])
+    expect(lint('double.ts', `// Doubles each item.\n// Time: O(n). Space: O(n).\n${body}`)).toEqual([])
+    const method = 'export class Meter {\n  /** Time: O(n) in the frame. Space: O(1). */\n  peak(frame: Float32Array) {\n    return frame.reduce((max, sample) => Math.max(max, sample), 0)\n  }\n}'
+    expect(lint('meter.ts', method)).toEqual([])
+  })
+
+  it('AC4: leaves a function that does a fixed amount of work alone', () => {
+    const source = ["import { clamp } from 'es-toolkit'", 'export const half = (value: number) => value / 2', 'export const bounded = (value: number) => clamp(value, 0, 1)'].join('\n')
+    expect(lint('fixed.ts', source)).toEqual([])
+  })
+
+  it('AC5: reports a function once however much it iterates', () => {
+    const source = 'export const busy = (items: number[]) => items.filter((item) => item > 0).map((item) => item * 2).some((item) => item > 9)'
+    expect(lint('busy.ts', source)).toEqual(['cost-comment:1'])
+  })
+
+  it('AC6: does not check components or test files', () => {
+    expect(lint('List.tsx', 'export const List = ({ items }: { items: string[] }) => <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>')).toEqual([])
+    expect(lint('double.test.ts', body)).toEqual([])
+  })
+})
