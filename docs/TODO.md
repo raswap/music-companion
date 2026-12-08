@@ -55,6 +55,9 @@ features, so each one is built in both languages from the start.
 - [x] The language switch on the practice page, with the browser tests
       for switching while listening, Hindi at 390 pixels and no network
       request.
+- [x] The messages as an asset: one JSON file per language in
+      `src/assets/locales/`, grouped by feature, in place of a
+      `messages/` folder in each feature.
 - [x] Lint: fail on interface text written straight into a component
       ([spec](specs/interface-text-lint.md)). The components not yet
       converted are on its legacy list in `.oxlintrc.json`.

@@ -1,0 +1,33 @@
+{
+  "music": {
+    "sa": "Sa",
+    "komalRe": "komal Re",
+    "re": "Re",
+    "komalGa": "komal Ga",
+    "ga": "Ga",
+    "ma": "Ma",
+    "tivraMa": "tivra Ma",
+    "pa": "Pa",
+    "komalDha": "komal Dha",
+    "dha": "Dha",
+    "komalNi": "komal Ni",
+    "ni": "Ni",
+    "atiMandra": "ati mandra",
+    "mandra": "mandra",
+    "madhya": "madhya",
+    "taar": "taar",
+    "atiTaar": "ati taar"
+  },
+  "practice": {
+    "appName": "Music Companion",
+    "tagline": "Practice with tanpura and live swara feedback",
+    "startListening": "Start listening",
+    "stopListening": "Stop listening",
+    "privacy": "Audio stays on your device. Nothing is recorded or uploaded."
+  },
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "hindi": "हिन्दी"
+  }
+}

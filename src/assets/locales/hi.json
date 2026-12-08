@@ -1,0 +1,33 @@
+{
+  "music": {
+    "sa": "सा",
+    "komalRe": "कोमल रे",
+    "re": "रे",
+    "komalGa": "कोमल ग",
+    "ga": "ग",
+    "ma": "म",
+    "tivraMa": "तीव्र म",
+    "pa": "प",
+    "komalDha": "कोमल ध",
+    "dha": "ध",
+    "komalNi": "कोमल नि",
+    "ni": "नि",
+    "atiMandra": "अति मंद्र",
+    "mandra": "मंद्र",
+    "madhya": "मध्य",
+    "taar": "तार",
+    "atiTaar": "अति तार"
+  },
+  "practice": {
+    "appName": "Music Companion",
+    "tagline": "तानपूरे के साथ रियाज़, और हर स्वर की तुरंत जाँच",
+    "startListening": "सुनना शुरू करें",
+    "stopListening": "सुनना बंद करें",
+    "privacy": "आवाज़ आपके डिवाइस पर ही रहती है। कुछ भी रिकॉर्ड या अपलोड नहीं होता।"
+  },
+  "language": {
+    "label": "भाषा",
+    "english": "English",
+    "hindi": "हिन्दी"
+  }
+}

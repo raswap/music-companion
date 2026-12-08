@@ -5,7 +5,7 @@ const LETTER = /\p{L}/u
 /** Attributes whose value is shown to the singer or read out by a screen reader. */
 const SPOKEN = ['aria-label', 'aria-description', 'aria-placeholder', 'aria-roledescription', 'aria-valuetext', 'alt', 'title', 'placeholder', 'label']
 const NOT_CHECKED = /\.test\.[cm]?[jt]sx?$/
-const MESSAGE = "Interface text must be a message, so it exists in every language: add it to messages/en.ts and hi.ts and write say('name')."
+const MESSAGE = "Interface text must be a message, so it exists in every language: add it to src/assets/locales/en.json and hi.json and write say('name')."
 
 /** The pieces of text each kind of node can put on screen, by node type. Any other node gives none. */
 const TEXT_IN = {
