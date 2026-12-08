@@ -2,45 +2,58 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LANGUAGE, type Language } from '@/constants'
-import { addMessages, setLanguage } from '@/services/i18n'
+import { LANGUAGE_TAG, i18n, setLanguage, type MessageGroup } from '@/services/i18n'
 import { useMessages } from './useMessages'
 
-const english = { inTune: 'In tune', notUsed: '{{swara}} is not used in {{raga}}.', onlyEnglish: 'Only in English' }
-const hindi = { inTune: 'सुर में', notUsed: '{{raga}} में {{swara}} नहीं लगता।' } as typeof english
-const TEST_MESSAGES = addMessages('use-messages-test', { [LANGUAGE.ENGLISH]: english, [LANGUAGE.HINDI]: hindi })
+type Values = Record<string, string>
 
-function Say({ name, values }: { name: keyof typeof english; values?: Record<string, string> }) {
-  return useMessages(TEST_MESSAGES)(name, values)
+// A group that exists only here: one message with places, and one that Hindi lacks.
+const TEST_GROUP = 'useMessagesTest' as MessageGroup
+i18n.addResourceBundle(LANGUAGE_TAG[LANGUAGE.ENGLISH], TEST_GROUP, { notUsed: '{{swara}} is not used in {{raga}}.', onlyEnglish: 'Only in English' })
+i18n.addResourceBundle(LANGUAGE_TAG[LANGUAGE.HINDI], TEST_GROUP, { notUsed: '{{raga}} में {{swara}} नहीं लगता।' })
+
+/** Says a message of the test group. Its names are not in en.json, so the types do not know them. */
+function SayTest({ name, values }: { name: string; values?: Values }) {
+  return (useMessages(TEST_GROUP) as (name: string, values?: Values) => string)(name, values)
 }
+const StartListening = () => useMessages('practice')('startListening')
 
-function said(language: Language, name: keyof typeof english, values?: Record<string, string>): string {
+function rendered(language: Language, element: ReturnType<typeof createElement>): string {
   setLanguage(language)
-  return renderToStaticMarkup(createElement(Say, { name, values }))
+  return renderToStaticMarkup(element)
 }
 
 beforeEach(() => vi.stubGlobal('document', { documentElement: { lang: '' } }))
 
 describe('useMessages', () => {
-  it('AC1: says a message in the language chosen', () => {
-    expect(said(LANGUAGE.ENGLISH, 'inTune')).toBe('In tune')
-    expect(said(LANGUAGE.HINDI, 'inTune')).toBe('सुर में')
+  it('AC1: says a message from the locale files in the language chosen', () => {
+    expect(rendered(LANGUAGE.ENGLISH, createElement(StartListening))).toBe('Start listening')
+    expect(rendered(LANGUAGE.HINDI, createElement(StartListening))).toBe('सुनना शुरू करें')
   })
 
   it('AC8: each language puts the values in its own order', () => {
-    expect(said(LANGUAGE.ENGLISH, 'notUsed', { swara: 'Ma', raga: 'Yaman' })).toBe('Ma is not used in Yaman.')
-    expect(said(LANGUAGE.HINDI, 'notUsed', { swara: 'म', raga: 'यमन' })).toBe('यमन में म नहीं लगता।')
+    const element = createElement(SayTest, { name: 'notUsed', values: { swara: 'Ma', raga: 'Yaman' } })
+    expect(rendered(LANGUAGE.ENGLISH, element)).toBe('Ma is not used in Yaman.')
+    expect(rendered(LANGUAGE.HINDI, element)).toBe('Yaman में Ma नहीं लगता।')
   })
 
   it('AC15: a message missing from Hindi is said in English', () => {
-    expect(said(LANGUAGE.HINDI, 'onlyEnglish')).toBe('Only in English')
+    expect(rendered(LANGUAGE.HINDI, createElement(SayTest, { name: 'onlyEnglish' }))).toBe('Only in English')
   })
 
   it('AC13, AC15: an unknown message is a type error, and its name is never shown', () => {
     function Wrong() {
-      // @ts-expect-error AC13: 'noSuchMessage' is not one of this set's messages.
-      return useMessages(TEST_MESSAGES)('noSuchMessage')
+      // @ts-expect-error AC13: 'noSuchMessage' is not one of the practice group's messages.
+      return useMessages('practice')('noSuchMessage')
     }
-    setLanguage(LANGUAGE.HINDI)
-    expect(renderToStaticMarkup(createElement(Wrong))).toBe('')
+    expect(rendered(LANGUAGE.HINDI, createElement(Wrong))).toBe('')
+  })
+
+  it('AC13, AC15: an unknown group is a type error too, and shows nothing', () => {
+    function Wrong() {
+      // @ts-expect-error AC13: 'noSuchGroup' is not a group in en.json.
+      return useMessages('noSuchGroup')('startListening')
+    }
+    expect(rendered(LANGUAGE.ENGLISH, createElement(Wrong))).toBe('')
   })
 })
