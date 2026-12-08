@@ -1,8 +1,9 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
-import { INTONATION, type Intonation } from '@/constants'
+import { describe, expect, it, vi } from 'vitest'
+import { INTONATION, LANGUAGE, type Intonation, type Language } from '@/constants'
 import { RAGAS, SWARA_BY_ID, YAMAN, type Raga, type SwaraId, type SwaraReading } from '@/domain'
+import { setLanguage } from '@/services/i18n'
 import { LADDER_BLOCK } from '../constants/ladder'
 import { SargamLadder } from './SargamLadder'
 
@@ -13,8 +14,13 @@ function reading(id: SwaraId, cents = 0): SwaraReading {
   return { swara, octave: 0, saptak: 'madhya', cents, frequency: 220, centsFromSa: swara.cents + cents }
 }
 
-const render = (raga: Raga, id?: SwaraId, intonation: Intonation | null = null, cents = 0) =>
-  renderToStaticMarkup(createElement(SargamLadder, { raga, listening: true, reading: id ? reading(id, cents) : null, intonation }))
+// Choosing a language marks the page, and there is no page in a unit test.
+vi.stubGlobal('document', { documentElement: { lang: '' } })
+
+function render(raga: Raga, id?: SwaraId, intonation: Intonation | null = null, cents = 0, language: Language = LANGUAGE.ENGLISH) {
+  setLanguage(language)
+  return renderToStaticMarkup(createElement(SargamLadder, { raga, listening: true, reading: id ? reading(id, cents) : null, intonation }))
+}
 
 /** Each block's markup, in the order the ladder lists them. */
 const items = (html: string) => html.match(/<div[^>]*role="listitem".*?(?=<div[^>]*role="listitem"|$)/gs) ?? []
@@ -77,5 +83,19 @@ describe('SargamLadder', () => {
     const lit = items(render(YAMAN, 'G', INTONATION.IN_TUNE))[2]
     expect(lit).toContain('animate-lit')
     expect(lit).toContain('motion-reduce:animate-none')
+  })
+
+  it('AC14: in Hindi the list and the varjit block are named in Hindi', () => {
+    const html = render(YAMAN, 'm', INTONATION.OUT_OF_RAGA, 0, LANGUAGE.HINDI)
+    expect(html).toMatch(/^<div[^>]*role="list"[^>]*aria-label="सरगम सीढ़ी"/)
+    expect(text(items(html)[3], 'note')).toBe('वर्जित')
+  })
+
+  it('AC14: shows every swara in both scripts in both languages, the Devanagari marked as Hindi', () => {
+    ;[render(YAMAN), render(YAMAN, undefined, null, 0, LANGUAGE.HINDI)].forEach((html) => {
+      expect(items(html).map((item) => text(item, 'swara'))).toEqual(['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa'])
+      expect(items(html).map((item) => text(item, 'devanagari'))).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा'])
+      expect(items(html).filter((item) => !/data-part="devanagari"[^>]*lang="hi"|lang="hi"[^>]*data-part="devanagari"/.test(item))).toEqual([])
+    })
   })
 })
