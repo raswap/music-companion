@@ -118,6 +118,39 @@ binding.
    name from `es-toolkit`, so only what is used is bundled. Do not add
    lodash or a second utility library.
 
+10. **Know the cost.** Time and memory are part of correctness.
+    - Every algorithm states its cost. A function that does more than a
+      fixed amount of work (it walks a collection, sorts, searches or
+      calls itself) says so in its doc comment, in big-O terms, and says
+      what `n` is:
+
+      ```ts
+      /**
+       * The ladder's blocks from the lower Sa up.
+       * Time: O(n log n) in the raga's swaras, for the sort. Space: O(n).
+       */
+      ```
+
+      A function that does a fixed amount of work needs no such line.
+    - Choose the cheapest approach that stays simple, and say so when a
+      cheaper one was passed over for clarity.
+    - No accidental quadratic work. No linear search (`find`,
+      `includes`, `indexOf`, `filter`) inside a pass over the same data:
+      build a `Map` or a `Set` first, or use `keyBy` or `groupBy`. No
+      rebuilding an array or an object on every step of a `reduce`.
+    - Data bounded by the music (twelve swaras, one raga's scale) still
+      states its cost, but is not worth optimising: clarity wins there.
+    - The audio path, meaning code that runs for every sample or every
+      audio frame, must not allocate per sample. It may use loop
+      statements over typed arrays. This is the one standing exception
+      to rule 8: a function call per sample and garbage collection are
+      both audible. It covers the capture worklet, the pitch detector,
+      the synth drone and the sample loop.
+    - A tool cannot prove a complexity class. What is enforced: lint
+      rejects a spread accumulator in `reduce`; a lint check that the
+      cost line is present and CI measurements of the paths where input
+      grows are in the to-do list (section 2a); review covers the rest.
+
 When DRY and YAGNI pull in different directions, prefer the simpler code
 and note the duplication in the pull request.
 
