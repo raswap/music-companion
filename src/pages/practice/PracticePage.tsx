@@ -12,12 +12,11 @@ import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanp
 import { useMessages } from '@/hooks/useMessages'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
-import { PRACTICE_MESSAGES } from './messages'
 import './practice.css'
 
 /** The practice screen: lays out the features and connects them. */
 export function PracticePage() {
-  const say = useMessages(PRACTICE_MESSAGES)
+  const say = useMessages('practice')
   const [raga, setRaga] = useSavedRaga()
   const [sa, setSa] = useState<SaSetting>(DEFAULT_SA)
   const [tanpuraSettings, setTanpuraSettings] = useTanpuraSettings()
