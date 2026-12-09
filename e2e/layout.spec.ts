@@ -21,6 +21,9 @@ const HELD_STILL = {
   pill: '[aria-label="Sur meter"] [data-part="pill"]',
   'listen button': 'button[data-slot="button"]',
   'pitch tape': 'canvas',
+  ...Object.fromEntries(
+    ['S', 'R', 'G', 'M', 'P', 'D', 'N', 'S-upper'].map((key) => [`ladder block ${key}`, `[aria-label="Sargam ladder"] [data-key="${key}"]`]),
+  ),
 }
 
 /**
@@ -34,10 +37,12 @@ async function watchPlaces(page: Page): Promise<void> {
     /** Where layout puts an element on the page: its offsets summed up through its offset parents. */
     const place = (element: HTMLElement | null, left = 0, top = 0): string =>
       element ? place(element.offsetParent as HTMLElement | null, left + element.offsetLeft, top + element.offsetTop) : `${left},${top}`
+    /** A ladder block must keep its size as well as its place. */
+    const size = (name: string, element: HTMLElement) => (name.startsWith('ladder block') ? ` ${element.offsetWidth}x${element.offsetHeight}` : '')
     const sample = () => {
       Object.entries(parts).forEach(([name, selector]) => {
         const element = document.querySelector<HTMLElement>(selector)
-        if (element) seen[name].add(place(element))
+        if (element) seen[name].add(place(element) + size(name, element))
       })
       requestAnimationFrame(sample)
     }
@@ -73,7 +78,7 @@ const WIDTHS = [
 ]
 
 WIDTHS.forEach(({ name, width, height }) => {
-  test(`stable layout AC2 to AC5, AC8: on ${name} the dial, its lines and what is inside it, the listen button and the tape hold still through a loop of singing`, async ({ page }) => {
+  test(`stable layout AC2 to AC5, AC7, AC8: on ${name} the dial, its lines and what is inside it, the ladder's blocks, the listen button and the tape hold still through a loop of singing`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     await page.getByRole('button', { name: 'Start listening' }).click()
@@ -92,4 +97,25 @@ test('stable layout AC6: the raga alert is shown in the line under the dial', as
   await page.getByRole('button', { name: 'Start listening' }).click()
   const line = page.locator('[aria-label="Sur meter"] [data-part="line"]')
   await expect(line.getByRole('alert')).toBeVisible({ timeout: 30_000 })
+})
+
+WIDTHS.forEach(({ name, width, height }) => {
+  test(`stable layout AC7: on ${name} the varjit block is in its strip, clear of the ladder's own blocks`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Start listening' }).click()
+    const ladder = page.getByRole('list', { name: 'Sargam ladder' })
+    const varjit = ladder.locator('[data-key="m"]')
+    await expect(varjit).toBeVisible({ timeout: 30_000 })
+    const [block, own] = await Promise.all([varjit.boundingBox(), ladder.locator('[data-key="G"]').boundingBox()])
+    const [lowerSa, upperSa] = await Promise.all([ladder.locator('[data-key="S"]').boundingBox(), ladder.locator('[data-key="S-upper"]').boundingBox()])
+    // Below the row on a phone, beside the column on a wide screen: never among the blocks.
+    const clear = width < 768 ? block!.y >= own!.y + own!.height : block!.x >= own!.x + own!.width
+    expect(clear).toBe(true)
+    // And within the ladder's own extent, level with the gap between Ga and Ma♯.
+    const [from, to] = width < 768 ? [lowerSa!.x, upperSa!.x + upperSa!.width] : [upperSa!.y, lowerSa!.y + lowerSa!.height]
+    const [start, end] = width < 768 ? [block!.x, block!.x + block!.width] : [block!.y, block!.y + block!.height]
+    expect(start).toBeGreaterThanOrEqual(from)
+    expect(end).toBeLessThanOrEqual(to)
+  })
 })
