@@ -1,6 +1,6 @@
 # Stable layout
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
