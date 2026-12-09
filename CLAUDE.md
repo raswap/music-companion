@@ -34,3 +34,11 @@ Skills for agents live in `.claude/skills/`:
   not replace the browser tests. Where one of its rules disagrees with
   this project's documents (it asks for Title Case and curly quotes;
   this project writes sentence case), this project's documents win.
+- `everyday-ui-pitfalls`: this project's own. The mistakes that really
+  go wrong when building an interface (layout that jumps, animation
+  that lags, text that does not fit, fonts, missing states, small
+  screens, accessibility, CSS that fights back, drawings, speed), each
+  with its cause, what to do and how to check. Read it before writing
+  or changing any component, style or interface text, and when someone
+  reports that the screen jumps, lags or looks wrong. When a new kind
+  of mistake is found and fixed here, add it.
