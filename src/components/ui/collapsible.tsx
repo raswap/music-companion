@@ -13,7 +13,7 @@ export function CollapsibleTrigger({ className, children, ...props }: ComponentP
     <summary
       data-slot="collapsible-trigger"
       className={cn(
-        'flex h-control-sm cursor-pointer list-none items-center justify-between gap-2 marker:hidden',
+        'flex h-control-sm cursor-pointer list-none items-center justify-between gap-2 marker:hidden hover:underline',
         'font-sans text-base font-semibold text-foreground select-none',
         'outline-ring focus-visible:outline-2 focus-visible:outline-offset-2',
         className,
