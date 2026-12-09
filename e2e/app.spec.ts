@@ -53,7 +53,7 @@ test('loads cleanly and shows the practice screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Music Companion' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible()
   await expect(ragaTab(page, 'Yaman')).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('canvas.pitch-tape')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Pitch over the last 10 seconds' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
