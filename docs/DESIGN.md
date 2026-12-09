@@ -84,6 +84,36 @@ tape line use `primary`; the raga card and the Sa outlines use
 All of it stops under `prefers-reduced-motion`. State changes then swap
 without animation.
 
+## Layout rules
+
+The screen is read at a glance by someone who is singing, so it must
+hold still. These rules apply to every component
+([spec](specs/stable-layout.md) for how they are measured).
+
+1. **Nothing moves when the state changes.** A region has the same box
+   in every state: paused, silent, in tune, off, out of raga.
+2. **What comes and goes has a place kept for it.** A hint, an alert, a
+   reading or a level meter either sits in a slot of fixed size that is
+   there when it is empty, or is laid over the layout. It is never put
+   into the flow and taken out again.
+3. **Stack, do not swap.** Two things that share a place (the hint and
+   the alert) go in the same grid cell, one over the other. The cell is
+   as big as the bigger one, and showing either changes nothing else.
+4. **Size the slot for the longest content**, in both languages, at the
+   narrowest screen. Text that might wrap gets the height of its
+   wrapped form.
+5. **Numbers that change keep their width**: tabular figures, in a box
+   that does not grow with the number.
+6. **Animate only `transform` and `opacity`.** They do not cause
+   layout. Never animate `width`, `height`, `margin`, `top` or `left`,
+   and never write `transition: all`.
+7. **Drawings have a fixed shape**: an aspect ratio or a height from a
+   token, so they take their space before they are drawn.
+8. **Lay out with flex and grid, not with measured numbers.** No
+   reading an element's size to set another's.
+9. **It is measured.** A browser test records the browser's
+   `layout-shift` entries over a loop of singing and fails above 0.01.
+
 ## Patterns
 
 Two decorative patterns, both drawn as SVG and read from tokens: a
