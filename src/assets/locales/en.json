@@ -70,5 +70,30 @@
   },
   "pitchTape": {
     "label": "Pitch over the last 10 seconds"
+  },
+  "tanpura": {
+    "label": "Tanpura",
+    "play": "Play tanpura",
+    "stop": "Stop tanpura",
+    "loading": "Loading…",
+    "firstString": "First string",
+    "volume": "Volume",
+    "sound": "Sound",
+    "recording": "Recording",
+    "brightness": "Brightness",
+    "decibels": "{{value}} dB",
+    "acousticCSharp": "Acoustic tanpura (recorded in C#)",
+    "tamburaDSharp": "8-string tambura (recorded in D#)",
+    "flatE": "Flat tanpura (recorded in E)",
+    "auto": "Auto: nearest recording to my Sa",
+    "asRecorded": "as recorded",
+    "upOneSemitone": "up 1 semitone",
+    "upSemitones": "up {{semitones}} semitones",
+    "downOneSemitone": "down 1 semitone",
+    "downSemitones": "down {{semitones}} semitones",
+    "playing": "{{recording}}, {{shift}}",
+    "synthesized": "Synthesized drone: the recording could not be loaded.",
+    "couldNotStart": "The tanpura could not start.",
+    "couldNotStartBecause": "The tanpura could not start: {{reason}}"
   }
 }
