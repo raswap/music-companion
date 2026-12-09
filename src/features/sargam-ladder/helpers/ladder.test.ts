@@ -114,7 +114,7 @@ describe('describeLadder', () => {
 describe('describeLadder: places (stable layout AC7)', () => {
   const places = (blocks: ReturnType<typeof describeLadder>) => blocks.filter((block) => block.state !== LADDER_BLOCK.VARJIT).map((block) => block.place)
 
-  it('every block of the raga has a fixed place, 0 at the lower Sa up to 7 at the upper Sa, in every state', () => {
+  it('AC7 (stable layout): every block of the raga has a fixed place, 0 at the lower Sa up to 7 at the upper Sa, in every state', () => {
     const states = [
       describeLadder({ raga: YAMAN, listening: false, reading: null, intonation: null }),
       singing(YAMAN, INTONATION.IN_TUNE, reading('G')),
@@ -125,7 +125,7 @@ describe('describeLadder: places (stable layout AC7)', () => {
     states.forEach((blocks) => expect(places(blocks)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]))
   })
 
-  it("the varjit block's place is the gap it sits beside: the number of the raga's blocks below it", () => {
+  it("AC7 (stable layout): the varjit block's place is the gap it sits beside: the number of the raga's blocks below it", () => {
     const gap = (raga: Raga, id: SwaraId) => singing(raga, INTONATION.OUT_OF_RAGA, reading(id)).find((block) => block.state === LADDER_BLOCK.VARJIT)?.place
     expect(gap(YAMAN, 'm')).toBe(3) // above Sa, Re and Ga
     expect(gap(YAMAN, 'n')).toBe(6) // between Dha and Ni

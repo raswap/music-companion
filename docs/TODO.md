@@ -98,7 +98,7 @@ cumulative layout shift of 1.12 over one loop of singing.
       the swara, the cents value and the pill have fixed places inside
       the dial.
 - [x] The listen button's row keeps its height.
-- [ ] Sargam ladder: the varjit block in its own strip, so the eight
+- [x] Sargam ladder: the varjit block in its own strip, so the eight
       blocks never move.
 - [ ] The input level: its label changes width and its bar animates
       `width`. Fix both when the microphone feature moves onto the kit,

@@ -48,7 +48,7 @@ and the shape of the ladder block change as well.
 | In tune | In-tune arc filled, needle inside it, pill "In tune" with a pulsing dot | Filled in `primary`, wider than its neighbours, with a soft pulse | None |
 | Slightly off | In-tune arc becomes a dashed outline, the stretch from the arc to the needle is filled in the `slightly-off` colour, pill "Slightly sharp" or "Slightly flat" with an arrow | Outlined in `slightly-off` with an arrow showing which way to move | "Ease down a little to settle on Ga." |
 | Off | As slightly off, with the needle further out and the pill "Sharp" or "Flat" | As slightly off | "Come down to Ga." |
-| Out of raga | Face turns dark with moving hatching, ring dashed in the `out-of-raga` colour, the swara shakes once, pill "Out of raga" with a cross | A dashed block for the varjit swara appears between its neighbours, struck through; the swara to use instead is filled, with an arrow | The raga's hint from `ragas.ts`, as an alert |
+| Out of raga | Face turns dark with moving hatching, ring dashed in the `out-of-raga` colour, the swara shakes once, pill "Out of raga" with a cross | A dashed block for the varjit swara appears in the strip alongside the ladder, level with the gap between its neighbours, struck through; the swara to use instead is filled, with an arrow | The raga's hint from `ragas.ts`, as an alert |
 
 ## Phone
 
