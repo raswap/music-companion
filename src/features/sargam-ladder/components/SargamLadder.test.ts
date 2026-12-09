@@ -98,4 +98,15 @@ describe('SargamLadder', () => {
       expect(items(html).filter((item) => !/data-part="devanagari"[^>]*lang="hi"|lang="hi"[^>]*data-part="devanagari"/.test(item))).toEqual([])
     })
   })
+
+  it('stable layout AC7: the strip for the varjit block is there in every state', () => {
+    const states = [render(YAMAN), render(YAMAN, 'G', INTONATION.IN_TUNE), render(YAMAN, 'm', INTONATION.OUT_OF_RAGA)]
+    states.forEach((html) => expect(html).toContain('data-part="strip"'))
+  })
+
+  it('stable layout AC7: each block is marked with its key, so a test can follow it', () => {
+    const keys = (html: string) => items(html).map((item) => attribute(item, 'data-key'))
+    expect(keys(render(YAMAN))).toEqual(['S', 'R', 'G', 'M', 'P', 'D', 'N', 'S-upper'])
+    expect(keys(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA))).toEqual(['S', 'R', 'G', 'm', 'M', 'P', 'D', 'N', 'S-upper'])
+  })
 })
