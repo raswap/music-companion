@@ -1,6 +1,6 @@
 # Tanpura
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
@@ -117,8 +117,9 @@ used. The alert shows at most three lines.
 - The states are: stopped; loading; playing a recording; playing the
   synthesized drone; and could not start. Each has a test that finds it
   by what it says or by a state attribute, not by how it looks.
-- Pressing Stop while loading stops: the drone does not start when the
-  recording arrives.
+- There is no Stop while loading: the one button is disabled (AC2). A
+  change of Sa, first string or recording made while loading is not
+  lost: what plays once loading ends is the latest choice.
 - A recording that plays in development only (from
   `public/tanpura/local/`) has no message: it is listed under the name
   in its file. That folder is never deployed.
