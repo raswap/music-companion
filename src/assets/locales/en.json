@@ -93,7 +93,7 @@
     "downSemitones": "down {{semitones}} semitones",
     "playing": "{{recording}}, {{shift}}",
     "synthesized": "Synthesized drone: the recording could not be loaded.",
-    "couldNotStart": "The tanpura could not start.",
-    "couldNotStartBecause": "The tanpura could not start: {{reason}}"
+    "couldNotStart": "The tanpura could not start. Check your device's sound and try again.",
+    "couldNotStartBecause": "The tanpura could not start. Check your device's sound and try again. ({{reason}})"
   }
 }
