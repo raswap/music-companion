@@ -21,6 +21,12 @@ export interface LadderBlock {
   state: LadderBlockState
   /** Which way this block tells the singer to move; null for none. */
   arrow: Arrow | null
+  /**
+   * Where the block sits. For one of the raga's own blocks, its fixed
+   * place from 0 at the lower Sa. For a varjit block, the gap it sits
+   * beside: the number of the raga's blocks below it.
+   */
+  place: number
 }
 
 /** The sign drawn for each arrow. */
@@ -49,6 +55,7 @@ const resting = (swara: Swara, upperSa = false): LadderBlock => ({
   upperSa,
   state: LADDER_BLOCK.REST,
   arrow: null,
+  place: 0,
 })
 
 /** Where a block sits on the ladder, in cents above the lower Sa. */
@@ -82,7 +89,8 @@ function varjit(blocks: LadderBlock[], reading: SwaraReading, raga: Raga) {
     state: LADDER_BLOCK.USE_INSTEAD,
     arrow: instead && SWARA_BY_ID[instead].cents > sung.cents ? ARROW.UP : ARROW.DOWN,
   })
-  return sortBy([...pointed, { ...resting(sung), state: LADDER_BLOCK.VARJIT }], [height])
+  const below = pointed.filter((block) => height(block) < sung.cents).length
+  return sortBy([...pointed, { ...resting(sung), state: LADDER_BLOCK.VARJIT, place: below }], [height])
 }
 
 /** One entry per intonation, so the ladder cannot disagree with the sur meter. */
@@ -102,7 +110,7 @@ export function describeLadder({ raga, listening, reading, intonation }: LadderI
     raga.allowed.map((id) => resting(SWARA_BY_ID[id])),
     [height],
   )
-  const blocks = [...scale, resting(SWARA_BY_ID.S, true)]
+  const blocks = [...scale, resting(SWARA_BY_ID.S, true)].map((block, place) => ({ ...block, place }))
   if (!listening || !reading || !intonation) return blocks
   return MARKED[intonation](blocks, reading, raga)
 }

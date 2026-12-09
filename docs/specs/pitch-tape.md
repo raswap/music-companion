@@ -1,6 +1,6 @@
 # Pitch tape
 
-Status: agreed
+Status: built
 
 ## Purpose
 

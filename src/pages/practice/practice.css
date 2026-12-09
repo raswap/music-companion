@@ -20,15 +20,6 @@
   gap: 1rem;
 }
 
-.pitch-tape {
-  display: block;
-  width: 100%;
-  height: 220px;
-  border-radius: 12px;
-  background: var(--panel);
-  border: 1px solid var(--panel-border);
-}
-
 .controls {
   display: grid;
   gap: 1rem;
@@ -78,10 +69,17 @@
   background: var(--panel-border);
   overflow: hidden;
 }
+/* The label keeps one width, so the bar does not slide when its words change. */
+.input-level .hint {
+  min-width: 4.5rem;
+}
+/* The bar is scaled, not resized: a transform causes no layout. */
 .input-level-fill {
+  width: 100%;
   height: 100%;
   background: var(--accent);
-  transition: width 60ms linear;
+  transform-origin: left;
+  transition: transform 60ms linear;
 }
 
 .mic-selector select {

@@ -47,6 +47,9 @@ The alert.
   the one the raga allows with the same letter. If the raga has none,
   the alert reads "<swara> is not used in <raga>."
 - AC11: At any other time there is no alert.
+- AC14: The alert is shown in the sur meter's line under the dial,
+  which has a fixed height, so it moves nothing when it appears
+  ([stable-layout.md](stable-layout.md)).
 
 For everyone.
 

@@ -53,7 +53,7 @@ test('loads cleanly and shows the practice screen', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Music Companion' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start listening' })).toBeVisible()
   await expect(ragaTab(page, 'Yaman')).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('canvas.pitch-tape')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'Pitch over the last 10 seconds' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -157,10 +157,18 @@ test('sargam ladder AC1, AC11: lists the raga from Sa to upper Sa and follows a 
 
 test('sargam ladder AC3, AC13: a column on a wide screen, a row that fits on a phone', async ({ page }) => {
   await page.goto('./')
-  expect(await ladder(page).evaluate((el) => getComputedStyle(el).flexDirection)).toBe('column-reverse')
+  const ends = async () => {
+    const all = await ladder(page).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, top }) => ({ left, top })))
+    return { lowerSa: all[0], upperSa: all[all.length - 1] }
+  }
+  const wide = await ends()
+  expect(wide.lowerSa.top).toBeGreaterThan(wide.upperSa.top) // a column, the lower Sa at the bottom
+  expect(wide.lowerSa.left).toBe(wide.upperSa.left)
 
   await page.setViewportSize({ width: 390, height: 844 })
-  expect(await ladder(page).evaluate((el) => getComputedStyle(el).flexDirection)).toBe('row')
+  const narrow = await ends()
+  expect(narrow.lowerSa.left).toBeLessThan(narrow.upperSa.left) // a row, the lower Sa at the left
+  expect(narrow.lowerSa.top).toBe(narrow.upperSa.top)
   const boxes = await ladder(page).getByRole('listitem').evaluateAll((items) => items.map((item) => item.getBoundingClientRect()).map(({ left, right }) => ({ left, right })))
   expect(boxes).toHaveLength(8)
   expect(boxes.every(({ left, right }) => left >= 0 && right <= 390)).toBe(true)

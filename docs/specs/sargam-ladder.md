@@ -33,9 +33,11 @@ Which block is marked. A block's state is a member of the
   `OFF_PITCH` and shows which way to move: an arrow down when the singer
   is sharp, up when flat.
 - AC7: When the swara is not allowed, a `VARJIT` block for it appears
-  among the others at its place in rising order. It shows the swara
-  struck through and the word "varjit" ("वर्जित" in Hindi). It is not
-  there in any other state.
+  in a strip kept for it alongside the ladder, level with the gap
+  between the two swaras it lies between. The raga's own blocks do not
+  move or change size ([stable-layout.md](stable-layout.md)). It shows
+  the swara struck through and the word "varjit" ("वर्जित" in Hindi).
+  It is not there in any other state.
 - AC8: With a `VARJIT` block showing, the allowed swara that has the
   same letter (tivra Ma for shuddh Ma in Yaman, komal Re for shuddh Re
   in Todi) is `USE_INSTEAD`, with an arrow pointing from the varjit

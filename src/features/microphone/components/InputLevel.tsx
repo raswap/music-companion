@@ -16,7 +16,7 @@ export function InputLevel({ level }: Props) {
     <div className="input-level" title={`${db.toFixed(0)} dBFS`}>
       <span className="hint">{quiet ? 'no input' : 'mic level'}</span>
       <div className="input-level-track" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(percent)} aria-label="microphone input level">
-        <div className="input-level-fill" style={{ width: `${percent}%` }} />
+        <div className="input-level-fill" style={{ transform: `scaleX(${percent / 100})` }} />
       </div>
     </div>
   )

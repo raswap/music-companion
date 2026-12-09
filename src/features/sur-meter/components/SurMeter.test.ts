@@ -83,7 +83,28 @@ describe('SurMeter', () => {
 
   it('AC8: shows the frequency to one decimal place and the saptak', () => {
     expect(part(render(true, 'G', 4, INTONATION.IN_TUNE), 'reading')).toBe('173.2 Hz · madhya')
-    expect(part(render(true), 'reading')).toBeNull()
+  })
+
+  it('AC22: the line beside the dial is there in every state, and empty with no reading', () => {
+    ;[render(true), render(false)].forEach((html) => {
+      expect(tag(html, 'reading')).not.toBeNull()
+      expect(part(html, 'reading')).toBe('')
+    })
+  })
+
+  it('AC23: the line under the dial is there in every state, with the hint inside it', () => {
+    const states = [render(false), render(true), render(true, 'G', 4, INTONATION.IN_TUNE), render(true, 'm', 3, INTONATION.OUT_OF_RAGA)]
+    states.forEach((html) => expect(tag(html, 'line')).not.toBeNull())
+    const off = render(true, 'G', 24, INTONATION.SLIGHTLY_OFF)
+    expect(off.indexOf('data-part="hint"')).toBeGreaterThan(off.indexOf('data-part="line"'))
+  })
+
+  it('AC23: what the page hands the meter is shown in the line under the dial', () => {
+    setLanguage(LANGUAGE.ENGLISH)
+    const notice = createElement('span', { 'data-part': 'notice' }, 'from the page')
+    const html = renderToStaticMarkup(createElement(SurMeter, { listening: true, reading: null, intonation: null, notice }))
+    expect(part(html, 'notice')).toBe('from the page')
+    expect(html.indexOf('data-part="notice"')).toBeGreaterThan(html.indexOf('data-part="line"'))
   })
 
   it('AC19, AC20: in Hindi the saptak is named in Hindi and the figures keep Latin digits', () => {
