@@ -67,5 +67,8 @@
     "vadiSamvadi": "वादी {{vadi}} · संवादी {{samvadi}}",
     "varjitUseInstead": "{{raga}} में {{swara}} वर्जित है। {{instead}} लगाइए।",
     "notUsed": "{{raga}} में {{swara}} नहीं लगता।"
+  },
+  "pitchTape": {
+    "label": "पिछले 10 सेकंड का सुर"
   }
 }
