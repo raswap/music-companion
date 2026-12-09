@@ -21,3 +21,16 @@ Notes for agents:
 - `public/tanpura/local/` is a gitignored development playground of
   recordings with no redistribution licence. Never commit or deploy it.
 - Research notes live in `docs/`; update them when findings change.
+
+Skills for agents live in `.claude/skills/`:
+
+- `web-design-guidelines`: Vercel's Web Interface Guidelines, an audit
+  of UI code against about a hundred rules (accessibility, focus,
+  forms, animation, typography, touch, layout). Third party, MIT
+  licence, copied unchanged; its `SKILL.md` pins the upstream commit
+  and a checksum of the rules, and says how to update them. Run it over
+  the files a pull request changes whenever the pull request touches a
+  component or a style. It reads code and measures nothing, so it does
+  not replace the browser tests. Where one of its rules disagrees with
+  this project's documents (it asks for Title Case and curly quotes;
+  this project writes sentence case), this project's documents win.
