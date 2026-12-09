@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ensureAudioRunning } from '@/services/audio-context'
+import { TANPURA_STATE, type TanpuraState } from '../constants/tanpura'
 import { TANPURA_SAMPLES } from '../data/samples'
 import { describeSample, pickSample } from '../helpers/instruments'
+import { isPlaying, stateOfVoice } from '../helpers/state'
 import { loadLocalSamples } from '../services/local-samples'
 import { Tanpura } from '../services/tanpura'
 import type { ActiveSample, TanpuraSample, TanpuraSettings } from '../types'
 
 export function useTanpura(saHz: number, settings: TanpuraSettings) {
-  const [playing, setPlaying] = useState(false)
-  const [mode, setMode] = useState<'sample' | 'synth' | null>(null)
+  const [state, setState] = useState<TanpuraState>(TANPURA_STATE.STOPPED)
+  const playing = isPlaying(state)
   const [activeSample, setActiveSample] = useState<ActiveSample | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [samples, setSamples] = useState<readonly TanpuraSample[]>(TANPURA_SAMPLES)
@@ -28,6 +30,8 @@ export function useTanpura(saHz: number, settings: TanpuraSettings) {
   const chosen = pickSample(saHz, settings.instrument, settings.firstString, samples)
 
   const start = useCallback(async () => {
+    setState(TANPURA_STATE.LOADING)
+    setError(null)
     try {
       const ctx = await ensureAudioRunning()
       tanpuraRef.current ??= new Tanpura(ctx)
@@ -38,19 +42,17 @@ export function useTanpura(saHz: number, settings: TanpuraSettings) {
         brightness: settings.brightness,
         sample: chosen,
       })
-      setMode(tanpuraRef.current.mode)
+      setState(stateOfVoice(tanpuraRef.current.mode))
       setActiveSample(tanpuraRef.current.mode === 'sample' ? describeSample(chosen, saHz) : null)
-      setPlaying(true)
-      setError(null)
     } catch (err) {
+      setState(TANPURA_STATE.FAILED)
       setError(err instanceof Error ? err.message : String(err))
     }
   }, [saHz, settings.firstString, settings.volume, settings.brightness, chosen])
 
   const stop = useCallback(() => {
     tanpuraRef.current?.stop()
-    setPlaying(false)
-    setMode(null)
+    setState(TANPURA_STATE.STOPPED)
     setActiveSample(null)
   }, [])
 
@@ -69,9 +71,9 @@ export function useTanpura(saHz: number, settings: TanpuraSettings) {
       })
       .then(() => {
         if (cancelled) return
-        const m = tanpuraRef.current?.mode ?? null
-        setMode(m)
-        setActiveSample(m === 'sample' ? describeSample(chosen, saHz) : null)
+        const mode = tanpuraRef.current?.mode ?? null
+        setState(stateOfVoice(mode))
+        setActiveSample(mode === 'sample' ? describeSample(chosen, saHz) : null)
       })
     return () => {
       cancelled = true
@@ -80,5 +82,5 @@ export function useTanpura(saHz: number, settings: TanpuraSettings) {
 
   useEffect(() => () => tanpuraRef.current?.stop(), [])
 
-  return { playing, mode, activeSample, error, samples, start, stop }
+  return { state, playing, activeSample, error, samples, start, stop }
 }
