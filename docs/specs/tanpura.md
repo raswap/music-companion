@@ -35,7 +35,9 @@ The string board.
 
 - AC6: The board shows four strings in the order they are plucked: the
   first string (Pa, Ma or Ni), Sa, Sa and the low Sa. Each is labelled
-  with its swara.
+  with its swara. The first and the last string sound in the mandra
+  saptak, and their labels carry the dot below that sargam notation
+  gives a mandra swara.
 - AC7: While the drone plays, the strings are shown plucked in turn,
   one after another, round and round. The board is decoration: it is
   not timed to the recording and says so nowhere.
