@@ -67,5 +67,8 @@
     "vadiSamvadi": "Vadi {{vadi}} · Samvadi {{samvadi}}",
     "varjitUseInstead": "{{swara}} is varjit in {{raga}}. Use {{instead}}.",
     "notUsed": "{{swara}} is not used in {{raga}}."
+  },
+  "pitchTape": {
+    "label": "Pitch over the last 10 seconds"
   }
 }
