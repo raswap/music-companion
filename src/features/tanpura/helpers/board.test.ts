@@ -6,7 +6,13 @@ const labels = (firstString: 'P' | 'm' | 'N') => boardStrings(firstString).map((
 describe('boardStrings', () => {
   it('AC6: is four strings in the order they are plucked: the first string, Sa, Sa and the low Sa', () => {
     expect(labels('P')).toEqual(['Pa', 'Sa', 'Sa', 'Sa'])
-    expect(boardStrings('P').map((string) => string.low)).toEqual([false, false, false, true])
+  })
+
+  it('AC6: the first and the last string are in the mandra saptak, whichever the first string is', () => {
+    const mandra = (firstString: 'P' | 'm' | 'N') => boardStrings(firstString).map((string) => string.mandra)
+    expect(mandra('P')).toEqual([true, false, false, true])
+    expect(mandra('m')).toEqual([true, false, false, true])
+    expect(mandra('N')).toEqual([true, false, false, true])
   })
 
   it('AC6: numbers the strings by their place, from the first plucked', () => {
