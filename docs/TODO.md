@@ -89,14 +89,22 @@ Spec: [specs/stable-layout.md](specs/stable-layout.md); the rules are in
 [DESIGN.md](DESIGN.md) under "Layout rules". Measured on `main`: a
 cumulative layout shift of 1.12 over one loop of singing.
 
-- [ ] Agree the spec.
-- [ ] The browser test that measures layout shift over a loop of
-      singing, failing above 0.01 (it fails today).
-- [ ] Sur meter: the line beside the dial and the line under it keep
-      their place; the raga alert is shown in the line under the dial.
+- [x] Agree the spec.
+- [x] A browser test that watches where layout puts the dial, its two
+      lines, what is inside it, the listen button and the tape through
+      a loop of singing, and fails if any of them moves.
+- [x] Sur meter: the line beside the dial and the line under it keep
+      their place; the raga alert is shown in the line under the dial;
+      the swara, the cents value and the pill have fixed places inside
+      the dial.
+- [x] The listen button's row keeps its height.
 - [ ] Sargam ladder: the varjit block in its own strip, so the eight
       blocks never move.
-- [ ] The listen button's row keeps its height.
+- [ ] The input level: its label changes width and its bar animates
+      `width`. Fix both when the microphone feature moves onto the kit,
+      or sooner if the budget below needs it.
+- [ ] The browser test for the whole budget: cumulative layout shift at
+      most 0.01 over a loop (AC1). It lands with the last fix.
 
 ## 2a. Code health (P2)
 
@@ -170,6 +178,10 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       that walks a collection, sorts or recurses has no "Time: ...
       Space: ..." line ([spec](specs/cost-comment-lint.md)), and every
       such function in `src/` and the lint tooling has one.
+- [ ] Cost comment lint: its spec says the browser tests are not
+      checked, but the rule only skips `*.test.*` files, so it does
+      check `e2e/*.spec.ts`. Decide which is right and make them agree
+      (a test that reproduces it first).
 - [ ] Know the cost (hard rule 10): add the cost line to the 16
       functions in the three files still exempt in `.oxlintrc.json`: the
       drone-bleed experiment, the tanpura audio script library and the

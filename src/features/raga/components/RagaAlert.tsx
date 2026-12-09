@@ -14,7 +14,7 @@ export function RagaAlert({ raga, varjitSwara }: Props) {
   const words = useAlertWords(describeAlert(raga, varjitSwara))
   return (
     words && (
-      <Text role="alert" className="flex min-h-control w-full items-center bg-out-of-raga px-4 py-2 font-semibold text-out-of-raga-foreground shadow-md">
+      <Text role="alert" className="flex h-full w-full items-center bg-out-of-raga px-4 text-sm font-semibold text-out-of-raga-foreground shadow-md md:text-base">
         {words}
       </Text>
     )

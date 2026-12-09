@@ -3,14 +3,16 @@ import { expect, test, type Page } from '@playwright/test'
 /**
  * The screen must hold still while the singer sings (docs/specs/stable-layout.md).
  * These tests watch parts of the page for one full loop of the test singer and
- * collect every box each part is ever seen in. A part that holds still has one.
+ * collect every place each part is ever laid out at. A part that holds still
+ * has one. The place is where layout puts the part, before any transform: a
+ * shake or a button's press is drawn with a transform and moves nothing else.
  */
 
 const LOOP_MS = 17_600
 
 /** What must not move, by the name it is reported under. */
 const HELD_STILL = {
-  dial: '[aria-label="Sur meter"] svg',
+  dial: '[aria-label="Sur meter"] :has(> svg)',
   'line beside the dial': '[aria-label="Sur meter"] [data-part="reading"]',
   'line under the dial': '[aria-label="Sur meter"] [data-part="line"]',
   swara: '[aria-label="Sur meter"] [data-part="swara"]',
@@ -21,15 +23,21 @@ const HELD_STILL = {
   'pitch tape': 'canvas',
 }
 
-/** Starts collecting, on every frame, the box of each watched part that is on the page. */
-async function watchBoxes(page: Page): Promise<void> {
+/**
+ * Starts collecting, on every frame, the place of each watched part that is on the page.
+ * Time: O(p · d) per frame for p watched parts at depth d. Space: O(p · b) for the b places each is seen at.
+ */
+async function watchPlaces(page: Page): Promise<void> {
   await page.evaluate((parts) => {
     const seen: Record<string, Set<string>> = Object.fromEntries(Object.keys(parts).map((name) => [name, new Set<string>()]))
-    Object.assign(window, { __boxes: seen })
+    Object.assign(window, { __places: seen })
+    /** Where layout puts an element on the page: its offsets summed up through its offset parents. */
+    const place = (element: HTMLElement | null, left = 0, top = 0): string =>
+      element ? place(element.offsetParent as HTMLElement | null, left + element.offsetLeft, top + element.offsetTop) : `${left},${top}`
     const sample = () => {
       Object.entries(parts).forEach(([name, selector]) => {
-        const box = document.querySelector(selector)?.getBoundingClientRect()
-        if (box) seen[name].add([box.left + window.scrollX, box.top + window.scrollY, box.width, box.height].map(Math.round).join(','))
+        const element = document.querySelector<HTMLElement>(selector)
+        if (element) seen[name].add(place(element))
       })
       requestAnimationFrame(sample)
     }
@@ -37,12 +45,26 @@ async function watchBoxes(page: Page): Promise<void> {
   }, HELD_STILL)
 }
 
-/** The parts seen in more than one box, with the boxes. Empty when everything held still. */
+/**
+ * The parts seen at more than one place, with the places. Empty when everything held still.
+ * Time: O(p · b) for p parts seen at b places each. Space: O(p · b).
+ */
 const moved = (page: Page) =>
   page.evaluate(() =>
-    Object.entries((window as unknown as { __boxes: Record<string, Set<string>> }).__boxes)
-      .filter(([, boxes]) => boxes.size > 1)
-      .map(([name, boxes]) => `${name}: ${[...boxes].join(' | ')}`),
+    Object.entries((window as unknown as { __places: Record<string, Set<string>> }).__places)
+      .filter(([, places]) => places.size > 1)
+      .map(([name, places]) => `${name}: ${[...places].join(' | ')}`),
+  )
+
+/**
+ * The parts that were never on the page while watched: a selector that matches nothing proves nothing.
+ * Time: O(p) in the watched parts. Space: O(p).
+ */
+const neverSeen = (page: Page) =>
+  page.evaluate(() =>
+    Object.entries((window as unknown as { __places: Record<string, Set<string>> }).__places)
+      .filter(([, places]) => places.size === 0)
+      .map(([name]) => name),
   )
 
 const WIDTHS = [
@@ -58,8 +80,9 @@ WIDTHS.forEach(({ name, width, height }) => {
     // The start is the singer's own act, and may move things once. Watch from after it.
     await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
     await page.waitForTimeout(600)
-    await watchBoxes(page)
+    await watchPlaces(page)
     await page.waitForTimeout(LOOP_MS + 1_500)
+    expect(await neverSeen(page)).toEqual([])
     expect(await moved(page)).toEqual([])
   })
 })
