@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button, Heading, Stack, Text } from '@/components'
+import { Button, Heading, Stack, Text, cn } from '@/components'
 import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
 import { LanguageSwitch } from '@/features/language'
 import { InputLevel, MicSelector } from '@/features/microphone'
@@ -47,15 +47,22 @@ export function PracticePage() {
       <section className="feedback">
         <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
           <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
-          <SurMeter listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
+          <SurMeter
+            listening={pitch.listening}
+            reading={pitch.reading}
+            intonation={intonation}
+            notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
+          />
         </Stack>
         <div className="row between">
           <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
             {say(pitch.listening ? 'stopListening' : 'startListening')}
           </Button>
-          {pitch.listening && <InputLevel level={pitch.level} />}
+          {/* Always there, so the row keeps its height; it shows only while listening. */}
+          <Stack className={cn(!pitch.listening && 'invisible')}>
+            <InputLevel level={pitch.level} />
+          </Stack>
         </div>
-        <RagaAlert raga={raga} varjitSwara={varjit} />
         <PitchTape history={pitch.history} raga={raga} />
         <MicSelector
           devices={pitch.devices}
