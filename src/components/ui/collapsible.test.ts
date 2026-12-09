@@ -17,6 +17,10 @@ describe('Collapsible (tanpura spec, AC13 and AC18)', () => {
     expect(html).toMatch(/<summary[^>]*>Sound.*<\/summary><div[^>]*>Brightness<\/div><\/details>$/)
   })
 
+  it('AC13: the line that opens it answers the pointer, as a button does', () => {
+    expect(html).toMatch(/<summary[^>]*class="[^"]*\bhover:underline\b/)
+  })
+
   it('AC18: the line that opens it is a summary, which the keyboard reaches, as tall as the touch-target minimum', () => {
     expect(html).toMatch(/<summary[^>]*class="[^"]*\bh-control-sm\b/)
   })

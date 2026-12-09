@@ -6,13 +6,13 @@ import { Select, SelectOption } from './select'
 const options = [createElement(SelectOption, { key: 'a', value: 'a' }, 'Acoustic'), createElement(SelectOption, { key: 'auto', value: 'auto' }, 'Auto')]
 
 const render = (value: string) =>
-  renderToStaticMarkup(createElement(Select, { 'aria-label': 'Recording', value, onValueChange: () => {} }, options))
+  renderToStaticMarkup(createElement(Select, { label: 'Recording', value, onValueChange: () => {} }, options))
 
 describe('Select (tanpura spec, AC13 and AC18)', () => {
-  it('AC13: is one named select with an option per choice', () => {
+  it('AC13: is one select with an option per choice, inside the label that names it', () => {
     const html = render('a')
     expect(html.match(/<select/g)).toHaveLength(1)
-    expect(html).toMatch(/<select[^>]*aria-label="Recording"/)
+    expect(html).toMatch(/^<label[^>]*><span[^>]*>Recording<\/span>.*<select.*<\/label>$/)
     expect(html.match(/<option/g)).toHaveLength(2)
     expect(html).toContain('>Acoustic</option>')
   })
@@ -25,8 +25,9 @@ describe('Select (tanpura spec, AC13 and AC18)', () => {
 
   it('AC13: hands the value of the option the singer picks to onValueChange', () => {
     const onValueChange = vi.fn()
-    const wrapper = Select({ 'aria-label': 'Recording', value: 'a', onValueChange, children: options }) as ReactElement<{ children: ReactElement<{ onChange: (event: unknown) => void }>[] }>
-    const select = wrapper.props.children[0]
+    type Box = ReactElement<{ children: ReactElement<{ children: ReactElement<{ onChange: (event: unknown) => void }>[] }>[] }>
+    const label = Select({ label: 'Recording', value: 'a', onValueChange, children: options }) as Box
+    const select = label.props.children[1].props.children[0]
     select.props.onChange({ target: { value: 'auto' } })
     expect(onValueChange).toHaveBeenCalledWith('auto')
   })
