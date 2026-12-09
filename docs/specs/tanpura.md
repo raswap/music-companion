@@ -87,6 +87,7 @@ For everyone.
 | Section | Sound | ध्वनि |
 | Choice | Recording | रिकॉर्डिंग |
 | Slider | Brightness | चमक |
+| Brightness, shown | +3 dB, 0 dB, -6 dB | +3 dB, 0 dB, -6 dB |
 | Recording names | Acoustic tanpura (recorded in C#) | तानपूरा (C# में रिकॉर्ड) |
 | | 8-string tambura (recorded in D#) | आठ तार का तंबूरा (D# में रिकॉर्ड) |
 | | Flat tanpura (recorded in E) | चपटा तानपूरा (E में रिकॉर्ड) |
@@ -96,10 +97,16 @@ For everyone.
 | | down 1 semitone, down 4 semitones | 1 सेमीटोन नीचे, 4 सेमीटोन नीचे |
 | The line | {{recording}}, {{shift}} | {{recording}}, {{shift}} |
 | Fallback | Synthesized drone: the recording could not be loaded. | कृत्रिम स्वर: रिकॉर्डिंग लोड नहीं हो सकी। |
+| Could not start | The tanpura could not start. | तानपूरा शुरू नहीं हो सका। |
+| | The tanpura could not start: {{reason}} | तानपूरा शुरू नहीं हो सका: {{reason}} |
 
 English needs "semitone" for exactly one and "semitones" otherwise, so
 there is one message for each, and a helper picks by the number. Hindi
 uses the same word in both.
+
+The alert in AC4 always starts with our own sentence, in the singer's
+language. `{{reason}}` is what the browser said, as it said it; when it
+said nothing, the first form is used.
 
 ## States and edge cases
 
