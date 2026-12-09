@@ -119,3 +119,60 @@ WIDTHS.forEach(({ name, width, height }) => {
     expect(end).toBeLessThanOrEqual(to)
   })
 })
+
+/** The most layout shift a loop of singing may add up to. Google calls under 0.1 good; this screen is read mid-phrase. */
+const SHIFT_BUDGET = 0.01
+
+/**
+ * Starts adding up the browser's own layout-shift entries, and noting what moved.
+ * Time: O(1) to start; O(e) over the run for e entries. Space: O(e).
+ */
+async function watchShifts(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const shifts = { total: 0, moved: [] as string[] }
+    Object.assign(window, { __shifts: shifts })
+    const nameOf = (node: Node | null | undefined): string => {
+      const element = node instanceof Element ? node : node?.parentElement
+      return element?.getAttribute('data-part') ?? element?.getAttribute('aria-label') ?? element?.getAttribute('class')?.slice(0, 24) ?? 'something'
+    }
+    type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean; sources: Array<{ node?: Node | null }> }
+    new PerformanceObserver((list) =>
+      (list.getEntries() as Shift[])
+        .filter((entry) => !entry.hadRecentInput)
+        .forEach((entry) => {
+          shifts.total += entry.value
+          shifts.moved.push(...entry.sources.map((source) => nameOf(source.node)))
+        }),
+    ).observe({ type: 'layout-shift' })
+  })
+}
+
+/**
+ * The layout shift added up so far, with the names of what moved, once each.
+ * Time: O(e) in the entries seen. Space: O(e).
+ */
+const shifts = (page: Page) =>
+  page.evaluate(() => {
+    const { total, moved } = (window as unknown as { __shifts: { total: number; moved: string[] } }).__shifts
+    return { total: Math.round(total * 10_000) / 10_000, moved: [...new Set(moved)] }
+  })
+
+const RAGAS = ['Yaman', 'Todi']
+
+WIDTHS.forEach(({ name, width, height }) => {
+  RAGAS.forEach((raga) => {
+    test(`stable layout AC1: on ${name}, in ${raga}, a loop of singing shifts the layout by no more than ${SHIFT_BUDGET}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('./')
+      await page.getByRole('tablist', { name: 'Raga' }).getByRole('tab', { name: raga }).click()
+      await page.getByRole('button', { name: 'Start listening' }).click()
+      // Choosing the raga and starting are the singer's own acts. Measure what the singing does.
+      await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+      await page.waitForTimeout(1_000)
+      await watchShifts(page)
+      await page.waitForTimeout(LOOP_MS + 1_500)
+      const { total, moved } = await shifts(page)
+      expect(total, `what moved: ${moved.join(', ')}`).toBeLessThanOrEqual(SHIFT_BUDGET)
+    })
+  })
+})

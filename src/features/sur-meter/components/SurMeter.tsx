@@ -77,7 +77,9 @@ export function SurMeter({ notice, ...input }: Props) {
           </Stack>
         )}
         {cents && (
-          <Text data-part="cents" className={cn('absolute inset-x-0 top-3/5 text-center font-display text-dial-cents tabular-nums', ink)}>
+          // A box of fixed width, centred, with its text starting at the left edge: a centred
+          // number would slide sideways every time it gained or lost a digit.
+          <Text data-part="cents" className={cn('absolute top-3/5 left-1/2 w-1/5 -translate-x-1/2 text-left font-display text-dial-cents tabular-nums', ink)}>
             {cents}
           </Text>
         )}

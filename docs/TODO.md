@@ -100,11 +100,13 @@ cumulative layout shift of 1.12 over one loop of singing.
 - [x] The listen button's row keeps its height.
 - [x] Sargam ladder: the varjit block in its own strip, so the eight
       blocks never move.
-- [ ] The input level: its label changes width and its bar animates
-      `width`. Fix both when the microphone feature moves onto the kit,
-      or sooner if the budget below needs it.
-- [ ] The browser test for the whole budget: cumulative layout shift at
-      most 0.01 over a loop (AC1). It lands with the last fix.
+- [x] The input level: its label keeps one width and its bar is scaled
+      with a transform, where it used to animate `width`.
+- [x] The cents value in a box of fixed width, so it does not slide as
+      it gains or loses a digit.
+- [x] The browser test for the whole budget: cumulative layout shift at
+      most 0.01 over a loop (AC1), on a phone and a desktop, in Yaman
+      and Todi. Measured after the fixes: zero shifts.
 
 ## 2a. Code health (P2)
 
