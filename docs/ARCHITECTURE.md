@@ -123,6 +123,13 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
   Layout, typography and controls come from `@/components`. The one
   exception is a drawing surface (`<canvas>`, `<svg>`) inside the feature
   component that owns it.
+- **The browser's own element first.** Where an HTML element does the
+  whole job and can be styled with tokens, the kit component wraps it
+  and costs nothing: `Select` is a `<select>` (and opens the phone's
+  own picker), `Collapsible` is a `<details>`. A Base UI primitive is
+  for what HTML cannot do or cannot be styled to the design: the
+  segmented control, the tabs, the slider. Measured in December 2026,
+  Base UI's select would have added 33 kB gzipped for a list of four.
 - Inside the kit, each component is one file in `src/components/ui/`
   and `src/components/index.ts` is the only way in. To add one, run
   `pnpm dlx shadcn@latest add <name>` (settings are in
