@@ -41,9 +41,12 @@ describe('SargamLadder', () => {
   })
 
   it('AC3: a row on small screens that becomes a column, lowest at the bottom, from the md breakpoint', () => {
-    const list = render(YAMAN).match(/^<div[^>]*>/)?.[0] ?? ''
-    expect(list).toContain('flex-row')
-    expect(list).toContain('md:flex-col-reverse')
+    // Each block is placed on the grid: by column on the row, by row on the column, counted from the top.
+    const placed = (item: string, place: string) => new RegExp(`class="[^"]*(?<![\\w:-])${place}(?![\\w-])`).test(item)
+    const blocks = items(render(YAMAN))
+    const [lowerSa, upperSa] = [blocks[0] ?? '', blocks[7] ?? '']
+    expect(placed(lowerSa, 'col-start-1') && placed(upperSa, 'col-start-15')).toBe(true)
+    expect(placed(lowerSa, 'md:row-start-15') && placed(upperSa, 'md:row-start-1')).toBe(true)
   })
 
   it('AC4 to AC7: each block carries its state', () => {
@@ -97,5 +100,16 @@ describe('SargamLadder', () => {
       expect(items(html).map((item) => text(item, 'devanagari'))).toEqual(['सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा'])
       expect(items(html).filter((item) => !/data-part="devanagari"[^>]*lang="hi"|lang="hi"[^>]*data-part="devanagari"/.test(item))).toEqual([])
     })
+  })
+
+  it('AC7 (stable layout): the strip for the varjit block is there in every state', () => {
+    const states = [render(YAMAN), render(YAMAN, 'G', INTONATION.IN_TUNE), render(YAMAN, 'm', INTONATION.OUT_OF_RAGA)]
+    states.forEach((html) => expect(html).toContain('data-part="strip"'))
+  })
+
+  it('AC7 (stable layout): each block is marked with its key, so a test can follow it', () => {
+    const keys = (html: string) => items(html).map((item) => attribute(item, 'data-key'))
+    expect(keys(render(YAMAN))).toEqual(['S', 'R', 'G', 'M', 'P', 'D', 'N', 'S-upper'])
+    expect(keys(render(YAMAN, 'm', INTONATION.OUT_OF_RAGA))).toEqual(['S', 'R', 'G', 'm', 'M', 'P', 'D', 'N', 'S-upper'])
   })
 })
