@@ -297,6 +297,7 @@ repository exists it carries:
 - [ ] The spec template (`docs/specs/README.md`) and the pull request
       template.
 - [ ] The CI and security workflows, and Dependabot.
+- [ ] The agent skills in `.claude/skills/`.
 - [ ] Tailwind, the token file and the shadcn/ui kit setup.
 
 ## Done
