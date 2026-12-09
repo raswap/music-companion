@@ -83,6 +83,21 @@ features, so each one is built in both languages from the start.
 - [ ] Every later feature is built in both languages as it moves onto
       the kit.
 
+## 2-ii. A screen that holds still (P1)
+
+Spec: [specs/stable-layout.md](specs/stable-layout.md); the rules are in
+[DESIGN.md](DESIGN.md) under "Layout rules". Measured on `main`: a
+cumulative layout shift of 1.12 over one loop of singing.
+
+- [ ] Agree the spec.
+- [ ] The browser test that measures layout shift over a loop of
+      singing, failing above 0.01 (it fails today).
+- [ ] Sur meter: the line beside the dial and the line under it keep
+      their place; the raga alert is shown in the line under the dial.
+- [ ] Sargam ladder: the varjit block in its own strip, so the eight
+      blocks never move.
+- [ ] The listen button's row keeps its height.
+
 ## 2a. Code health (P2)
 
 Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
