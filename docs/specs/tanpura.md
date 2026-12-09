@@ -99,16 +99,18 @@ For everyone.
 | | down 1 semitone, down 4 semitones | 1 सेमीटोन नीचे, 4 सेमीटोन नीचे |
 | The line | {{recording}}, {{shift}} | {{recording}}, {{shift}} |
 | Fallback | Synthesized drone: the recording could not be loaded. | कृत्रिम स्वर: रिकॉर्डिंग लोड नहीं हो सकी। |
-| Could not start | The tanpura could not start. | तानपूरा शुरू नहीं हो सका। |
-| | The tanpura could not start: {{reason}} | तानपूरा शुरू नहीं हो सका: {{reason}} |
+| Could not start | The tanpura could not start. Check your device's sound and try again. | तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें। |
+| | The tanpura could not start. Check your device's sound and try again. ({{reason}}) | तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें। ({{reason}}) |
 
 English needs "semitone" for exactly one and "semitones" otherwise, so
 there is one message for each, and a helper picks by the number. Hindi
 uses the same word in both.
 
-The alert in AC4 always starts with our own sentence, in the singer's
-language. `{{reason}}` is what the browser said, as it said it; when it
-said nothing, the first form is used.
+The alert in AC4 always starts with our own sentences, in the singer's
+language: what happened, then what to do next. `{{reason}}` is what the
+browser said, as it said it, in brackets at the end so that its own
+punctuation does not matter; when it said nothing, the first form is
+used. The alert shows at most three lines.
 
 ## States and edge cases
 
