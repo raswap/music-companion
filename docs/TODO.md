@@ -146,8 +146,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Pitch tape restyled, reading its colours from the tokens, in
         both languages and with its drawing logic out of the
         component. Spec: [specs/pitch-tape.md](specs/pitch-tape.md).
-  - [ ] Tanpura with the string board, on the kit and in both
-        languages. Spec: [specs/tanpura.md](specs/tanpura.md).
+  - [x] Tanpura with the string board, on the kit and in both
+        languages, with a loading state. Spec:
+        [specs/tanpura.md](specs/tanpura.md).
   - [ ] Microphone and Sa controls, moved behind a popover or sheet.
   - [ ] Practice page layout: three columns on wide screens, the phone
         stack below the `md` breakpoint.

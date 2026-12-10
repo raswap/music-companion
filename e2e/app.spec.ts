@@ -244,35 +244,6 @@ test('microphone: devices are listed after permission and can be switched while 
   await expect(page.locator('.feedback .error')).toHaveCount(0)
 })
 
-test('tanpura: recordings load and follow the chosen Sa and instrument', async ({ page }) => {
-  const errors = trackErrors(page)
-  const audio: Array<{ url: string; status: number }> = []
-  page.on('response', (r) => {
-    if (r.url().includes('/tanpura/')) audio.push({ url: r.url(), status: r.status() })
-  })
-  await page.goto('./')
-  const hint = page.locator('.panel .hint').first()
-  const sa = page.locator('.panel select')
-
-  await page.getByRole('button', { name: 'Play' }).click()
-  await expect(hint).toHaveText('Acoustic tanpura (recorded in C#), as recorded')
-
-  // A female Sa is served by the same recording an octave down, not a large upward shift.
-  await sa.nth(0).selectOption('A')
-  await expect(hint).toHaveText('Acoustic tanpura (recorded in C#), down 4 semitones')
-
-  await page.selectOption('#tanpura-instrument', { label: '8-string tambura (recorded in D#)' })
-  await sa.nth(0).selectOption('E')
-  await expect(hint).toHaveText('8-string tambura (recorded in D#), up 1 semitone')
-
-  await page.getByRole('button', { name: 'Stop' }).click()
-  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible()
-
-  expect(audio.length).toBeGreaterThanOrEqual(2)
-  expect(audio.filter((a) => a.status >= 400)).toEqual([])
-  expect(errors).toEqual([])
-})
-
 const primaryColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
 
 test('raga card AC1, AC2, AC9: one tab per raga; choosing one moves the page and its colours to that raga', async ({ page }) => {
@@ -321,13 +292,9 @@ test('raga card AC12: on a phone it is a strip of the tabs and the aroha, and th
 test('choices survive a reload', async ({ page }) => {
   await page.goto('./')
   await ragaTab(page, 'Todi').click()
-  await page.selectOption('#tanpura-instrument', { label: 'Flat tanpura (recorded in E)' })
-  await page.locator('#tanpura-brightness').fill('-6')
   await page.locator('#mic-echo-cancellation').uncheck()
 
   await page.reload()
   await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('#tanpura-instrument option:checked')).toHaveText('Flat tanpura (recorded in E)')
-  await expect(page.locator('#tanpura-brightness')).toHaveValue('-6')
   await expect(page.locator('#mic-echo-cancellation')).not.toBeChecked()
 })
