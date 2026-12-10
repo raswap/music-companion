@@ -22,9 +22,11 @@ On a wide screen the page is three columns:
 | Right, middle | `pitch-tape` | The last 10 seconds, one grid line per swara of the raga. |
 | Right, bottom | `tanpura`, `sa` | A board of four strings plucked in turn while the drone plays, play and stop, Sa, first-string choice, volume. |
 
-The microphone picker and the Sa fine-tuning move behind their controls
-(a popover or a sheet); they are settings, not something to watch while
-singing.
+The microphone picker and the Sa fine-tuning move behind their
+controls; they are settings, not something to watch while singing. The
+Sa fine-tuning is a section that opens in place
+([spec](specs/sa.md)). How the microphone picker opens is for its own
+spec.
 
 ## The dial
 
