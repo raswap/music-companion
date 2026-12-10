@@ -46,7 +46,7 @@ export function instrumentOptions(samples: readonly TanpuraSample[]): Instrument
   return [
     ...sets.map(([id, members]) => ({ value: SET_PREFIX + id, label: `${members[0].setLabel ?? id} (${members.length} keys)` })),
     ...singles.map((sample) => ({ value: sample.url, label: sample.label ?? sample.url, name: sample.name })),
-    { value: AUTO_INSTRUMENT, label: 'Auto: nearest recording to my Sa', name: 'auto' },
+    { value: AUTO_INSTRUMENT, label: AUTO_INSTRUMENT, name: 'auto' },
   ]
 }
 
