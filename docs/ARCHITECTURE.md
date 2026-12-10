@@ -282,7 +282,7 @@ reducers.
 | `src/audio/mic.ts`, `src/audio/worklets/*` | `src/services/microphone/` |
 | `src/audio/pitch-detector.ts` | `src/services/pitch-detection/` |
 | `src/hooks/usePitch.ts` | `src/hooks/` |
-| `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/`, split into types, data, helpers, services (player, sample loop, synth drone, local samples), hook and controls |
+| `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/`, split into types, data, helpers, services (player, sample loop, synth drone, local samples), hook and controls; the controls since replaced by `Tanpura` with its string board |
 | `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/`, since replaced by the `SurMeter` dial |
 | `PitchTape` | `src/features/pitch-tape/` |
 | `MicSelector`, `InputLevel` | `src/features/microphone/` |
