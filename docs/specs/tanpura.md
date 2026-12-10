@@ -35,7 +35,9 @@ The string board.
 
 - AC6: The board shows four strings in the order they are plucked: the
   first string (Pa, Ma or Ni), Sa, Sa and the low Sa. Each is labelled
-  with its swara.
+  with its swara. The first and the last string sound in the mandra
+  saptak, and their labels carry the dot below that sargam notation
+  gives a mandra swara.
 - AC7: While the drone plays, the strings are shown plucked in turn,
   one after another, round and round. The board is decoration: it is
   not timed to the recording and says so nowhere.
@@ -87,6 +89,7 @@ For everyone.
 | Section | Sound | ध्वनि |
 | Choice | Recording | रिकॉर्डिंग |
 | Slider | Brightness | चमक |
+| Brightness, shown | +3 dB, 0 dB, -6 dB | +3 dB, 0 dB, -6 dB |
 | Recording names | Acoustic tanpura (recorded in C#) | तानपूरा (C# में रिकॉर्ड) |
 | | 8-string tambura (recorded in D#) | आठ तार का तंबूरा (D# में रिकॉर्ड) |
 | | Flat tanpura (recorded in E) | चपटा तानपूरा (E में रिकॉर्ड) |
@@ -96,10 +99,18 @@ For everyone.
 | | down 1 semitone, down 4 semitones | 1 सेमीटोन नीचे, 4 सेमीटोन नीचे |
 | The line | {{recording}}, {{shift}} | {{recording}}, {{shift}} |
 | Fallback | Synthesized drone: the recording could not be loaded. | कृत्रिम स्वर: रिकॉर्डिंग लोड नहीं हो सकी। |
+| Could not start | The tanpura could not start. Check your device's sound and try again. | तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें। |
+| | The tanpura could not start. Check your device's sound and try again. ({{reason}}) | तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें। ({{reason}}) |
 
 English needs "semitone" for exactly one and "semitones" otherwise, so
 there is one message for each, and a helper picks by the number. Hindi
 uses the same word in both.
+
+The alert in AC4 always starts with our own sentences, in the singer's
+language: what happened, then what to do next. `{{reason}}` is what the
+browser said, as it said it, in brackets at the end so that its own
+punctuation does not matter; when it said nothing, the first form is
+used. The alert shows at most three lines.
 
 ## States and edge cases
 

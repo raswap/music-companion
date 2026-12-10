@@ -1,3 +1,4 @@
+import { groupBy, partition } from 'es-toolkit'
 import { TANPURA_SAMPLES } from '../data/samples'
 import type { ActiveSample, FirstString, InstrumentOption, TanpuraSample } from '../types'
 import { nearestSample, playbackRateFor } from './playback'
@@ -36,23 +37,16 @@ export function pickSample(
 }
 
 /**
- * The choices for the instrument menu: one per set, one per single recording, then "auto".
+ * The choices for the recording menu: one per set, one per single recording, then "auto".
  * Time: O(n) in the samples. Space: O(n).
  */
 export function instrumentOptions(samples: readonly TanpuraSample[]): InstrumentOption[] {
-  const sets = new Map<string, { label: string; count: number }>()
-  const singles: TanpuraSample[] = []
-  for (const s of samples) {
-    if (s.set) {
-      const e = sets.get(s.set) ?? { label: s.setLabel ?? s.set, count: 0 }
-      e.count++
-      sets.set(s.set, e)
-    } else singles.push(s)
-  }
+  const [inSets, singles] = partition(samples, (sample) => sample.set !== undefined)
+  const sets = Object.entries(groupBy(inSets, (sample) => sample.set ?? ''))
   return [
-    ...[...sets].map(([id, e]) => ({ value: SET_PREFIX + id, label: `${e.label} (${e.count} keys)` })),
-    ...singles.map((s) => ({ value: s.url, label: s.label ?? s.url })),
-    { value: AUTO_INSTRUMENT, label: 'Auto: nearest recording to my Sa' },
+    ...sets.map(([id, members]) => ({ value: SET_PREFIX + id, label: `${members[0].setLabel ?? id} (${members.length} keys)` })),
+    ...singles.map((sample) => ({ value: sample.url, label: sample.label ?? sample.url, name: sample.name })),
+    { value: AUTO_INSTRUMENT, label: 'Auto: nearest recording to my Sa', name: 'auto' },
   ]
 }
 
@@ -61,5 +55,5 @@ export function describeSample(sample: TanpuraSample | undefined, saHz: number):
   // Signed from the folded rate: a female Sa served by a male recording an
   // octave down reads as "down", which is what the ear hears.
   const shift = 12 * Math.log2(playbackRateFor(saHz, sample.saHz))
-  return { label: sample.label ?? sample.url, shiftSemitones: shift }
+  return { label: sample.label ?? sample.url, name: sample.name, shiftSemitones: shift }
 }

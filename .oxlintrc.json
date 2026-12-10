@@ -58,8 +58,6 @@
         "scripts/sample-check.mjs",
         "src/app/theme.test.ts",
         "src/domain/swaras.test.ts",
-        "src/features/tanpura/helpers/instruments.test.ts",
-        "src/features/tanpura/helpers/instruments.ts",
         "src/features/tanpura/helpers/playback.test.ts",
         "src/features/tanpura/helpers/playback.ts",
         "src/features/tanpura/services/sample-loop.ts",

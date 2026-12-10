@@ -1,5 +1,10 @@
 /** Types shared by the tanpura feature's services, helpers, hooks and components. */
 
+import type { MessageName } from '@/services/i18n'
+
+/** The name of a message in the `tanpura` group of the locale files. */
+export type TanpuraMessage = MessageName<'tanpura'>
+
 export type FirstString = 'P' | 'm' | 'N'
 
 export interface TanpuraSample {
@@ -8,6 +13,8 @@ export interface TanpuraSample {
   saHz: number
   /** Short label for the UI, e.g. "C#3 acoustic". */
   label?: string
+  /** The message that names a recording that ships with the app. A development recording has none. */
+  name?: TanpuraMessage
   /** Recordings of one instrument in several keys share a set id. */
   set?: string
   setLabel?: string
@@ -55,10 +62,14 @@ export interface TanpuraSettings {
 export interface InstrumentOption {
   value: string
   label: string
+  /** The message to show in place of the label, when there is one. */
+  name?: TanpuraMessage
 }
 
 export interface ActiveSample {
   label: string
+  /** The message to show in place of the label, when there is one. */
+  name?: TanpuraMessage
   /** Signed shift in semitones applied to the recording, after octave folding. */
   shiftSemitones: number
 }

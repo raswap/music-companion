@@ -70,5 +70,30 @@
   },
   "pitchTape": {
     "label": "पिछले 10 सेकंड का सुर"
+  },
+  "tanpura": {
+    "label": "तानपूरा",
+    "play": "तानपूरा बजाएँ",
+    "stop": "तानपूरा रोकें",
+    "loading": "लोड हो रहा है…",
+    "firstString": "पहला तार",
+    "volume": "आवाज़",
+    "sound": "ध्वनि",
+    "recording": "रिकॉर्डिंग",
+    "brightness": "चमक",
+    "decibels": "{{value}} dB",
+    "acousticCSharp": "तानपूरा (C# में रिकॉर्ड)",
+    "tamburaDSharp": "आठ तार का तंबूरा (D# में रिकॉर्ड)",
+    "flatE": "चपटा तानपूरा (E में रिकॉर्ड)",
+    "auto": "अपने आप: मेरे सा के सबसे पास की रिकॉर्डिंग",
+    "asRecorded": "जैसा रिकॉर्ड हुआ",
+    "upOneSemitone": "1 सेमीटोन ऊपर",
+    "upSemitones": "{{semitones}} सेमीटोन ऊपर",
+    "downOneSemitone": "1 सेमीटोन नीचे",
+    "downSemitones": "{{semitones}} सेमीटोन नीचे",
+    "playing": "{{recording}}, {{shift}}",
+    "synthesized": "कृत्रिम स्वर: रिकॉर्डिंग लोड नहीं हो सकी।",
+    "couldNotStart": "तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें।",
+    "couldNotStartBecause": "तानपूरा शुरू नहीं हो सका। अपने डिवाइस की आवाज़ जाँचकर फिर कोशिश करें। ({{reason}})"
   }
 }
