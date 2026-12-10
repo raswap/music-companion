@@ -1,6 +1,6 @@
 # Tanpura
 
-Status: agreed
+Status: built
 
 ## Purpose
 
