@@ -96,7 +96,7 @@ Each page, feature and UI component is imported **only through its index**,
 as if it were a package:
 
 ```ts
-import { TanpuraControls, useTanpura } from '@/features/tanpura' // yes
+import { Tanpura, useTanpura } from '@/features/tanpura' // yes
 import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint error
 ```
 
