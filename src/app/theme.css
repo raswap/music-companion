@@ -162,6 +162,11 @@
   --animate-turn: turn 90s linear infinite;
   --animate-shake: shake var(--transition-duration-slow) var(--ease-standard) 1;
   --animate-lit: lit 1.8s var(--ease-standard) infinite;
+  /* The tanpura's four strings take turns: one round of four beats, each string a beat after the last. */
+  --animate-pluck-0: pluck 4s linear 0s infinite;
+  --animate-pluck-1: pluck 4s linear 1s infinite;
+  --animate-pluck-2: pluck 4s linear 2s infinite;
+  --animate-pluck-3: pluck 4s linear 3s infinite;
 
   @keyframes turn {
     to {
@@ -179,6 +184,20 @@
       box-shadow:
         var(--shadow-md),
         0 0 0 calc(var(--spacing) * 3) transparent;
+    }
+  }
+  /* A string's turn is the first beat of the round: struck wide and bright, then dying away to rest. */
+  @keyframes pluck {
+    0%,
+    25%,
+    100% {
+      opacity: 0.4;
+      scale: 1 1;
+    }
+    2% {
+      opacity: 1;
+      scale: 3 1;
+      animation-timing-function: var(--ease-standard);
     }
   }
   @keyframes shake {
