@@ -11,7 +11,7 @@ export interface TanpuraSample {
   url: string
   /** Frequency of madhya Sa as recorded in the sample, measured, not nominal. */
   saHz: number
-  /** Short label for the UI, e.g. "C#3 acoustic". */
+  /** The name a development recording goes by, from its file. A recording that ships with the app has a message instead. */
   label?: string
   /** The message that names a recording that ships with the app. A development recording has none. */
   name?: TanpuraMessage
@@ -61,6 +61,7 @@ export interface TanpuraSettings {
 /** Dropdown entries: one per multi-key set, then each standalone recording. */
 export interface InstrumentOption {
   value: string
+  /** What to show when there is no message: a development recording's own name. */
   label: string
   /** The message to show in place of the label, when there is one. */
   name?: TanpuraMessage

@@ -50,11 +50,6 @@
   justify-content: space-between;
 }
 
-/* Wide enough for its longest text ("Loading…"), so the button is one size in every state. */
-.tanpura-play {
-  min-width: 6.5rem;
-}
-
 .app-footer {
   color: var(--muted);
   font-size: 0.85rem;

@@ -10,9 +10,9 @@ export const SITE_BASE = import.meta.env.BASE_URL
  * With no entries the synthesized drone is used.
  */
 export const TANPURA_SAMPLES: readonly TanpuraSample[] = [
-  { url: `${SITE_BASE}tanpura/tanpura-cs3-sankalp.mp3`, saHz: 138.8, label: 'Acoustic tanpura (recorded in C#)', name: 'acousticCSharp' },
-  { url: `${SITE_BASE}tanpura/tanpura-ds3-kaczinski.mp3`, saHz: 155.4, label: '8-string tambura (recorded in D#)', name: 'tamburaDSharp' },
-  { url: `${SITE_BASE}tanpura/tanpura-e3-iluppai.mp3`, saHz: 161.9, label: 'Flat tanpura (recorded in E)', name: 'flatE' },
+  { url: `${SITE_BASE}tanpura/tanpura-cs3-sankalp.mp3`, saHz: 138.8, name: 'acousticCSharp' },
+  { url: `${SITE_BASE}tanpura/tanpura-ds3-kaczinski.mp3`, saHz: 155.4, name: 'tamburaDSharp' },
+  { url: `${SITE_BASE}tanpura/tanpura-e3-iluppai.mp3`, saHz: 161.9, name: 'flatE' },
 ]
 
 export const DEFAULT_TANPURA: TanpuraSettings = {
