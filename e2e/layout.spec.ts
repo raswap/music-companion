@@ -10,6 +10,17 @@ import { expect, test, type Page } from '@playwright/test'
 
 const LOOP_MS = 17_600
 
+/**
+ * Starts listening and the tanpura, both of them the singer's own acts, which may move things once.
+ * The tanpura plays through every layout test (docs/specs/tanpura.md, AC16).
+ */
+async function startSinging(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+  await page.getByRole('button', { name: 'Play tanpura' }).click()
+  await expect(page.getByRole('button', { name: 'Stop tanpura' })).toBeVisible()
+}
+
 /** What must not move, by the name it is reported under. */
 const HELD_STILL = {
   dial: '[aria-label="Sur meter"] :has(> svg)',
@@ -21,6 +32,9 @@ const HELD_STILL = {
   pill: '[aria-label="Sur meter"] [data-part="pill"]',
   'listen button': 'button[data-slot="button"]',
   'pitch tape': 'canvas',
+  'tanpura board': '[data-part="board"]',
+  'tanpura status line': '[data-part="notice"]',
+  'first string': '[role="region"] [data-slot="segmented-control"]',
   ...Object.fromEntries(
     ['S', 'R', 'G', 'M', 'P', 'D', 'N', 'S-upper'].map((key) => [`ladder block ${key}`, `[aria-label="Sargam ladder"] [data-key="${key}"]`]),
   ),
@@ -78,12 +92,11 @@ const WIDTHS = [
 ]
 
 WIDTHS.forEach(({ name, width, height }) => {
-  test(`stable layout AC2 to AC5, AC7, AC8: on ${name} the dial, its lines and what is inside it, the ladder's blocks, the listen button and the tape hold still through a loop of singing`, async ({ page }) => {
+  test(`stable layout AC2 to AC5, AC7, AC8: on ${name} the dial, its lines and what is inside it, the ladder's blocks, the listen button, the tape and the tanpura hold still through a loop of singing`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
-    await page.getByRole('button', { name: 'Start listening' }).click()
-    // The start is the singer's own act, and may move things once. Watch from after it.
-    await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+    // Watch from after the start.
+    await startSinging(page)
     await page.waitForTimeout(600)
     await watchPlaces(page)
     await page.waitForTimeout(LOOP_MS + 1_500)
@@ -165,9 +178,8 @@ WIDTHS.forEach(({ name, width, height }) => {
       await page.setViewportSize({ width, height })
       await page.goto('./')
       await page.getByRole('tablist', { name: 'Raga' }).getByRole('tab', { name: raga }).click()
-      await page.getByRole('button', { name: 'Start listening' }).click()
       // Choosing the raga and starting are the singer's own acts. Measure what the singing does.
-      await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+      await startSinging(page)
       await page.waitForTimeout(1_000)
       await watchShifts(page)
       await page.waitForTimeout(LOOP_MS + 1_500)
