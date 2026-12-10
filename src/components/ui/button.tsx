@@ -17,7 +17,7 @@ export function Button({ className, ...props }: ButtonProps) {
         'hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-lg',
         'focus-visible:outline-2 focus-visible:outline-offset-2',
         'active:translate-x-1 active:translate-y-1 active:shadow-sm',
-        'disabled:pointer-events-none disabled:opacity-50',
+        'data-disabled:pointer-events-none data-disabled:opacity-50',
         className,
       )}
       {...props}
