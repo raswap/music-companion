@@ -83,8 +83,8 @@ export function PracticePage() {
         <TanpuraControls
           settings={tanpuraSettings}
           onChange={setTanpuraSettings}
+          state={tanpura.state}
           playing={tanpura.playing}
-          mode={tanpura.mode}
           activeSample={tanpura.activeSample}
           samples={tanpura.samples}
           error={tanpura.error}

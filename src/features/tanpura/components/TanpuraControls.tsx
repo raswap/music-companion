@@ -1,11 +1,12 @@
+import { TANPURA_STATE, type TanpuraState } from '../constants/tanpura'
 import { instrumentOptions } from '../helpers/instruments'
 import type { ActiveSample, FirstString, TanpuraSample, TanpuraSettings } from '../types'
 
 interface Props {
   settings: TanpuraSettings
   onChange: (settings: TanpuraSettings) => void
+  state: TanpuraState
   playing: boolean
-  mode: 'sample' | 'synth' | null
   activeSample: ActiveSample | null
   samples: readonly TanpuraSample[]
   error: string | null
@@ -19,24 +20,37 @@ const FIRST_STRINGS: ReadonlyArray<{ id: FirstString; label: string }> = [
   { id: 'N', label: 'Ni' },
 ]
 
+const BUTTON_TEXT: Record<TanpuraState, string> = {
+  [TANPURA_STATE.STOPPED]: 'Play',
+  [TANPURA_STATE.LOADING]: 'Loading…',
+  [TANPURA_STATE.RECORDING]: 'Stop',
+  [TANPURA_STATE.SYNTHESIZED]: 'Stop',
+  [TANPURA_STATE.FAILED]: 'Play',
+}
+
 function shiftLabel(semitones: number): string {
   if (Math.abs(semitones) < 0.05) return 'as recorded'
   const n = Math.abs(semitones).toFixed(1).replace(/\.0$/, '')
   return `${semitones > 0 ? 'up' : 'down'} ${n} semitone${n === '1' ? '' : 's'}`
 }
 
-export function TanpuraControls({ settings, onChange, playing, mode, activeSample, samples, error, onStart, onStop }: Props) {
+export function TanpuraControls({ settings, onChange, state, playing, activeSample, samples, error, onStart, onStop }: Props) {
   const options = instrumentOptions(samples)
   const known = options.some((o) => o.value === settings.instrument)
   return (
-    <section className="panel" aria-labelledby="tanpura-heading">
+    <section className="panel" aria-labelledby="tanpura-heading" data-state={state}>
       <h2 id="tanpura-heading">Tanpura</h2>
       <div className="row between">
-        <button type="button" className={playing ? 'active' : ''} onClick={playing ? onStop : onStart}>
-          {playing ? 'Stop' : 'Play'}
+        <button
+          type="button"
+          className={playing ? 'tanpura-play active' : 'tanpura-play'}
+          disabled={state === TANPURA_STATE.LOADING}
+          onClick={playing ? onStop : onStart}
+        >
+          {BUTTON_TEXT[state]}
         </button>
-        {mode === 'synth' && <span className="hint">synthesized drone (sample unavailable)</span>}
-        {mode === 'sample' && activeSample && (
+        {state === TANPURA_STATE.SYNTHESIZED && <span className="hint">synthesized drone (sample unavailable)</span>}
+        {state === TANPURA_STATE.RECORDING && activeSample && (
           <span className="hint">
             {activeSample.label}, {shiftLabel(activeSample.shiftSemitones)}
           </span>
