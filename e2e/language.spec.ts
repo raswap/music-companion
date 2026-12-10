@@ -73,17 +73,17 @@ test.describe('the language switch', () => {
     await expect(page.getByRole('radio', { name: 'English' })).toBeChecked()
     await expect(page.getByRole('radio', { name: 'हिन्दी' })).toHaveAttribute('lang', 'hi')
     await page.getByRole('button', { name: 'Start listening' }).click()
-    await page.getByRole('button', { name: 'Play' }).click()
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Play tanpura' }).click()
+    await expect(page.getByRole('button', { name: 'Stop tanpura' })).toBeVisible()
 
     await page.getByRole('radio', { name: 'हिन्दी' }).click()
 
     await expect(page.locator(root)).toHaveAttribute('lang', 'hi')
     await expect(page.getByRole('radiogroup', { name: 'भाषा' })).toBeVisible()
     await expect(page.getByRole('radio', { name: 'हिन्दी' })).toBeChecked()
-    // Still listening, now said in Hindi; the tanpura (not yet translated) still offers "Stop".
+    // Still listening and still playing, both now said in Hindi.
     await expect(page.getByRole('button', { name: 'सुनना बंद करें' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'तानपूरा रोकें' })).toBeVisible()
     expect(await page.evaluate(() => '__sameDocument' in window)).toBe(true)
   })
 
