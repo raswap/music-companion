@@ -87,9 +87,10 @@ describe('Tanpura', () => {
     const html = render({ settings: { firstString: 'm' } })
     const name = tag(html, 'role="radiogroup"').match(/aria-labelledby="([^"]*)"/)?.[1]
     expect(text(html, `id="${name}"`)).toBe('First string')
-    const radios = html.match(/<[^>]*role="radio"[^>]*>[^<]*/g) ?? []
-    expect(radios.map((radio) => radio.replace(/<[^>]*>/, ''))).toEqual(['Pa', 'Ma', 'Ni'])
-    expect(radios.map((radio) => radio.includes('aria-checked="true"'))).toEqual([false, true, false])
+    // Each radio's opening tag and the text straight after it.
+    const radios = [...html.matchAll(/(<[^>]*role="radio"[^>]*>)([^<]*)/g)]
+    expect(radios.map(([, , label]) => label)).toEqual(['Pa', 'Ma', 'Ni'])
+    expect(radios.map(([, opening]) => opening.includes('aria-checked="true"'))).toEqual([false, true, false])
   })
 
   it('AC12: the volume is a slider spoken as a percentage', () => {
