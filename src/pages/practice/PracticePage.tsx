@@ -8,7 +8,7 @@ import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
 import { SaSelector } from '@/features/sa'
 import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
-import { TanpuraControls, useTanpura, useTanpuraSettings } from '@/features/tanpura'
+import { Tanpura, useTanpura, useTanpuraSettings } from '@/features/tanpura'
 import { useMessages } from '@/hooks/useMessages'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
@@ -80,17 +80,7 @@ export function PracticePage() {
 
       <div className="controls">
         <SaSelector sa={sa} onChange={setSa} detectedHz={pitch.reading?.frequency ?? null} />
-        <TanpuraControls
-          settings={tanpuraSettings}
-          onChange={setTanpuraSettings}
-          state={tanpura.state}
-          playing={tanpura.playing}
-          activeSample={tanpura.activeSample}
-          samples={tanpura.samples}
-          error={tanpura.error}
-          onStart={tanpura.start}
-          onStop={tanpura.stop}
-        />
+        <Tanpura settings={tanpuraSettings} onChange={setTanpuraSettings} drone={tanpura} />
       </div>
 
       <footer className="app-footer">
