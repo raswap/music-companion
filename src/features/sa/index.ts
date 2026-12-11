@@ -1,2 +1,2 @@
-export { SaSelector } from './components/SaSelector'
+export { SaControl } from './components/SaControl'
 export { useSavedSa } from './hooks/useSavedSa'

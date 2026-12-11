@@ -34,7 +34,11 @@ const HELD_STILL = {
   'pitch tape': 'canvas',
   'tanpura board': '[data-part="board"]',
   'tanpura status line': '[data-part="notice"]',
-  'first string': '[role="region"] [data-slot="segmented-control"]',
+  'first string': '[role="region"][data-state] [data-slot="segmented-control"]',
+  octave: '[data-voice] [data-slot="segmented-control"]',
+  'Sa line': '[data-voice] [data-part="line"]',
+  'voice button': '[data-voice] [data-part="voice"]',
+  'line under the voice button': '[data-voice] [data-part="hint"]',
   ...Object.fromEntries(
     ['S', 'R', 'G', 'M', 'P', 'D', 'N', 'S-upper'].map((key) => [`ladder block ${key}`, `[aria-label="Sargam ladder"] [data-key="${key}"]`]),
   ),
@@ -92,7 +96,7 @@ const WIDTHS = [
 ]
 
 WIDTHS.forEach(({ name, width, height }) => {
-  test(`stable layout AC2 to AC5, AC7, AC8: on ${name} the dial, its lines and what is inside it, the ladder's blocks, the listen button, the tape and the tanpura hold still through a loop of singing`, async ({ page }) => {
+  test(`stable layout AC2 to AC5, AC7, AC8: on ${name} the dial, its lines and what is inside it, the ladder's blocks, the listen button, the tape, the tanpura and the Sa control hold still through a loop of singing`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     // Watch from after the start.

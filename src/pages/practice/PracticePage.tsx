@@ -4,7 +4,7 @@ import { LanguageSwitch } from '@/features/language'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
-import { SaSelector, useSavedSa } from '@/features/sa'
+import { SaControl, useSavedSa } from '@/features/sa'
 import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
 import { Tanpura, useTanpura, useTanpuraSettings } from '@/features/tanpura'
@@ -78,7 +78,7 @@ export function PracticePage() {
       </section>
 
       <div className="controls">
-        <SaSelector sa={sa} onChange={setSa} detectedHz={pitch.reading?.frequency ?? null} />
+        <SaControl sa={sa} onChange={setSa} heardHz={pitch.reading?.frequency ?? null} />
         <Tanpura settings={tanpuraSettings} onChange={setTanpuraSettings} drone={tanpura} />
       </div>
 
