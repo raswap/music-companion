@@ -72,6 +72,13 @@ describe('SaControl', () => {
     expect(tag(html, 'role="region"')).toContain(`data-voice="${VOICE.SILENT}"`)
   })
 
+  it('AC6: the line is tied to the button, so a screen reader says why it is disabled', () => {
+    const html = render()
+    const described = tag(html, 'data-part="voice"').match(/aria-describedby="([^"]*)"/)?.[1]
+    expect(described).toBeTruthy()
+    expect(tag(html, 'data-part="hint"')).toContain(`id="${described}"`)
+  })
+
   it('AC6: a pitch out of range is treated the same, and is told apart by its state', () => {
     const html = render(DEFAULT_SA, saToHz({ note: 'C', octave: 5, fineCents: 0 }))
     expect(tag(html, 'data-part="voice"')).toContain('aria-disabled="true"')
