@@ -82,7 +82,8 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
 test('Todi: shuddh Re, Ga and Dha are flagged, tivra Ma and Ni are accepted', async ({ page }) => {
   await page.goto('./')
   await ragaTab(page, 'Todi').click()
-  await expect(page.getByRole('alert')).toHaveCount(0)
+  // No raga alert before anything is sung. The alert for a microphone that cannot be opened is elsewhere, and empty.
+  await expect(surMeter(page).getByRole('alert')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start listening' }).click()
   await recordStates(page)
 
@@ -241,7 +242,7 @@ test('microphone: devices are listed after permission and can be switched while 
 
   await page.locator('#mic-echo-cancellation').uncheck()
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
-  await expect(page.locator('.feedback .error')).toHaveCount(0)
+  await expect(page.locator('[data-part="listen-alert"]')).toHaveText('')
 })
 
 const primaryColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
