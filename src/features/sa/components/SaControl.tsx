@@ -19,6 +19,7 @@ export function SaControl({ sa, onChange, heardHz }: Props) {
   const set = saSetters(sa, onChange, view.captured)
   const heading = useId()
   const octave = useId()
+  const hint = useId()
 
   return (
     <Stack role="region" aria-labelledby={heading} data-voice={view.voice} className="gap-3">
@@ -50,10 +51,18 @@ export function SaControl({ sa, onChange, heardHz }: Props) {
         </SegmentedControl>
       </Stack>
       <Stack className="gap-1">
-        <Button data-part="voice" variant="secondary" className="w-full" disabled={!view.captured} focusableWhenDisabled onClick={set.capture}>
+        <Button
+          data-part="voice"
+          variant="secondary"
+          className="w-full"
+          aria-describedby={hint}
+          disabled={!view.captured}
+          focusableWhenDisabled
+          onClick={set.capture}
+        >
           {words.fromVoice}
         </Button>
-        <Text data-part="hint" tone="muted" className="h-10 text-sm">
+        <Text id={hint} data-part="hint" tone="muted" className="h-10 text-sm">
           {words.hint}
         </Text>
       </Stack>
