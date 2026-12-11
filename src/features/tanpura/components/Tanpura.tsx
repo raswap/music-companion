@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { Button, Collapsible, CollapsibleContent, CollapsibleTrigger, Heading, Segment, SegmentedControl, Select, SelectOption, Slider, Stack, Text, cn } from '@/components'
 import type { TanpuraState } from '../constants/tanpura'
 import { BRIGHTNESS_RANGE, VOLUME_RANGE } from '../data/ranges'
-import { FIRST_STRING_CHOICES, chosenRecording, describeTanpura, settingSetters } from '../helpers/tanpura-view'
+import { chosenRecording, describeTanpura, settingSetters } from '../helpers/tanpura-view'
 import { useTanpuraWords } from '../hooks/useTanpuraWords'
 import type { ActiveSample, TanpuraSample, TanpuraSettings } from '../types'
 import { StringBoard } from './StringBoard'
@@ -54,9 +54,9 @@ export function Tanpura({ settings, onChange, drone }: Props) {
           {words.firstString}
         </Text>
         <SegmentedControl aria-labelledby={firstString} value={settings.firstString} onValueChange={set.firstString} className="w-full">
-          {FIRST_STRING_CHOICES.map((choice) => (
+          {words.firstStrings.map((choice) => (
             <Segment key={choice.id} value={choice.id} className="flex-1">
-              {choice.label}
+              {choice.name}
             </Segment>
           ))}
         </SegmentedControl>

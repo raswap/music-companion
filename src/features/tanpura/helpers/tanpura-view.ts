@@ -45,8 +45,8 @@ export function describeTanpura(state: TanpuraState, sample: ActiveSample | null
   }
 }
 
-/** The first string's three choices, each with its Latin label. */
-export const FIRST_STRING_CHOICES = (['P', 'm', 'N'] as const).map((id: FirstString) => ({ id, label: SWARA_BY_ID[id].label }))
+/** The first string's three choices, each with its swara; the tanpura's hook writes it in the script of the language. */
+export const FIRST_STRING_CHOICES = (['P', 'm', 'N'] as const).map((id: FirstString) => ({ id, swara: SWARA_BY_ID[id] }))
 
 /**
  * The recording shown as chosen: the saved choice while it is on the list, "auto" once it is not.

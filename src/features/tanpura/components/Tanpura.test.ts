@@ -118,6 +118,8 @@ describe('Tanpura', () => {
     expect(text(html, 'data-slot="button"')).toBe('तानपूरा रोकें')
     expect(text(html, 'role="status"')).toBe('तानपूरा (C# में रिकॉर्ड), 4 सेमीटोन नीचे')
     expect(html).toContain('>पहला तार</p>')
-    expect(html).toMatch(/data-part="label"[^>]*>Pa</)
+    expect(html).toMatch(/data-part="label"[^>]*>प</)
+    const radios = [...html.matchAll(/(<[^>]*role="radio"[^>]*>)([^<]*)/g)]
+    expect(radios.map(([, , label]) => label)).toEqual(['प', 'म', 'नि'])
   })
 })

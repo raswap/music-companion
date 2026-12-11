@@ -1,10 +1,18 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { LANGUAGE, type Language } from '@/constants'
+import { setLanguage } from '@/services/i18n'
 import type { FirstString } from '../types'
 import { StringBoard } from './StringBoard'
 
-const render = (firstString: FirstString, playing: boolean) => renderToStaticMarkup(createElement(StringBoard, { firstString, playing }))
+// Choosing a language marks the page, and there is no page in a unit test.
+vi.stubGlobal('document', { documentElement: { lang: '' } })
+
+function render(firstString: FirstString, playing: boolean, language: Language = LANGUAGE.ENGLISH) {
+  setLanguage(language)
+  return renderToStaticMarkup(createElement(StringBoard, { firstString, playing }))
+}
 
 /** Each string's markup, in the order the board lists them. */
 const strings = (html: string) => html.match(/<div[^>]*data-part="string".*?(?=<div[^>]*data-part="string"|$)/gs) ?? []
@@ -42,6 +50,18 @@ describe('StringBoard', () => {
     const playing = strings(render('P', true)).map(line)
     expect(playing.every((names) => names.includes('motion-reduce:animate-none') && names.includes('motion-reduce:opacity-100'))).toBe(true)
     expect(render('P', false)).not.toContain('motion-reduce:opacity-100')
+  })
+
+  it('AC17: in Hindi the labels are in Devanagari, and the mandra dots stay where they were', () => {
+    const board = strings(render('P', false, LANGUAGE.HINDI))
+    expect(board.map((string) => text(string, 'label'))).toEqual(['प', 'सा', 'सा', 'सा'])
+    expect(board.map((string) => !classes(string, 'dot').includes('invisible'))).toEqual([true, false, false, true])
+    expect(strings(render('N', false, LANGUAGE.HINDI)).map((string) => text(string, 'label'))).toEqual(['नि', 'सा', 'सा', 'सा'])
+  })
+
+  it('AC16: every string has a column of the same fixed width, so a label in the other script moves no string', () => {
+    const columns = strings(render('P', false)).map((string) => string.match(/^<div[^>]*class="([^"]*)"/)?.[1].split(' ') ?? [])
+    expect(columns.every((names) => names.includes('w-10'))).toBe(true)
   })
 
   it('AC10: the first label is the first string chosen', () => {

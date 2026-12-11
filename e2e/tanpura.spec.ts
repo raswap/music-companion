@@ -219,7 +219,7 @@ test('AC15: every setting is still set after a reload', async ({ page }) => {
   await expect(tanpura(page).getByRole('slider', { name: 'Brightness' })).toHaveAttribute('aria-valuetext', '-1 dB')
 })
 
-test('AC17: the tanpura is in Hindi once Hindi is chosen, and the strings stay in Latin', async ({ page }) => {
+test('AC17: the tanpura is in Hindi once Hindi is chosen, strings and first string included', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('radio', { name: 'हिन्दी' }).click()
   const hindi = tanpura(page, 'तानपूरा')
@@ -230,7 +230,8 @@ test('AC17: the tanpura is in Hindi once Hindi is chosen, and the strings stay i
   await expect(hindi.getByRole('radiogroup', { name: 'पहला तार' })).toBeVisible()
   await expect(hindi.getByRole('slider', { name: 'आवाज़' })).toBeVisible()
   await expect(hindi.locator('summary')).toHaveText('ध्वनि')
-  await expect(hindi.locator('[data-part="string"] [data-part="label"]')).toHaveText(['Pa', 'Sa', 'Sa', 'Sa'])
+  await expect(hindi.locator('[data-part="string"] [data-part="label"]')).toHaveText(['प', 'सा', 'सा', 'सा'])
+  await expect(hindi.getByRole('radiogroup', { name: 'पहला तार' }).getByRole('radio')).toHaveText(['प', 'म', 'नि'])
 })
 
 test('AC18, AC19: at 390 pixels wide every control is at least 44 pixels tall, the tanpura fits and the page does not scroll sideways', async ({ page }) => {

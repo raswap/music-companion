@@ -70,8 +70,9 @@ For everyone.
   opening "Sound" is the singer's own act. The layout tests run with
   the tanpura playing as well.
 - AC17: The tanpura is in English and Hindi ([i18n.md](i18n.md)); the
-  wording is in the table below. The strings' labels stay in Latin in
-  both languages, like the aroha on the raga card.
+  wording is in the table below. The strings' labels and the first
+  string's three choices are written in the script of the language
+  ([swara-script.md](swara-script.md)): "Pa" in English, "प" in Hindi.
 - AC18: Every control can be reached and worked from the keyboard, has
   a name, and is at least 44 pixels tall on a touch screen.
 - AC19: At a viewport 390 pixels wide the tanpura fits and the page
@@ -138,8 +139,6 @@ used. The alert shows at most three lines.
   the design shows it beside the tanpura.
 - Where the tanpura sits on the page. The three column layout has its
   own spec.
-- Devanagari labels on the strings. Script by language is one decision
-  for the whole app.
 
 ## How it is built
 

@@ -39,11 +39,8 @@ describe('describeTanpura', () => {
 
 describe('the settings', () => {
   it('AC11: the first string is one of Pa, Ma and Ni', () => {
-    expect(FIRST_STRING_CHOICES).toEqual([
-      { id: 'P', label: 'Pa' },
-      { id: 'm', label: 'Ma' },
-      { id: 'N', label: 'Ni' },
-    ])
+    expect(FIRST_STRING_CHOICES.map((choice) => choice.id)).toEqual(['P', 'm', 'N'])
+    expect(FIRST_STRING_CHOICES.map((choice) => choice.swara.label)).toEqual(['Pa', 'Ma', 'Ni'])
   })
 
   it('AC13: a saved recording that is no longer on the list shows as "auto"', () => {
