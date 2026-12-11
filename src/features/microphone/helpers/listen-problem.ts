@@ -1,9 +1,6 @@
 import { MIC_PROBLEM, type MicProblem } from '@/constants'
-import type { MessageName } from '@/services/i18n'
 import type { MicrophoneProblem } from '@/services/microphone'
-
-/** The name of a message in the `microphone` group of the locale files. */
-export type MicrophoneMessage = MessageName<'microphone'>
+import type { MicrophoneMessage } from '../types'
 
 /** The message that says each cause and what to do about it. Specified in docs/specs/microphone.md, AC1. */
 const MESSAGE: Record<MicProblem, MicrophoneMessage> = {

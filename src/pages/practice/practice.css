@@ -56,32 +56,6 @@
   text-align: center;
 }
 
-.input-level {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 160px;
-}
-.input-level-track {
-  flex: 1;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--panel-border);
-  overflow: hidden;
-}
-/* The label keeps one width, so the bar does not slide when its words change. */
-.input-level .hint {
-  min-width: 4.5rem;
-}
-/* The bar is scaled, not resized: a transform causes no layout. */
-.input-level-fill {
-  width: 100%;
-  height: 100%;
-  background: var(--accent);
-  transform-origin: left;
-  transition: transform 60ms linear;
-}
-
 .mic-selector select {
   max-width: 100%;
 }

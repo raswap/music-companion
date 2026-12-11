@@ -1,7 +1,7 @@
-import { Button, Heading, Stack, Text, cn } from '@/components'
+import { Button, Heading, Stack, Text } from '@/components'
 import { classify, saToHz } from '@/domain'
 import { LanguageSwitch } from '@/features/language'
-import { InputLevel, ListenAlert, MicSelector } from '@/features/microphone'
+import { LevelMeter, ListenAlert, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
 import { SaControl, useSavedSa } from '@/features/sa'
@@ -57,10 +57,7 @@ export function PracticePage() {
           <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
             {say(pitch.listening ? 'stopListening' : 'startListening')}
           </Button>
-          {/* Always there, so the row keeps its height; it shows only while listening. */}
-          <Stack className={cn(!pitch.listening && 'invisible')}>
-            <InputLevel level={pitch.level} />
-          </Stack>
+          <LevelMeter level={pitch.level} listening={pitch.listening} />
         </div>
         <ListenAlert problem={pitch.problem} />
         <PitchTape history={pitch.history} raga={raga} />
