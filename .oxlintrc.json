@@ -28,8 +28,7 @@
       "files": [
         "src/features/microphone/components/InputLevel.tsx",
         "src/features/microphone/components/MicSelector.tsx",
-        "src/features/sa/components/SaSelector.tsx",
-        "src/pages/practice/PracticePage.tsx"
+        "src/features/sa/components/SaSelector.tsx"
       ],
       "rules": {
         "component-logic/no-react-hook": "off",
