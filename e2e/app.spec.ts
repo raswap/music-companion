@@ -241,7 +241,7 @@ test('microphone: devices are listed after permission and can be switched while 
 
   await page.locator('#mic-echo-cancellation').uncheck()
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
-  await expect(page.locator('.feedback .error')).toHaveCount(0)
+  await expect(page.locator('[data-part="listen-alert"]')).toHaveText('')
 })
 
 const primaryColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())

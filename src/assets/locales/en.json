@@ -107,5 +107,26 @@
     "cents": "Cents",
     "whiteKey": "{{note}} · Safed {{number}}",
     "blackKey": "{{note}} · Kali {{number}}"
+  },
+  "microphone": {
+    "meterLabel": "Microphone input level",
+    "micLevel": "Mic level",
+    "noInput": "No input",
+    "settings": "Microphone settings",
+    "inputDevice": "Input device",
+    "browserDefault": "Browser default",
+    "browserDefaultNamed": "Browser default ({{device}})",
+    "namesAfterAllowing": "Device names appear after you allow the microphone once.",
+    "echoCancellation": "Browser echo cancellation",
+    "echoOn": "On. The browser tries to remove speaker sound from the microphone. It may not remove the tanpura; headphones are the sure way.",
+    "echoRefused": "This device could not turn echo cancellation on. Use headphones so the tanpura does not reach the microphone.",
+    "echoOff": "Off. Headphones give the best accuracy.",
+    "echoOffTanpura": "Off. Use headphones, or the tanpura from your speakers may be heard as your voice.",
+    "blocked": "Microphone access is blocked. Allow the microphone for this site in the browser's address bar, then try again.",
+    "notFound": "No microphone was found. Check that one is connected and chosen as the input device.",
+    "inUse": "The microphone is in use by another app or could not be opened. Close other apps using it and try again.",
+    "notSecure": "The microphone only works on a secure page. Open the app over https.",
+    "cannotCapture": "This browser cannot capture the microphone. Try a recent Chrome, Safari or Firefox.",
+    "other": "The microphone could not be opened. ({{reason}})"
   }
 }

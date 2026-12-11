@@ -1,3 +1,4 @@
+import { MIC_PROBLEM, type MicProblem } from '@/constants'
 import type { CaptureMessage, CaptureProcessorOptions } from './worklets/capture-processor'
 // `?worker&url` makes Vite compile the TypeScript worklet to a standalone ES
 // module and hand back its URL, in both dev and production builds.
@@ -49,28 +50,46 @@ const DEFAULT_OPTIONS: MicrophoneOptions = {
   },
 }
 
+/** Why the microphone could not be opened, and the browser's own words where we have no message of our own. */
+export interface MicrophoneProblem {
+  kind: MicProblem
+  /** What the browser said. Empty for a cause we recognise: the interface has its own message for those. */
+  reason: string
+}
+
+/** Thrown when the microphone cannot be opened. It carries the cause, not a sentence: the interface finds the words. */
+export class MicrophoneError extends Error {
+  readonly problem: MicProblem
+
+  constructor(problem: MicProblem, reason = '') {
+    super(reason)
+    this.name = 'MicrophoneError'
+    this.problem = problem
+  }
+}
+
+/** The cause behind each name a browser gives a refused getUserMedia. */
+const PROBLEM_BY_NAME: Record<string, MicProblem> = {
+  NotAllowedError: MIC_PROBLEM.BLOCKED,
+  SecurityError: MIC_PROBLEM.BLOCKED,
+  NotFoundError: MIC_PROBLEM.NOT_FOUND,
+  OverconstrainedError: MIC_PROBLEM.NOT_FOUND,
+  NotReadableError: MIC_PROBLEM.IN_USE,
+}
+
+/** What went wrong, from whatever was thrown while the microphone was being opened. */
+export function microphoneProblem(err: unknown): MicrophoneProblem {
+  if (err instanceof MicrophoneError) return { kind: err.problem, reason: err.message }
+  const known = err instanceof DOMException ? PROBLEM_BY_NAME[err.name] : undefined
+  if (known) return { kind: known, reason: '' }
+  return { kind: MIC_PROBLEM.OTHER, reason: err instanceof Error ? err.message : String(err) }
+}
+
 /**
  * Opens the microphone and streams analysis frames via an AudioWorklet.
  * No audio is sent anywhere; the worklet output is muted and used only to
  * keep the node alive in the graph.
  */
-/** Turn a getUserMedia rejection into something a singer can act on. */
-export function describeMicrophoneError(err: unknown): string {
-  const name = err instanceof DOMException ? err.name : ''
-  switch (name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'Microphone access was blocked. Allow the microphone for this site in the browser address bar, then try again.'
-    case 'NotFoundError':
-    case 'OverconstrainedError':
-      return 'No microphone was found. Check that one is connected and selected as the input device.'
-    case 'NotReadableError':
-      return 'The microphone is in use by another app or could not be opened. Close other apps using it and try again.'
-    default:
-      return `Could not open the microphone: ${err instanceof Error ? err.message : String(err)}`
-  }
-}
-
 export class MicrophoneInput {
   private stream: MediaStream | null = null
   private source: MediaStreamAudioSourceNode | null = null
@@ -96,15 +115,8 @@ export class MicrophoneInput {
   async start(onFrame: FrameHandler): Promise<void> {
     if (this.worklet) return
 
-    if (typeof window !== 'undefined' && !window.isSecureContext) {
-      throw new Error(
-        'The microphone only works on a secure page. Open the app at http://localhost, or over https. ' +
-          `This page was opened at ${window.location.origin}.`,
-      )
-    }
-    if (!this.ctx.audioWorklet) {
-      throw new Error('This browser does not support AudioWorklet, which the microphone capture needs.')
-    }
+    if (typeof window !== 'undefined' && !window.isSecureContext) throw new MicrophoneError(MIC_PROBLEM.NOT_SECURE)
+    if (!this.ctx.audioWorklet) throw new MicrophoneError(MIC_PROBLEM.CANNOT_CAPTURE)
 
     if (!MicrophoneInput.moduleLoaded.has(this.ctx)) {
       await this.ctx.audioWorklet.addModule(captureProcessorUrl)
@@ -117,7 +129,8 @@ export class MicrophoneInput {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({ audio, video: false })
     } catch (err) {
-      throw new Error(describeMicrophoneError(err))
+      const { kind, reason } = microphoneProblem(err)
+      throw new MicrophoneError(kind, reason)
     }
     const track = this.stream.getAudioTracks()[0]
     this.activeLabel = track?.label ?? null

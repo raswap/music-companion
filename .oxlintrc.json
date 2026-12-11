@@ -57,8 +57,6 @@
         "src/features/tanpura/helpers/playback.ts",
         "src/features/tanpura/services/sample-loop.ts",
         "src/features/tanpura/services/synth-drone.ts",
-        "src/hooks/usePitch.ts",
-        "src/services/microphone/mic.ts",
         "src/services/microphone/worklets/capture-processor.ts",
         "src/services/pitch-detection/pitch-detector.ts"
       ],

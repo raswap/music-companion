@@ -60,17 +60,26 @@ test('AC1, AC15: the alert is in Hindi once Hindi is chosen', async ({ page }) =
   await expect(alert(page)).toHaveText('माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र की एड्रेस बार में इस साइट के लिए माइक्रोफ़ोन की अनुमति दें, फिर दोबारा कोशिश करें।')
 })
 
+/**
+ * Where on the page, not on the screen, a part sits, and how big it is: clicking scrolls the screen, which moves nothing on the page.
+ * Time: O(1), four numbers. Space: O(1).
+ */
+const placeOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((part) => {
+    const box = part.getBoundingClientRect()
+    return [box.left + window.scrollX, box.top + window.scrollY, box.width, box.height].map(Math.round)
+  })
+
 test('AC2: the alert has its place before there is one, shows without moving the tape, and clears when listening starts', async ({ page }) => {
   await refuse(page, 'NotReadableError', '', true)
   await page.goto('./')
-  const tape = page.locator('canvas[role="img"]')
-  const before = { alert: await alert(page).boundingBox(), tape: await tape.boundingBox() }
-  expect(before.alert!.height).toBeGreaterThan(0)
+  const before = { alert: await placeOf(page, '[data-part="listen-alert"]'), tape: await placeOf(page, 'canvas[role="img"]') }
+  expect(before.alert[3]).toBeGreaterThan(0)
 
   await listen(page).click()
   await expect(alert(page)).not.toHaveText('')
-  expect(await alert(page).boundingBox()).toEqual(before.alert)
-  expect(await tape.boundingBox()).toEqual(before.tape)
+  expect(await placeOf(page, '[data-part="listen-alert"]')).toEqual(before.alert)
+  expect(await placeOf(page, 'canvas[role="img"]')).toEqual(before.tape)
 
   await listen(page).click()
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ensureAudioRunning, isMicrophoneSupported } from '@/services/audio-context'
-import { MicrophoneInput, listMicrophones, type MicrophoneDevice } from '@/services/microphone'
+import { MicrophoneInput, listMicrophones, microphoneProblem, type MicrophoneDevice, type MicrophoneProblem } from '@/services/microphone'
 import { PitchDetector, rootMeanSquare } from '@/services/pitch-detection'
+import { MIC_PROBLEM } from '@/constants'
 import { frequencyToSwara, type SwaraReading } from '@/domain'
 import { readSetting, writeSetting } from '@/helpers/saved-setting'
 
@@ -29,7 +30,8 @@ export interface PitchPoint {
 
 export interface PitchState {
   listening: boolean
-  error: string | null
+  /** Why listening could not start; null while it is not being tried or has started. */
+  problem: MicrophoneProblem | null
   /** Input level 0..1 (RMS), updated while listening even when no pitch is found. */
   level: number
   /** Input devices the browser offers; labels appear after the first permission grant. */
@@ -59,7 +61,7 @@ export interface PitchState {
  */
 export function usePitch(saHz: number) {
   const [listening, setListening] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [problem, setProblem] = useState<MicrophoneProblem | null>(null)
   const [reading, setReading] = useState<SwaraReading | null>(null)
   const [history, setHistory] = useState<readonly PitchPoint[]>([])
   const [level, setLevel] = useState(0)
@@ -94,7 +96,7 @@ export function usePitch(saHz: number) {
   const start = useCallback(async () => {
     if (micRef.current?.running) return
     if (!isMicrophoneSupported()) {
-      setError('This browser does not support microphone input.')
+      setProblem({ kind: MIC_PROBLEM.CANNOT_CAPTURE, reason: '' })
       return
     }
     try {
@@ -114,19 +116,21 @@ export function usePitch(saHz: number) {
         const cutoff = now - HISTORY_SECONDS * 1000
         const hist = historyRef.current
         hist.push({ time: now, centsFromSa: next?.centsFromSa ?? null })
-        while (hist.length && hist[0].time < cutoff) hist.shift()
+        // Drop the points that have aged out. They are at the front, so the search stops at the first one kept.
+        const kept = hist.findIndex((point) => point.time >= cutoff)
+        hist.splice(0, kept === -1 ? hist.length : kept)
         setReading(next)
         setHistory([...hist])
       })
       micRef.current = mic
       setActiveDevice(mic.activeLabel)
       setActiveEchoCancellation(mic.activeEchoCancellation)
-      setError(null)
+      setProblem(null)
       setListening(true)
       // Labels become available once permission has been granted.
       void refreshDevices()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setProblem(microphoneProblem(err))
       setListening(false)
     }
   }, [refreshDevices])
@@ -175,7 +179,7 @@ export function usePitch(saHz: number) {
 
   return {
     listening,
-    error,
+    problem,
     level,
     devices,
     deviceId,
