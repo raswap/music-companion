@@ -63,6 +63,42 @@ test('AC5, AC6: in English they are Latin, and changing the language changes the
   expect(requests).toEqual([])
 })
 
+const tanpura = (page: Page, name = 'Tanpura') => page.getByRole('region', { name })
+const stringLabels = (region: Locator) => region.locator('[data-part="string"] [data-part="label"]')
+/**
+ * Where each string's line is laid out across the board.
+ * Time: O(s) in the strings. Space: O(s).
+ */
+const stringPlaces = (region: Locator) =>
+  region.locator('[data-part="string"] [data-part="line"]').evaluateAll((lines) => lines.map((line) => Math.round(line.getBoundingClientRect().left)))
+
+test('AC3: in Hindi the tanpura labels its strings in Devanagari, keeps the mandra dots, and offers प, म and नि', async ({ page }) => {
+  await page.goto('./')
+  await expect(stringLabels(tanpura(page))).toHaveText(['Pa', 'Sa', 'Sa', 'Sa'])
+  await hindi(page).click()
+  const region = tanpura(page, 'तानपूरा')
+
+  await expect(stringLabels(region)).toHaveText(['प', 'सा', 'सा', 'सा'])
+  const dots = await region.locator('[data-part="string"] [data-part="dot"]').evaluateAll((all) => all.map((dot) => getComputedStyle(dot).visibility))
+  expect(dots).toEqual(['visible', 'hidden', 'hidden', 'visible'])
+  const choice = region.getByRole('radiogroup', { name: 'पहला तार' })
+  await expect(choice.getByRole('radio')).toHaveText(['प', 'म', 'नि'])
+
+  await choice.getByRole('radio', { name: 'नि' }).click()
+  await expect(stringLabels(region)).toHaveText(['नि', 'सा', 'सा', 'सा'])
+})
+
+test('AC10: the strings stay where they are when the language changes, and the tanpura fits at 390 pixels in Hindi', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  const inEnglish = await stringPlaces(tanpura(page))
+  await hindi(page).click()
+  await expect(stringLabels(tanpura(page, 'तानपूरा')).first()).toHaveText('प')
+
+  expect(await stringPlaces(tanpura(page, 'तानपूरा'))).toEqual(inEnglish)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
 const WIDTHS = [
   { name: 'a phone', width: 390, height: 844 },
   { name: 'a desktop', width: 1280, height: 900 },
