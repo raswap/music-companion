@@ -8,7 +8,7 @@ const stopButton = (page: Page) => tanpura(page).getByRole('button', { name: 'St
 const status = (page: Page) => tanpura(page).getByRole('status')
 const sound = (page: Page) => tanpura(page).locator('summary')
 const recording = (page: Page) => tanpura(page).getByRole('combobox', { name: 'Recording' })
-const sa = (page: Page) => page.locator('.panel select').first()
+const sa = (page: Page) => page.getByRole('region', { name: 'Sa', exact: true }).getByLabel('Note')
 
 /** Holds every recording back until the returned function is called, so the loading state can be seen. */
 async function holdRecordings(page: Page): Promise<() => void> {
