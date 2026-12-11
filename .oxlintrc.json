@@ -27,8 +27,7 @@
     {
       "files": [
         "src/features/microphone/components/InputLevel.tsx",
-        "src/features/microphone/components/MicSelector.tsx",
-        "src/features/sa/components/SaSelector.tsx"
+        "src/features/microphone/components/MicSelector.tsx"
       ],
       "rules": {
         "component-logic/no-react-hook": "off",
@@ -39,8 +38,7 @@
     {
       "files": [
         "src/features/microphone/components/InputLevel.tsx",
-        "src/features/microphone/components/MicSelector.tsx",
-        "src/features/sa/components/SaSelector.tsx"
+        "src/features/microphone/components/MicSelector.tsx"
       ],
       "rules": { "interface-text/no-literal-text": "off" }
     },

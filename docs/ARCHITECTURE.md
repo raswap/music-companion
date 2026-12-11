@@ -287,7 +287,7 @@ reducers.
 | `PitchTape` | `src/features/pitch-tape/` |
 | `MicSelector`, `InputLevel` | `src/features/microphone/` |
 | `RagaSelector`, `RagaAlert` | `src/features/raga/` |
-| `SaSelector` | `src/features/sa/` |
+| `SaSelector` | `src/features/sa/`, since replaced by `SaControl` |
 
 ## Migration
 

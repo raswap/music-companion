@@ -149,7 +149,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Tanpura with the string board, on the kit and in both
         languages, with a loading state. Spec:
         [specs/tanpura.md](specs/tanpura.md).
-  - [ ] Sa control on the kit, in both languages, saved across
+  - [x] Sa control on the kit, in both languages, saved across
         visits. Spec: [specs/sa.md](specs/sa.md).
   - [ ] Microphone controls on the kit, behind their own control.
   - [ ] Practice page layout: three columns on wide screens, the phone
