@@ -16,7 +16,8 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
 - [ ] Stopgap string gate: ignore Sa and Pa readings that are no louder than
       the measured bleed, so the drone is not shown as the singer in pauses.
 - [ ] Relabel the "Cancel tanpura bleed" switch honestly: plain browser echo
-      cancellation does not cancel Web Audio output in Chrome.
+      cancellation does not cancel Web Audio output in Chrome. Specified in
+      [specs/microphone.md](specs/microphone.md), AC11 and AC12.
 - [ ] Bleed subtraction in the detector: feed the tanpura output into the
       capture worklet as a second input, learn the bleed transfer when the
       tanpura starts and whenever no voice is present, subtract before pitch
@@ -151,7 +152,8 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         [specs/tanpura.md](specs/tanpura.md).
   - [x] Sa control on the kit, in both languages, saved across
         visits. Spec: [specs/sa.md](specs/sa.md).
-  - [ ] Microphone controls on the kit, behind their own control.
+  - [ ] Microphone controls on the kit, in both languages. Spec:
+        [specs/microphone.md](specs/microphone.md).
   - [x] Swara labels in Devanagari when the interface is in Hindi:
         raga card, pitch tape, tanpura. Spec:
         [specs/swara-script.md](specs/swara-script.md).
