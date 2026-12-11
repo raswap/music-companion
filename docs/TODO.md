@@ -152,7 +152,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Sa control on the kit, in both languages, saved across
         visits. Spec: [specs/sa.md](specs/sa.md).
   - [ ] Microphone controls on the kit, behind their own control.
-  - [ ] Swara labels in Devanagari when the interface is in Hindi:
+  - [x] Swara labels in Devanagari when the interface is in Hindi:
         raga card, pitch tape, tanpura. Spec:
         [specs/swara-script.md](specs/swara-script.md).
   - [ ] Practice page layout: three columns on wide screens, the phone
