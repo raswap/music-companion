@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react'
 import { Button, Heading, Stack, Text, cn } from '@/components'
-import { DEFAULT_SA, classify, saToHz, type SaSetting } from '@/domain'
+import { classify, saToHz } from '@/domain'
 import { LanguageSwitch } from '@/features/language'
 import { InputLevel, MicSelector } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
-import { SaSelector } from '@/features/sa'
+import { SaSelector, useSavedSa } from '@/features/sa'
 import { SargamLadder } from '@/features/sargam-ladder'
 import { SurMeter } from '@/features/sur-meter'
 import { Tanpura, useTanpura, useTanpuraSettings } from '@/features/tanpura'
@@ -19,9 +18,9 @@ import './practice.css'
 export function PracticePage() {
   const say = useMessages('practice')
   const [raga, setRaga] = useSavedRaga()
-  const [sa, setSa] = useState<SaSetting>(DEFAULT_SA)
+  const [sa, setSa] = useSavedSa()
   const [tanpuraSettings, setTanpuraSettings] = useTanpuraSettings()
-  const saHz = useMemo(() => saToHz(sa), [sa])
+  const saHz = saToHz(sa)
 
   const pitch = usePitch(saHz)
   const tanpura = useTanpura(saHz, tanpuraSettings)
