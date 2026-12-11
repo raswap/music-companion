@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_SA, formatSa, hzToSa, saToHz } from './sa'
+import { DEFAULT_SA, formatCents, formatSa, hzToSa, saToHz } from './sa'
 
 describe('saToHz', () => {
   it('returns 440 for A4', () => {
@@ -43,5 +43,18 @@ describe('formatSa', () => {
     expect(formatSa({ note: 'C#', octave: 3, fineCents: 0 })).toBe('C#3')
     expect(formatSa({ note: 'D', octave: 3, fineCents: 12 })).toBe('D3 +12¢')
     expect(formatSa({ note: 'D', octave: 3, fineCents: -7 })).toBe('D3 -7¢')
+  })
+})
+
+describe('formatCents', () => {
+  it('Sa spec AC7: writes cents with a plus sign above zero, a minus sign below and none at zero', () => {
+    expect(formatCents(12)).toBe('+12¢')
+    expect(formatCents(-7)).toBe('-7¢')
+    expect(formatCents(0)).toBe('0¢')
+  })
+
+  it('rounds to a whole cent and never writes "-0¢"', () => {
+    expect(formatCents(11.6)).toBe('+12¢')
+    expect(formatCents(-0.4)).toBe('0¢')
   })
 })
