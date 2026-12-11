@@ -1,6 +1,6 @@
 # Sa
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
