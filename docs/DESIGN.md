@@ -25,8 +25,8 @@ On a wide screen the page is three columns:
 The microphone picker and the Sa fine-tuning move behind their
 controls; they are settings, not something to watch while singing. The
 Sa fine-tuning is a section that opens in place
-([spec](specs/sa.md)). How the microphone picker opens is for its own
-spec.
+([spec](specs/sa.md)). The microphone's settings open in place too,
+below the listen button ([spec](specs/microphone.md)).
 
 ## The dial
 
