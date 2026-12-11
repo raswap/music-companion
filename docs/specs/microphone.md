@@ -1,6 +1,6 @@
 # Microphone
 
-Status: draft
+Status: agreed
 
 ## Purpose
 
