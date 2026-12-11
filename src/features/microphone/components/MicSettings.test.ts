@@ -72,8 +72,8 @@ describe('MicSettings', () => {
     const missing = render({ devices: [] })
     expect(text(missing, 'data-part="names"')).toBe('Device names appear after you allow the microphone once.')
     expect(text(render(), 'data-part="names"')).toBe('')
-    expect(classes(tag(render(), 'data-part="names"'))).toEqual(expect.arrayContaining(['h-10', 'line-clamp-2']))
-    expect(attribute(tag(missing, '<select'), 'aria-describedby')).toBe(attribute(tag(missing, 'data-part="names"'), 'id'))
+    expect(classes(tag(render(), 'data-part="names"'))).toEqual(expect.arrayContaining(['h-11', 'line-clamp-2']))
+    expect(attribute(missing.match(/<select[^>]*>/)?.[0] ?? '', 'aria-describedby')).toBe(attribute(tag(missing, 'data-part="names"'), 'id'))
   })
 
   it('AC11: echo cancellation is a switch named for what it is, set as the singer left it', () => {
@@ -92,7 +92,16 @@ describe('MicSettings', () => {
     )
     expect(line(render({ echoCancellation: false }))).toBe('Off. Headphones give the best accuracy.')
     expect(line(render({ echoCancellation: false }, true))).toBe('Off. Use headphones, or the tanpura from your speakers may be heard as your voice.')
-    expect(classes(tag(render(), 'data-part="echo"'))).toEqual(expect.arrayContaining(['h-20', 'line-clamp-4']))
+    expect(classes(tag(render(), 'data-part="echo"'))).toEqual(expect.arrayContaining(['h-17', 'line-clamp-3']))
+  })
+
+  it('AC12: the line is a polite status, as it changes by itself when the device refuses', () => {
+    expect(tag(render(), 'data-part="echo"')).toContain('role="status"')
+  })
+
+  it('AC15: device names are shown as the browser gives them, and page translation leaves them alone', () => {
+    expect(render()).toMatch(/<option[^>]*translate="no"[^>]*>USB Audio</)
+    expect(render()).not.toMatch(/<option[^>]*translate="no"[^>]*>Browser default</)
   })
 
   it('AC12, AC16: the switch is described by its line', () => {
