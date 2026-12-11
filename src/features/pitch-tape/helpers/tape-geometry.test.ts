@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { LANGUAGE, type Language } from '@/constants'
 import { RAGAS, YAMAN, type Raga } from '@/domain'
 import { GRID_LINE } from '../constants/tape'
-import { TAPE_RANGE, tapeGrid, tapeRuns } from './tape-geometry'
+import { TAPE_RANGE, markRect, tapeGrid, tapeRuns } from './tape-geometry'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
 const SPAN = 10_000
@@ -48,14 +49,15 @@ describe('tapeRuns: the line', () => {
 })
 
 describe('tapeGrid: the grid', () => {
-  const kinds = (raga: Raga) => tapeGrid(raga).map((line) => line.kind)
-  const labels = (raga: Raga) => tapeGrid(raga).flatMap((line) => line.label ?? [])
+  const grid = (raga: Raga, language: Language = LANGUAGE.ENGLISH) => tapeGrid(raga, language)
+  const kinds = (raga: Raga) => grid(raga).map((line) => line.kind)
+  const labels = (raga: Raga, language?: Language) => grid(raga, language).flatMap((line) => line.label?.text ?? [])
+  const marks = (raga: Raga, language?: Language) => grid(raga, language).flatMap((line) => line.label?.mark ?? [])
 
   it('AC5: one line for each swara position in range, from the bottom of the tape up', () => {
-    const grid = tapeGrid(YAMAN)
     // Ma♯ to Ni of the mandra saptak, all twelve of the madhya, and Sa, komal Re and Re of the taar.
-    expect(grid).toHaveLength(6 + 12 + 3)
-    const heights = grid.map((line) => line.y)
+    expect(grid(YAMAN)).toHaveLength(6 + 12 + 3)
+    const heights = grid(YAMAN).map((line) => line.y)
     expect(heights).toEqual(heights.toSorted((a, b) => b - a))
     expect(heights.every((y) => y >= 0 && y <= 1)).toBe(true)
   })
@@ -69,12 +71,42 @@ describe('tapeGrid: the grid', () => {
     expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.VARJIT)).toHaveLength(2 + 5 + 1)
   })
 
-  it('AC8: allowed lines carry the Latin label; varjit lines carry none', () => {
+  it('AC8: in English allowed lines carry the Latin label, with no mark; varjit lines carry none', () => {
     expect(labels(YAMAN)).toEqual(['Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re'])
-    expect(tapeGrid(YAMAN).filter((line) => line.kind === GRID_LINE.VARJIT && line.label !== null)).toEqual([])
+    expect(new Set(marks(YAMAN))).toEqual(new Set(['shuddh']))
+    expect(grid(YAMAN).filter((line) => line.kind === GRID_LINE.VARJIT && line.label !== null)).toEqual([])
+  })
+
+  it('AC8: in Hindi they carry the Devanagari letter, and tivra Ma asks for its stroke', () => {
+    expect(labels(YAMAN, LANGUAGE.HINDI)).toEqual(['म', 'प', 'ध', 'नि', 'सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा', 'रे'])
+    expect(marks(YAMAN, LANGUAGE.HINDI).filter((mark) => mark === 'tivra')).toHaveLength(2)
+    expect(grid(YAMAN, LANGUAGE.HINDI).filter((line) => line.kind === GRID_LINE.VARJIT && line.label !== null)).toEqual([])
+  })
+
+  it('AC8: in Hindi the komal swaras of Todi ask for the line below', () => {
+    const komal = labels(TODI, LANGUAGE.HINDI).filter((_label, position) => marks(TODI, LANGUAGE.HINDI)[position] === 'komal')
+    expect(komal).toEqual(['ध', 'रे', 'ग', 'ध', 'रे'])
   })
 
   it('AC9: another raga gives its own grid', () => {
     expect(labels(TODI)).toEqual(['Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭'])
+  })
+})
+
+describe('markRect: where a mark is drawn on a label', () => {
+  // A label 20 wide whose text is centred on row 100 and starts at 4, in 12 pixel type with marks 4 long and 1 thick.
+  const box = { left: 4, middle: 100, width: 20 }
+  const type = { size: 12, mark: 4, thin: 1 }
+
+  it('AC8: a shuddh swara has no mark', () => {
+    expect(markRect('shuddh', box, type)).toBeNull()
+  })
+
+  it('AC8: the komal line runs the width of the letter, just below it', () => {
+    expect(markRect('komal', box, type)).toEqual({ x: 4, y: 106, width: 20, height: 1 })
+  })
+
+  it('AC8: the tivra stroke stands over the middle of the letter, just above it', () => {
+    expect(markRect('tivra', box, type)).toEqual({ x: 13.5, y: 90, width: 1, height: 4 })
   })
 })
