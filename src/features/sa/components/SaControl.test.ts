@@ -99,6 +99,11 @@ describe('SaControl', () => {
     expect(slider).toContain('max="50"')
   })
 
+  it('AC10: the line with the Sa is a box of fixed width with its figures set to the right, so a longer Sa moves nothing', () => {
+    const line = tag(render(A2_SHARP_12), 'data-part="line"').match(/class="([^"]*)"/)?.[1].split(' ') ?? []
+    expect(line).toEqual(expect.arrayContaining(['w-44', 'shrink-0', 'text-right', 'tabular-nums']))
+  })
+
   it('AC10: the line with the Sa and the line under the button are there in every state', () => {
     const states = [render(), render(DEFAULT_SA, HEARD), render(A2_SHARP_12, 30)]
     expect(states.every((html) => html.includes('data-part="line"') && html.includes('data-part="hint"'))).toBe(true)
