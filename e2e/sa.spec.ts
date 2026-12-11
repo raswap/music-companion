@@ -15,13 +15,19 @@ const cents = (page: Page) => sa(page).getByRole('slider', { name: 'Cents' })
 const KEY = 'music-companion.sa'
 
 /**
- * Where the control's parts are laid out. They must be in the same place whatever is heard (AC10).
+ * Where the control's parts are laid out, measured from the control's own corner, so that only movement inside
+ * it counts. They must be in the same place whatever is heard (AC10).
  * Time: O(c) in the parts. Space: O(c).
  */
 const places = (page: Page) =>
-  sa(page)
-    .locator('[data-part="line"], select, [role="radiogroup"], [data-part="voice"], [data-part="hint"], summary')
-    .evaluateAll((parts) => parts.map((part) => `${(part as HTMLElement).offsetLeft},${(part as HTMLElement).offsetTop}`))
+  sa(page).evaluate((region) => {
+    const corner = region.getBoundingClientRect()
+    const parts = region.querySelectorAll('[data-part="line"], select, [role="radiogroup"], [data-part="voice"], [data-part="hint"], summary')
+    return [...parts].map((part) => {
+      const box = part.getBoundingClientRect()
+      return `${Math.round(box.left - corner.left)},${Math.round(box.top - corner.top)}`
+    })
+  })
 
 test('AC1, AC2, AC3: the note and the octave are each a choice of one, and the line shows the Sa and its frequency', async ({ page }) => {
   await page.goto('./')
@@ -67,9 +73,9 @@ test('AC5, AC6, AC10: the voice button waits for a pitch, then sets the Sa to it
   const [, heardNote, heardOctave, heardCents = '0¢'] = written.match(/^([A-G]#?)([234])(?: ([+-]\d+¢))? ·/)!
   await expect(note(page)).toHaveValue(heardNote)
   await expect(octave(page).getByRole('radio', { checked: true })).toHaveText([heardOctave])
+  expect(await places(page)).toEqual(silent)
   await fineTuning(page).click()
   await expect(cents(page)).toHaveAttribute('aria-valuetext', heardCents)
-  expect((await places(page)).slice(0, 5)).toEqual(silent.slice(0, 5))
 })
 
 test('AC7, AC12: "Fine tuning" is closed until opened, and its slider is worked from the keyboard', async ({ page }) => {
