@@ -27,7 +27,7 @@ export function SaControl({ sa, onChange, heardHz }: Props) {
         <Heading level={2} id={heading}>
           {words.label}
         </Heading>
-        <Text data-part="line" className="h-6 font-mono text-sm whitespace-nowrap tabular-nums">
+        <Text data-part="line" className="h-6 w-44 shrink-0 text-right font-mono text-sm whitespace-nowrap tabular-nums">
           {words.line}
         </Text>
       </Stack>
