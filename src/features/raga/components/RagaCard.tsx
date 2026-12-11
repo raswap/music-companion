@@ -1,6 +1,8 @@
 import { Heading, Stack, Tabs, TabsList, TabsPanel, TabsTab, Text, cn } from '@/components'
 import type { Raga } from '@/domain'
-import { describeRaga, ragaChooser, type RagaSummary } from '../helpers/raga-card'
+import { SWARA_MARK } from '@/helpers/swara-mark'
+import type { WrittenSwara } from '@/helpers/swara-script'
+import { describeRaga, ragaChooser } from '../helpers/raga-card'
 import { useRagaWords } from '../hooks/useRagaWords'
 
 interface Props {
@@ -12,15 +14,16 @@ const ROW_LABEL = 'text-xs font-bold tracking-label text-inherit uppercase'
 /** Shown from the md breakpoint only: below it the card is a strip of the tabs and the aroha. */
 const WIDE_ONLY = 'hidden md:block'
 
-function Steps({ part, title, swaras, className }: { part: string; title: string; swaras: RagaSummary['aroha']; className?: string }) {
+function Steps({ part, title, swaras, className }: { part: string; title: string; swaras: WrittenSwara[]; className?: string }) {
   return (
     <Stack data-part={part} className={cn('items-end md:flex-row md:items-baseline md:gap-3', className)}>
       <Text className={ROW_LABEL}>{title}</Text>
-      <Stack className="flex-row flex-wrap gap-x-2">
+      {/* Below md the Latin labels wrap to a second line and the Devanagari do not, so the height of two is kept for both. */}
+      <Stack className="min-h-12 flex-row flex-wrap content-start gap-x-2 md:min-h-0">
         {swaras.map((swara, position) => (
           // The same swara can come twice in a scale, so the position is part of the key.
-          <Text key={`${position}-${swara.id}`} data-part="step" className="font-bold text-inherit">
-            {swara.label}
+          <Text key={`${position}-${swara.text}`} data-part="step" data-mark={swara.mark} className={cn('font-bold text-inherit', SWARA_MARK[swara.mark])}>
+            {swara.text}
           </Text>
         ))}
       </Stack>
@@ -58,8 +61,8 @@ export function RagaCard({ raga, onChange }: Props) {
           <Text data-part="when" className={cn('font-semibold text-inherit', WIDE_ONLY)}>
             {words.when}
           </Text>
-          <Steps part="aroha" title={words.arohaTitle} swaras={summary.aroha} />
-          <Steps part="avaroha" title={words.avarohaTitle} swaras={summary.avaroha} className="hidden md:flex" />
+          <Steps part="aroha" title={words.arohaTitle} swaras={words.aroha} />
+          <Steps part="avaroha" title={words.avarohaTitle} swaras={words.avaroha} className="hidden md:flex" />
           <Text data-part="vadi" className={cn('font-semibold text-inherit', WIDE_ONLY)}>
             {words.vadi}
           </Text>
