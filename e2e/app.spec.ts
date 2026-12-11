@@ -62,7 +62,7 @@ test('Yaman: every swara of the aroha is heard in tune and shuddh Ma is flagged'
   await page.goto('./')
   await page.getByRole('button', { name: 'Start listening' }).click()
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
-  await expect(page.locator('.input-level')).toBeVisible()
+  await expect(page.getByRole('meter', { name: 'Microphone input level' })).toBeVisible()
   await recordStates(page)
 
   const expected = ['Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni'].map((s) => `${s}|${INTONATION.IN_TUNE}`)

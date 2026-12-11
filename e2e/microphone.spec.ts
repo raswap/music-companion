@@ -21,6 +21,47 @@ async function refuse(page: Page, name: string, message = '', once = false): Pro
   )
 }
 
+/**
+ * Where on the page, not on the screen, a part sits, and how big it is: clicking scrolls the screen, which moves nothing on the page.
+ * Time: O(1), four numbers. Space: O(1).
+ */
+const placeOf = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((part) => {
+    const box = part.getBoundingClientRect()
+    return [box.left + window.scrollX, box.top + window.scrollY, box.width, box.height].map(Math.round)
+  })
+
+const level = (page: Page) => page.locator('[data-part="level"]')
+const meter = (page: Page, name = 'Microphone input level') => page.getByRole('meter', { name })
+
+test('AC3 to AC6: the level meter keeps its place while hidden, then shows that sound is arriving', async ({ page }) => {
+  await page.goto('./')
+  // Hidden, and so not offered to assistive technology, but taking its room beside the listen button.
+  await expect(level(page)).toBeHidden()
+  const before = await placeOf(page, '[data-part="level"]')
+  expect(before[2]).toBeGreaterThan(0)
+
+  await listen(page).click()
+
+  await expect(meter(page)).toBeVisible()
+  await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
+  await expect(level(page).locator('[data-part="word"]')).toHaveText('Mic level')
+  expect(Number(await meter(page).getAttribute('aria-valuenow'))).toBeGreaterThan(0)
+  expect(await placeOf(page, '[data-part="level"]')).toEqual(before)
+  // It is not announced: the value changes many times a second.
+  expect(await level(page).evaluate((part) => part.closest('[aria-live], [role="status"], [role="alert"]'))).toBeNull()
+})
+
+test('AC4, AC15: the meter and its word are in Hindi once Hindi is chosen', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'हिन्दी' }).click()
+  await page.getByRole('button', { name: 'सुनना शुरू करें' }).click()
+
+  await expect(meter(page, 'माइक्रोफ़ोन इनपुट स्तर')).toBeVisible()
+  await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
+  await expect(level(page).locator('[data-part="word"]')).toHaveText('माइक का स्तर')
+})
+
 const CAUSES = [
   { name: 'NotAllowedError', problem: MIC_PROBLEM.BLOCKED, says: "Microphone access is blocked. Allow the microphone for this site in the browser's address bar, then try again." },
   { name: 'NotFoundError', problem: MIC_PROBLEM.NOT_FOUND, says: 'No microphone was found. Check that one is connected and chosen as the input device.' },
@@ -59,16 +100,6 @@ test('AC1, AC15: the alert is in Hindi once Hindi is chosen', async ({ page }) =
 
   await expect(alert(page)).toHaveText('माइक्रोफ़ोन की अनुमति नहीं है। ब्राउज़र की एड्रेस बार में इस साइट के लिए माइक्रोफ़ोन की अनुमति दें, फिर दोबारा कोशिश करें।')
 })
-
-/**
- * Where on the page, not on the screen, a part sits, and how big it is: clicking scrolls the screen, which moves nothing on the page.
- * Time: O(1), four numbers. Space: O(1).
- */
-const placeOf = (page: Page, selector: string) =>
-  page.locator(selector).evaluate((part) => {
-    const box = part.getBoundingClientRect()
-    return [box.left + window.scrollX, box.top + window.scrollY, box.width, box.height].map(Math.round)
-  })
 
 test('AC2: the alert has its place before there is one, shows without moving the tape, and clears when listening starts', async ({ page }) => {
   await refuse(page, 'NotReadableError', '', true)
