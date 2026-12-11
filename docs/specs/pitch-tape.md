@@ -40,9 +40,9 @@ The grid.
   written in the script of the language
   ([swara-script.md](swara-script.md)): "Ga" and "Ma♯" in English, "ग"
   and "म" with its stroke above in Hindi. The labels stand in a column
-  at the left that the grid lines start after, so the line below a
-  komal swara is not mistaken for the grid line. Varjit lines carry no
-  label.
+  at the left that the grid lines start after, each level with its own
+  line, so the line below a komal swara is not mistaken for the grid
+  line. Varjit lines carry no label.
 - AC9: Changing the raga redraws the grid for the new raga at once.
 
 The theme.
