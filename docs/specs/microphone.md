@@ -69,8 +69,8 @@ For everyone.
 
 - AC14: Nothing the microphone does moves anything on the page
   ([stable-layout.md](stable-layout.md)). Starting to listen is
-  measured too: today it moves the page by 24 pixels, when the line in
-  AC9 goes.
+  measured too: today it moves what is below the old controls by 24
+  pixels.
 - AC15: Everything is in English and Hindi ([i18n.md](i18n.md)); the
   wording is in the table below. Device names are the browser's and
   are shown as given.
