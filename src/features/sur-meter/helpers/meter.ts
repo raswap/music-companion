@@ -1,6 +1,6 @@
 import { clamp } from 'es-toolkit'
 import { INTONATION, type Intonation } from '@/constants'
-import { DEFAULT_THRESHOLDS, type SwaraReading } from '@/domain'
+import { DEFAULT_THRESHOLDS, formatCents, type SwaraReading } from '@/domain'
 import type { MessageName } from '@/services/i18n'
 import { METER_STATE, SIDE, type MeterState, type Side } from '../constants/meter'
 
@@ -40,12 +40,6 @@ export function needleDegrees(cents: number): number {
 
 /** Half-width of the in-tune zone, on the needle's scale. */
 export const IN_TUNE_ZONE_DEGREES = needleDegrees(DEFAULT_THRESHOLDS.inTune)
-
-function centsText(cents: number): string {
-  const whole = Math.round(cents)
-  if (whole > 0) return `+${whole}¢`
-  return `${whole === 0 ? 0 : whole}¢` // never "-0¢"
-}
 
 const NOTHING_SUNG = { reading: null, cents: null, needle: null, hint: null, hertz: null }
 
@@ -96,7 +90,7 @@ export function describeMeter({ listening, reading, intonation }: MeterInput): M
     state: intonation,
     reading,
     pill: wording.pill[side],
-    cents: wording.measured ? centsText(reading.cents) : null,
+    cents: wording.measured ? formatCents(reading.cents) : null,
     needle: wording.measured ? needleDegrees(reading.cents) : null,
     hint: wording.hint?.[side] ?? null,
     hertz: reading.frequency.toFixed(1),
