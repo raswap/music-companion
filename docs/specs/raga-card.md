@@ -27,8 +27,10 @@ What the card shows for the current raga.
 
 - AC5: Its name, and its time of day and thaat on one line: "Evening ·
   Kalyan thaat", "Late morning · Todi thaat".
-- AC6: Its aroha and its avaroha, each as the swaras' Latin labels in
-  order ("Ni Re Ga Ma♯ Dha Ni Sa").
+- AC6: Its aroha and its avaroha, each as the swaras' labels in order,
+  in the script of the language
+  ([swara-script.md](swara-script.md)): "Ni Re Ga Ma♯ Dha Ni Sa" in
+  English, "नि रे ग म ध नि सा" in Hindi with the stroke above tivra Ma.
 - AC7: Its vadi and its samvadi, named as such and by the swara's full
   name: "Vadi Ga · Samvadi Ni", "Vadi komal Dha · Samvadi komal Ga".
 - AC8: Its one-line description.
@@ -57,8 +59,8 @@ For everyone.
   does not scroll sideways.
 - AC13: The card and the alert are in English and Hindi
   ([i18n.md](i18n.md)), and change at once when the language does. The
-  wording is in the table below. The aroha and the avaroha stay in
-  Latin labels in both languages.
+  wording is in the table below. The aroha and the avaroha change
+  script with the language (AC6).
 
 ## Wording
 
@@ -97,9 +99,6 @@ description). The swara names come from the `music` group.
 - Pakad and other phrases; checking that the singer follows the aroha
   and avaroha.
 - Adding ragas. That is data in `src/domain/ragas.ts` and its messages.
-- Showing the aroha and the avaroha in Devanagari when the interface is
-  in Hindi. The languages spec keeps script out of the language choice;
-  it can be decided there for the whole app.
 - Where the card sits on the page. The three column layout has its own
   spec.
 

@@ -22,6 +22,11 @@ const steps = (html: string, name: string) => {
   const row = html.match(new RegExp(`<[^>]*data-part="${name}"[^>]*>(.*?)</div>`, 's'))?.[1] ?? ''
   return [...row.matchAll(/data-part="step"[^>]*>([^<]*)</g)].map((match) => match[1])
 }
+/** The mark each step asks to have drawn on it, in order. */
+const marks = (html: string, name: string) => {
+  const row = html.match(new RegExp(`<[^>]*data-part="${name}"[^>]*>(.*?)</div>`, 's'))?.[1] ?? ''
+  return [...row.matchAll(/<p[^>]*data-part="step"[^>]*>/g)].map((match) => match[0].match(/data-mark="([^"]*)"/)?.[1])
+}
 
 describe('RagaCard', () => {
   it('AC1: has a tab list named "Raga" with one tab per raga, in order', () => {
@@ -65,13 +70,30 @@ describe('RagaCard', () => {
     expect(part(html, 'when')).toBe('दिन का दूसरा प्रहर · तोड़ी थाट')
   })
 
-  it('AC13: in Hindi the row titles, the vadi line and the description are in Hindi, and the scale stays in Latin labels', () => {
+  it('AC6: in English the labels say komal and tivra themselves, so no mark is drawn on any step', () => {
+    expect(steps(render(TODI), 'aroha')).toContain('Re♭')
+    expect(new Set(marks(render(TODI), 'aroha'))).toEqual(new Set(['shuddh']))
+  })
+
+  it('AC6: in Hindi the aroha and the avaroha are in Devanagari, with the stroke above tivra Ma', () => {
+    const html = render(YAMAN, LANGUAGE.HINDI)
+    expect(steps(html, 'aroha')).toEqual(['नि', 'रे', 'ग', 'म', 'ध', 'नि', 'सा'])
+    expect(marks(html, 'aroha')).toEqual(['shuddh', 'shuddh', 'shuddh', 'tivra', 'shuddh', 'shuddh', 'shuddh'])
+    expect(steps(html, 'avaroha')).toEqual(['सा', 'नि', 'ध', 'प', 'म', 'ग', 'रे', 'सा'])
+  })
+
+  it('AC6: in Hindi a komal swara asks for the line below it', () => {
+    const html = render(TODI, LANGUAGE.HINDI)
+    const komal = steps(html, 'avaroha').filter((_step, position) => marks(html, 'avaroha')[position] === 'komal')
+    expect(new Set(komal)).toEqual(new Set(['रे', 'ग', 'ध']))
+  })
+
+  it('AC13: in Hindi the row titles, the vadi line and the description are in Hindi', () => {
     const html = render(YAMAN, LANGUAGE.HINDI)
     expect(html).toContain('>आरोह<')
     expect(html).toContain('>अवरोह<')
     expect(part(html, 'vadi')).toBe('वादी ग · संवादी नि')
     expect(part(html, 'description')).toBe('सभी स्वर शुद्ध, म तीव्र। संपूर्ण जाति का, कल्याण थाट का शाम का राग।')
-    expect(steps(html, 'aroha')).toEqual(['Ni', 'Re', 'Ga', 'Ma♯', 'Dha', 'Ni', 'Sa'])
   })
 
   it('AC12 and the strip: below md only the tabs and the aroha are shown', () => {
