@@ -52,7 +52,14 @@ export function hzToSa(hz: number, a4Hz = A4_HZ): SaSetting {
   return { note: BASE_NOTES[noteIndex], octave, fineCents }
 }
 
+/** A number of cents as written: whole, with a plus sign above zero. "+12¢", "0¢", "-7¢". */
+export function formatCents(cents: number): string {
+  const whole = Math.round(cents)
+  if (whole > 0) return `+${whole}¢`
+  return `${whole === 0 ? 0 : whole}¢` // never "-0¢"
+}
+
 export function formatSa(sa: SaSetting): string {
-  const fine = sa.fineCents === 0 ? '' : ` ${sa.fineCents > 0 ? '+' : ''}${sa.fineCents}¢`
+  const fine = sa.fineCents === 0 ? '' : ` ${formatCents(sa.fineCents)}`
   return `${sa.note}${sa.octave}${fine}`
 }
