@@ -111,8 +111,10 @@ const tapeLabels = (page: Page) =>
     const column = Math.round(3 * Number.parseFloat(style.fontSize) * (canvas.width / canvas.clientWidth))
     const { data } = canvas.getContext('2d')!.getImageData(0, 0, column, canvas.height)
     const drawn = data.filter((value, index) => index % 4 === 3 && value > 0).length
-    const face = (token: string) => getComputedStyle(document.documentElement).getPropertyValue(token).split(',')[0].trim()
-    return { drawn, family: style.fontFamily.split(',')[0].trim(), figures: face('--font-mono'), text: face('--font-sans') }
+    /** The first family of a font list, without the quotes a browser may or may not keep. */
+    const first = (families: string) => families.split(',')[0].trim().replaceAll('"', '')
+    const face = (token: string) => first(getComputedStyle(document.documentElement).getPropertyValue(token))
+    return { drawn, family: first(style.fontFamily), figures: face('--font-mono'), text: face('--font-sans') }
   })
 
 test('AC2, AC6: the tape writes its labels in the text face in Hindi, and going back to English draws exactly what was there', async ({ page }) => {

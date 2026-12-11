@@ -276,7 +276,9 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [ ] More ragas: Bhupali, Bihag, Bhairav, Bageshree (PRD phase 2). Each is a
       definition plus hints in `src/domain/ragas.ts`.
 - [ ] Pitch tape: fix label overlap where swaras sit close together; show
-      only the octave being sung.
+      only the octave being sung. It matters more in Hindi: where a komal
+      swara sits a semitone above another labelled one (Todi's Re over Sa,
+      Dha over Pa), its line below meets the next letter's headline.
 - [ ] Session summary: time in tune, most frequent slips.
 
 ## 6. Browsers and devices (P2)

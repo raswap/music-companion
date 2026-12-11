@@ -94,19 +94,19 @@ describe('tapeGrid: the grid', () => {
 })
 
 describe('markRect: where a mark is drawn on a label', () => {
-  // A label 20 wide whose text is centred on row 100 and starts at 4, in 12 pixel type with marks 4 long and 1 thick.
+  // A label 20 wide whose text is centred on row 100 and starts at 4, in 50 pixel type with marks 10 long and 2 thick.
   const box = { left: 4, middle: 100, width: 20 }
-  const type = { size: 12, mark: 4, thin: 1 }
+  const type = { size: 50, mark: 10, thin: 2 }
 
   it('AC8: a shuddh swara has no mark', () => {
     expect(markRect('shuddh', box, type)).toBeNull()
   })
 
-  it('AC8: the komal line runs the width of the letter, just below it', () => {
-    expect(markRect('komal', box, type)).toEqual({ x: 4, y: 106, width: 20, height: 1 })
+  it('AC8: the komal line runs the width of the letter, right against its foot', () => {
+    expect(markRect('komal', box, type)).toEqual({ x: 4, y: 121, width: 20, height: 2 })
   })
 
-  it('AC8: the tivra stroke stands over the middle of the letter, just above it', () => {
-    expect(markRect('tivra', box, type)).toEqual({ x: 13.5, y: 90, width: 1, height: 4 })
+  it('AC8: the tivra stroke stands over the middle of the letter, right against its headline', () => {
+    expect(markRect('tivra', box, type)).toEqual({ x: 13, y: 69, width: 2, height: 10 })
   })
 })

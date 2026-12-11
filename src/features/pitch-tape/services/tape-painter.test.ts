@@ -63,23 +63,25 @@ describe('paintTape', () => {
     expect(strokeOf(calls, 'varjit-colour').slice(0, 2)).toEqual(['strokeStyle=varjit-colour', 'setLineDash(3,5)'])
   })
 
-  it('AC8, AC10: a labelled line carries its label at the left end, in the line\'s colour and the theme\'s type', () => {
+  it('AC8, AC10: a labelled line carries its label at the left end, level with it, in the line\'s colour and the theme\'s type', () => {
     const { calls } = painted([line(GRID_LINE.ALLOWED, 0.5, { text: 'Ga', mark: 'shuddh' }), line(GRID_LINE.VARJIT, 0.25)], [])
     expect(calls).toContain('font=500 12px Mono')
-    expect(calls.filter((call) => call.startsWith('fillText('))).toEqual(['fillText(Ga,4,93.5)'])
-    expect(calls[calls.indexOf('fillText(Ga,4,93.5)') - 1]).toBe('fillStyle=allowed-colour')
+    expect(calls.filter((call) => call.startsWith('fillText('))).toEqual(['fillText(Ga,4,100.5)'])
+    expect(calls[calls.indexOf('fillText(Ga,4,100.5)') - 1]).toBe('fillStyle=allowed-colour')
     expect(calls.filter((call) => call.startsWith('fillRect('))).toEqual([])
+    // Painting runs on every frame, so a label with no mark is not measured either.
+    expect(calls.filter((call) => call.startsWith('measureText('))).toEqual([])
   })
 
-  it('AC8: a komal letter has the line drawn below it, as wide as the letter', () => {
+  it('AC8: a komal letter has the line drawn below it, as wide as the letter, on whole pixels so it is sharp', () => {
     const { calls } = painted([line(GRID_LINE.ALLOWED, 0.5, { text: 'रे', mark: 'komal' })], [])
-    expect(calls).toContain('fillText(रे,4,93.5)')
-    expect(calls.filter((call) => call.startsWith('fillRect('))).toEqual([`fillRect(4,99.5,${TEXT_WIDTH},1)`])
+    expect(calls).toContain('fillText(रे,4,100.5)')
+    expect(calls.filter((call) => call.startsWith('fillRect('))).toEqual([`fillRect(4,106,${TEXT_WIDTH},1)`])
   })
 
   it('AC8: tivra Ma has the stroke drawn above the middle of it', () => {
     const { calls } = painted([line(GRID_LINE.ALLOWED, 0.5, { text: 'म', mark: 'tivra' })], [])
-    expect(calls.filter((call) => call.startsWith('fillRect('))).toEqual(['fillRect(13.5,83.5,1,4)'])
+    expect(calls.filter((call) => call.startsWith('fillRect('))).toEqual(['fillRect(14,91,1,4)'])
   })
 
   it('AC1, AC10: a run is one stroke in the line colour, through its points scaled to the tape', () => {
