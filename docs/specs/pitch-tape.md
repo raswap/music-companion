@@ -36,8 +36,13 @@ The grid.
   `tape-allowed`.
 - AC7: A line for a swara the raga does not allow is dashed and drawn
   in `tape-varjit`, so the singer can see a varjit swara being touched.
-- AC8: Each allowed line carries the swara's Latin label at its left
-  end ("Ga", "Ma♯"). Varjit lines carry no label.
+- AC8: Each allowed line carries the swara's label at its left end,
+  written in the script of the language
+  ([swara-script.md](swara-script.md)): "Ga" and "Ma♯" in English, "ग"
+  and "म" with its stroke above in Hindi. The labels stand in a column
+  at the left that the grid lines start after, so the line below a
+  komal swara is not mistaken for the grid line. Varjit lines carry no
+  label.
 - AC9: Changing the raga redraws the grid for the new raga at once.
 
 The theme.
@@ -65,8 +70,8 @@ For everyone.
   applies only to the raga alert.
 - The tape does not stop for `prefers-reduced-motion`: its movement is
   the data, not decoration.
-- The grid labels stay in Latin in both languages, like the aroha on
-  the raga card. Script by language is one decision for the whole app.
+- The labels are set in the figures face in English and in the text
+  face in Hindi: the figures face has no Devanagari.
 
 ## Out of scope
 
