@@ -1,8 +1,9 @@
 import { useMessages } from '@/hooks/useMessages'
+import { useSwaraScript } from '@/hooks/useSwaraScript'
 import { instrumentOptions } from '../helpers/instruments'
 import { brightnessText } from '../helpers/shift'
-import type { TanpuraView } from '../helpers/tanpura-view'
-import type { TanpuraSample } from '../types'
+import { FIRST_STRING_CHOICES, type TanpuraView } from '../helpers/tanpura-view'
+import type { FirstString, TanpuraSample } from '../types'
 
 /** The tanpura's text, in the language in use. */
 export interface TanpuraWords {
@@ -13,6 +14,8 @@ export interface TanpuraWords {
   /** Why the drone could not start. Empty when it could. */
   alert: string
   firstString: string
+  /** The first string's three choices, each named in the script of the language. */
+  firstStrings: Array<{ id: FirstString; name: string }>
   volume: string
   sound: string
   recording: string
@@ -29,6 +32,7 @@ export interface TanpuraWords {
  */
 export function useTanpuraWords(view: TanpuraView, brightness: number, samples: readonly TanpuraSample[]): TanpuraWords {
   const say = useMessages('tanpura')
+  const write = useSwaraScript()
   const { recording, failure } = view
   const playing =
     recording &&
@@ -42,6 +46,7 @@ export function useTanpuraWords(view: TanpuraView, brightness: number, samples: 
     status: playing ?? (view.synthesized ? say('synthesized') : ''),
     alert: failure ? say(failure.message, { reason: failure.reason }) : '',
     firstString: say('firstString'),
+    firstStrings: FIRST_STRING_CHOICES.map(({ id, swara }) => ({ id, name: write(swara).text })),
     volume: say('volume'),
     sound: say('sound'),
     recording: say('recording'),
