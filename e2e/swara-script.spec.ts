@@ -99,6 +99,57 @@ test('AC10: the strings stay where they are when the language changes, and the t
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 })
 
+const tape = (page: Page) => page.locator('canvas[role="img"]')
+/**
+ * What the tape has drawn in its label column, the left edge the grid lines start after: how many pixels are
+ * drawn at all, and the typeface the labels are set in.
+ * Time: O(p) in the column's pixels. Space: O(p).
+ */
+const tapeLabels = (page: Page) =>
+  tape(page).evaluate((canvas: HTMLCanvasElement) => {
+    const style = getComputedStyle(canvas)
+    const column = Math.round(3 * Number.parseFloat(style.fontSize) * (canvas.width / canvas.clientWidth))
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, column, canvas.height)
+    const drawn = data.filter((value, index) => index % 4 === 3 && value > 0).length
+    /** The first family of a font list, without the quotes a browser may or may not keep. */
+    const first = (families: string) => families.split(',')[0].trim().replaceAll('"', '')
+    const face = (token: string) => first(getComputedStyle(document.documentElement).getPropertyValue(token))
+    return { drawn, family: first(style.fontFamily), figures: face('--font-mono'), text: face('--font-sans') }
+  })
+
+test('AC2, AC6: the tape writes its labels in the text face in Hindi, and going back to English draws exactly what was there', async ({ page }) => {
+  await page.goto('./')
+  await expect.poll(async () => (await tapeLabels(page)).drawn).toBeGreaterThan(0)
+  const inEnglish = await tapeLabels(page)
+  expect(inEnglish.family).toBe(inEnglish.figures)
+
+  await hindi(page).click()
+  await expect.poll(async () => (await tapeLabels(page)).family).toBe(inEnglish.text)
+  await expect.poll(async () => (await tapeLabels(page)).drawn).not.toBe(inEnglish.drawn)
+  expect((await tapeLabels(page)).drawn).toBeGreaterThan(0)
+
+  await english(page).click()
+  await expect.poll(async () => (await tapeLabels(page)).drawn).toBe(inEnglish.drawn)
+})
+
+test('AC2, AC10: no grid line runs through the label column, and the tape is the same size in both languages', async ({ page }) => {
+  await page.goto('./')
+  await expect.poll(async () => (await tapeLabels(page)).drawn).toBeGreaterThan(0)
+  const size = await tape(page).boundingBox()
+  // A grid line is one colour across the whole width; in the column only the labels are drawn, so no row of it is filled from side to side.
+  const filledRows = await tape(page).evaluate((canvas: HTMLCanvasElement) => {
+    const column = Math.round(3 * Number.parseFloat(getComputedStyle(canvas).fontSize) * (canvas.width / canvas.clientWidth))
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, column, canvas.height)
+    const rows = Array.from({ length: canvas.height }, (_row, y) => data.slice(y * column * 4, (y + 1) * column * 4))
+    return rows.filter((row) => row.every((value, index) => index % 4 !== 3 || value > 0)).length
+  })
+  expect(filledRows).toBe(0)
+
+  await hindi(page).click()
+  await expect.poll(async () => (await tapeLabels(page)).family).not.toBe((await tapeLabels(page)).figures)
+  expect(await tape(page).boundingBox()).toEqual(size)
+})
+
 const WIDTHS = [
   { name: 'a phone', width: 390, height: 844 },
   { name: 'a desktop', width: 1280, height: 900 },

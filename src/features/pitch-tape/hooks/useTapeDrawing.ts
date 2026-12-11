@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { Raga } from '@/domain'
+import { useLanguage } from '@/hooks/useLanguage'
 import { HISTORY_SECONDS, type PitchPoint } from '@/hooks/usePitch'
 import { tapeGrid, tapeRuns, type GridLine } from '../helpers/tape-geometry'
 import { lookFrom, paintTape } from '../services/tape-painter'
@@ -18,7 +19,7 @@ function paint(canvas: HTMLCanvasElement | null, grid: readonly GridLine[], hist
 
 /**
  * Draws the pitch tape on a canvas and keeps it drawn: again whenever
- * the history, the raga or the canvas's size changes. Returns the ref to
+ * the history, the raga, the language or the canvas's size changes. Returns the ref to
  * put on the canvas.
  *
  * The painting waits for the next frame. By then the page has set the
@@ -27,7 +28,8 @@ function paint(canvas: HTMLCanvasElement | null, grid: readonly GridLine[], hist
  */
 export function useTapeDrawing(history: readonly PitchPoint[], raga: Raga): RefObject<HTMLCanvasElement | null> {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const grid = useMemo(() => tapeGrid(raga), [raga])
+  const [language] = useLanguage()
+  const grid = useMemo(() => tapeGrid(raga, language), [raga, language])
   const [resizes, setResizes] = useState(0)
 
   useEffect(() => {

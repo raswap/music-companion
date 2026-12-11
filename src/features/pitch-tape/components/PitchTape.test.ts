@@ -20,6 +20,13 @@ describe('PitchTape', () => {
     expect(render(LANGUAGE.HINDI)).toMatch(/^<canvas[^>]*role="img"[^>]*aria-label="पिछले 10 सेकंड का सुर"/)
   })
 
+  it('AC8: its labels are set in the figures face in English and in the text face in Hindi, which has the Devanagari', () => {
+    const classes = (html: string) => html.match(/class="([^"]*)"/)?.[1].split(' ') ?? []
+    expect(classes(render(LANGUAGE.ENGLISH))).toContain('font-mono')
+    expect(classes(render(LANGUAGE.HINDI))).toContain('font-sans')
+    expect(classes(render(LANGUAGE.HINDI))).not.toContain('font-mono')
+  })
+
   it('AC12: is not a live region', () => {
     expect(render(LANGUAGE.ENGLISH)).not.toMatch(/aria-live|role="status"|role="alert"/)
   })

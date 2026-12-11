@@ -152,7 +152,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Sa control on the kit, in both languages, saved across
         visits. Spec: [specs/sa.md](specs/sa.md).
   - [ ] Microphone controls on the kit, behind their own control.
-  - [ ] Swara labels in Devanagari when the interface is in Hindi:
+  - [x] Swara labels in Devanagari when the interface is in Hindi:
         raga card, pitch tape, tanpura. Spec:
         [specs/swara-script.md](specs/swara-script.md).
   - [ ] Practice page layout: three columns on wide screens, the phone
@@ -276,7 +276,9 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
 - [ ] More ragas: Bhupali, Bihag, Bhairav, Bageshree (PRD phase 2). Each is a
       definition plus hints in `src/domain/ragas.ts`.
 - [ ] Pitch tape: fix label overlap where swaras sit close together; show
-      only the octave being sung.
+      only the octave being sung. It matters more in Hindi: where a komal
+      swara sits a semitone above another labelled one (Todi's Re over Sa,
+      Dha over Pa), its line below meets the next letter's headline.
 - [ ] Session summary: time in tune, most frequent slips.
 
 ## 6. Browsers and devices (P2)

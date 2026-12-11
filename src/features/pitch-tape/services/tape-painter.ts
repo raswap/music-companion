@@ -1,5 +1,5 @@
 import { GRID_LINE, type GridLineKind } from '../constants/tape'
-import type { GridLine, TapePoint } from '../helpers/tape-geometry'
+import { markRect, type GridLine, type TapePoint } from '../helpers/tape-geometry'
 
 /** How the tape is drawn: everything comes from the theme's tokens. */
 export interface TapeLook {
@@ -11,6 +11,10 @@ export interface TapeLook {
   font: string
   /** The label's size in CSS pixels; its place beside the line is worked out from it. */
   fontSize: number
+  /** The length of the stroke above tivra Ma, sized from the letter as the theme sizes it. */
+  mark: number
+  /** The thickness of that stroke and of the line below a komal swara: never less than a pixel. */
+  markThin: number
   /** Width of a grid line. */
   hairline: number
   /** Width of the pitch line. */
@@ -20,6 +24,8 @@ export interface TapeLook {
 /** Lengths of the dashes and the gaps of a varjit line. */
 const VARJIT_DASH = [3, 5]
 const SOLID: number[] = []
+/** The width of the label column at the left, in type sizes. The grid lines start after it, so none runs under a label. */
+const LABEL_COLUMN = 3
 
 /** The tape's look, read from the computed style of its canvas. */
 export function lookFrom(style: CSSStyleDeclaration): TapeLook {
@@ -33,6 +39,9 @@ export function lookFrom(style: CSSStyleDeclaration): TapeLook {
     line: token('--color-tape-line'),
     font: `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
     fontSize: Number.parseFloat(style.fontSize),
+    // The theme gives the marks in em, so they scale with the letter here as they do on the ladder.
+    mark: Number.parseFloat(token('--spacing-mark')) * Number.parseFloat(style.fontSize),
+    markThin: Math.max(1, Number.parseFloat(token('--spacing-mark-thin')) * Number.parseFloat(style.fontSize)),
     hairline: Number.parseFloat(token('--border-width-hairline')),
     thick: Number.parseFloat(token('--border-width-thick')),
   }
@@ -64,19 +73,27 @@ export function paintTape(
   context.font = look.font
   context.textBaseline = 'middle'
   const labelInset = look.fontSize / 3
-  const labelRise = Math.round(look.fontSize * 0.6)
+  const column = LABEL_COLUMN * look.fontSize
+  const type = { size: look.fontSize, mark: look.mark, thin: look.markThin }
   grid.forEach(({ y, kind, label }) => {
     // On the middle of a pixel row, so a hairline is one sharp row and not two blurred ones.
     const row = Math.round(y * height) + 0.5
     context.strokeStyle = look.colours[kind]
     context.setLineDash(kind === GRID_LINE.VARJIT ? VARJIT_DASH : SOLID)
     context.beginPath()
-    context.moveTo(0, row)
+    context.moveTo(column, row)
     context.lineTo(width, row)
     context.stroke()
     if (label === null) return
+    // Level with its own line: the text's middle is the line's row.
     context.fillStyle = look.colours[kind]
-    context.fillText(label, labelInset, row - labelRise)
+    context.fillText(label.text, labelInset, row)
+    // Most labels have no mark, and this runs on every frame: measure only the ones that do.
+    if (label.mark === 'shuddh') return
+    // The komal line and the tivra stroke are drawn, not typed: the fonts have no glyphs for them.
+    const mark = markRect(label.mark, { left: labelInset, middle: row, width: context.measureText(label.text).width }, type)
+    // On whole pixels, so a mark one pixel thick is one sharp row or column and not two blurred ones.
+    if (mark) context.fillRect(Math.round(mark.x), Math.round(mark.y), Math.round(mark.width), Math.round(mark.height))
   })
 
   if (runs.length === 0) return

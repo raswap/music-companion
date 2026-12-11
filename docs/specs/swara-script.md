@@ -1,6 +1,6 @@
 # Swara script
 
-Status: agreed
+Status: built
 
 ## Purpose
 
