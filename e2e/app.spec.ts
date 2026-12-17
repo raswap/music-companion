@@ -278,7 +278,9 @@ test('choices survive a reload', async ({ page }) => {
   await page.goto('./')
   await ragaTab(page, 'Todi').click()
   await page.locator('[data-part="mic-settings"] summary').click()
-  await page.getByRole('switch', { name: 'Browser echo cancellation' }).uncheck()
+  // By its label, as a person does: the checkbox itself is drawn as the track beside it.
+  await page.getByRole('switch', { name: 'Browser echo cancellation' }).locator('xpath=..').click()
+  await expect(page.getByRole('switch', { name: 'Browser echo cancellation' })).not.toBeChecked()
 
   await page.reload()
   await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
