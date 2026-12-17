@@ -116,3 +116,13 @@ test('AC2: the alert has its place before there is one, shows without moving the
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
   await expect(alert(page)).toHaveText('')
 })
+
+test('AC10: with a saved device that is no longer plugged in, listening starts on the browser default', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('music-companion.micDeviceId', 'unplugged-device'))
+  await page.goto('./')
+  await listen(page).click()
+
+  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+  await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
+  await expect(alert(page)).toHaveText('')
+})
