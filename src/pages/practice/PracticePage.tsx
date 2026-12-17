@@ -12,7 +12,6 @@ import { useMessages } from '@/hooks/useMessages'
 import { usePitch } from '@/hooks/usePitch'
 import { useHeldVarjit } from './hooks/useHeldVarjit'
 import { useRagaColours } from './hooks/useRagaColours'
-import './practice.css'
 
 /** The practice screen: lays out the features and connects them. */
 export function PracticePage() {
@@ -30,7 +29,7 @@ export function PracticePage() {
   useRagaColours(raga)
 
   return (
-    <Stack className="app">
+    <Stack className="mx-auto w-full max-w-page gap-5 px-4 pt-4 pb-8">
       <Stack as="header" className="flex-row flex-wrap items-end justify-between gap-4">
         <Stack>
           <Heading level={1} className="text-secondary">
@@ -41,34 +40,38 @@ export function PracticePage() {
         <LanguageSwitch />
       </Stack>
 
-      <Stack as="main" className="gap-5">
-        <RagaCard raga={raga} onChange={setRaga} />
-
-        <section className="feedback">
-          <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
-            <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
-            <SurMeter
-              listening={pitch.listening}
-              reading={pitch.reading}
-              intonation={intonation}
-              notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
-            />
-          </Stack>
-          <div className="row between">
-            <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
+      {/* One order for every width (docs/specs/practice-layout.md): the grid places the regions, so focus follows the same path. */}
+      <Stack as="main" className="gap-5 md:grid md:grid-cols-practice-md md:gap-x-8 lg:grid-cols-practice lg:grid-rows-practice">
+        <Stack className="md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
+          <RagaCard raga={raga} onChange={setRaga} />
+        </Stack>
+        <Stack className="md:col-start-1 md:row-start-2 lg:row-span-2 lg:row-start-1">
+          <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
+        </Stack>
+        <Stack className="items-center gap-4 md:col-start-2 md:row-start-2 lg:row-span-2 lg:row-start-1">
+          <SurMeter
+            listening={pitch.listening}
+            reading={pitch.reading}
+            intonation={intonation}
+            notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
+          />
+          {/* A row on a phone; from md the button and then the level are centred under the dial. */}
+          <Stack className="w-full flex-row items-center justify-between gap-4 md:flex-col md:justify-start md:gap-2">
+            <Button className="flex-1 md:flex-none" onClick={pitch.listening ? pitch.stop : pitch.start}>
               {say(pitch.listening ? 'stopListening' : 'startListening')}
             </Button>
             <LevelMeter level={pitch.level} listening={pitch.listening} />
-          </div>
-          <ListenAlert problem={pitch.problem} />
-          <PitchTape history={pitch.history} raga={raga} />
+          </Stack>
+          <Stack className="w-full">
+            <ListenAlert problem={pitch.problem} />
+          </Stack>
           <MicSettings mic={pitch} tanpuraPlaying={tanpura.playing} />
-        </section>
-
-        <div className="controls">
+        </Stack>
+        <Stack className="gap-5 md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-2">
+          <PitchTape history={pitch.history} raga={raga} />
           <SaControl sa={sa} onChange={setSa} heardHz={pitch.reading?.frequency ?? null} />
           <Tanpura settings={tanpuraSettings} onChange={setTanpuraSettings} drone={tanpura} />
-        </div>
+        </Stack>
       </Stack>
 
       <Stack as="footer">

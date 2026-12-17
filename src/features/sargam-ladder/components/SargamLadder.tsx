@@ -51,8 +51,11 @@ const STRIP_PLACE = [
   'col-start-15 md:row-start-1',
 ]
 const STRIP_BLOCK = 'row-start-2 h-control-sm md:col-start-2 md:h-control-lg'
-/** The strip itself: always there, so the ladder is the same size with or without a varjit block. */
-const STRIP = 'col-span-full row-start-2 h-control-sm md:col-span-1 md:col-start-2 md:row-span-full md:row-start-1 md:h-auto'
+/**
+ * The strip itself: always there, so the ladder is the same size with or without a varjit block.
+ * From md it is drawn as a quiet rail, so the ladder reads as one column beside the dial.
+ */
+const STRIP = 'col-span-full row-start-2 h-control-sm md:col-span-1 md:col-start-2 md:row-span-full md:row-start-1 md:h-auto md:bg-card/50'
 
 /** One swara of the ladder. `varjitNote` is the word shown on a varjit block, in the language in use. */
 function Block({ block: { key, swara, state, arrow, place }, varjitNote }: { block: LadderBlock; varjitNote: string }) {

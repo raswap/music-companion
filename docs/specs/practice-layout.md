@@ -1,6 +1,6 @@
 # Practice layout
 
-Status: agreed
+Status: built
 
 ## Purpose
 
@@ -24,7 +24,9 @@ Wide screens, from the `lg` breakpoint (1024 pixels) up.
   then the Sa control, then the tanpura.
 - AC2: The three columns start at the same height. The ladder column is
   as wide as the ladder, the centre column is as wide as the dial up to
-  its token width, and the right column takes the rest.
+  its token width, and the right column takes the rest. The dial is
+  centred between the ladder, with its rail, and the raga card: the
+  space on either side of it is the same.
 - AC3: At a viewport of 1280 by 800, without scrolling, the singer sees
   the whole ladder, the whole dial with the line under it, the listen
   button and the whole pitch tape.
@@ -39,7 +41,8 @@ Below `lg`.
   tape, the Sa control, the tanpura. From `md` the ladder stands beside
   the dial, as today.
 - AC6: Below `md` the listen button is as wide as the row beside the
-  input level.
+  input level. From `md` the listen button is centred under the dial,
+  with the input level centred under the button.
 
 At every width.
 

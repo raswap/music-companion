@@ -17,6 +17,8 @@ const NAMESPACES = [
   ['border-width', 'border'],
   ['z-index', 'z'],
   ['animate', 'animate'],
+  ['grid-template-columns', 'grid-cols'],
+  ['grid-template-rows', 'grid-rows'],
 ] as const
 
 /** Namespaces with no utility prefix to merge: one value each, or read in other ways. */

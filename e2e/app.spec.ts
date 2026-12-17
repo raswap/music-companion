@@ -220,6 +220,17 @@ test('sargam ladder AC5, AC7, AC8, AC10: marks what is sung and never disagrees 
   expect(await page.evaluate(() => [...(window as unknown as { __clashes: Set<string> }).__clashes])).toEqual([])
 })
 
+test('sargam ladder AC7: on a wide screen the word "varjit" does not cover its swara', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Start listening' }).click()
+  const varjit = ladder(page).locator('[data-state="VARJIT"]')
+  await expect(varjit).toBeVisible({ timeout: LOOP_MS })
+  const [word, swara] = await Promise.all([varjit.locator('[data-part="note"]').boundingBox(), varjit.locator('[data-part="swara"]').boundingBox()])
+  const apart = word!.y >= swara!.y + swara!.height || word!.y + word!.height <= swara!.y || word!.x >= swara!.x + swara!.width || word!.x + word!.width <= swara!.x
+  expect(apart).toBe(true)
+})
+
 test('sargam ladder AC12: the lit block does not pulse with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')

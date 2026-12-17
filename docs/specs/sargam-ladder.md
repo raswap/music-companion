@@ -36,8 +36,11 @@ Which block is marked. A block's state is a member of the
   in a strip kept for it alongside the ladder, level with the gap
   between the two swaras it lies between. The raga's own blocks do not
   move or change size ([stable-layout.md](stable-layout.md)). It shows
-  the swara struck through and the word "varjit" ("वर्जित" in Hindi).
-  It is not there in any other state.
+  the swara struck through and the word "varjit" ("वर्जित" in Hindi),
+  which never covers the swara. It is not there in any other state.
+  From `md` the strip is drawn as a quiet rail between the ladder and
+  the dial, so the ladder reads as one column whether a varjit block is
+  in it or not.
 - AC8: With a `VARJIT` block showing, the allowed swara that has the
   same letter (tivra Ma for shuddh Ma in Yaman, komal Re for shuddh Re
   in Todi) is `USE_INSTEAD`, with an arrow pointing from the varjit
