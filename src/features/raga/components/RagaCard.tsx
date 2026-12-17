@@ -19,7 +19,8 @@ function Steps({ part, title, swaras, className }: { part: string; title: string
     <Stack data-part={part} className={cn('items-end md:flex-row md:items-baseline md:gap-3', className)}>
       <Text className={ROW_LABEL}>{title}</Text>
       {/* Below md the Latin labels wrap to a second line and the Devanagari do not, so the height of two is kept for both. */}
-      <Stack className="min-h-12 flex-row flex-wrap content-start gap-x-2 md:min-h-0">
+      {/* Two lines kept for the swaras on a phone, and from lg in the narrow column, where Todi's wrap; one in between. */}
+      <Stack className="min-h-12 flex-row flex-wrap content-start gap-x-2 md:min-h-0 lg:min-h-12">
         {swaras.map((swara, position) => (
           // The same swara can come twice in a scale, so the position is part of the key.
           <Text key={`${position}-${swara.text}`} data-part="step" data-mark={swara.mark} className={cn('font-bold text-inherit', SWARA_MARK[swara.mark])}>
@@ -66,7 +67,8 @@ export function RagaCard({ raga, onChange }: Props) {
           <Text data-part="vadi" className={cn('font-semibold text-inherit', WIDE_ONLY)}>
             {words.vadi}
           </Text>
-          <Text data-part="description" className={cn('text-sm text-inherit', WIDE_ONLY)}>
+          {/* From lg the card is in the narrow column, where the description takes up to three lines: all three are kept. */}
+          <Text data-part="description" className={cn('text-sm text-inherit lg:line-clamp-3 lg:h-17', WIDE_ONLY)}>
             {words.description}
           </Text>
         </Stack>
