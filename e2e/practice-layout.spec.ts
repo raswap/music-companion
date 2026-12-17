@@ -11,11 +11,11 @@ test('AC9: the page has a main landmark, a banner for its header and content inf
   await expect(page.getByRole('main').getByRole('button', { name: 'Start listening' })).toBeVisible()
 })
 
-/** The regions of the page, by what assistive technology or the feature's own marks find them. */
+/** The regions of the page, by marks that are the same in every language. */
 const REGIONS = {
   raga: '[data-slot="tabs"]',
-  ladder: '[aria-label="Sargam ladder"]',
-  dial: '[aria-label="Sur meter"]',
+  ladder: '[role="list"]:has(> [data-part="strip"])',
+  dial: '[role="group"][data-state]:has(svg)',
   listen: 'main button[data-slot="button"]',
   alert: '[data-part="listen-alert"]',
   microphone: '[data-part="mic-settings"]',

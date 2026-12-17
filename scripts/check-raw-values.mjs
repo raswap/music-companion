@@ -7,7 +7,7 @@ import { checkFiles, isScanned } from './lib/raw-values.mjs'
 
 // Files written before the UI kit. Take a file off this list in the pull
 // request that moves it onto the kit; never add one.
-const LEGACY = ['src/pages/practice/practice.css']
+const LEGACY = []
 
 const files = fs
   .readdirSync('src', { recursive: true })

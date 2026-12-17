@@ -15,7 +15,7 @@ const merge = extendTailwindMerge({
       tracking: ['display', 'label'],
       shadow: ['glow-in-tune', 'glow-out-of-raga'],
       ease: ['standard', 'emphasized'],
-      container: ['page', 'dial'],
+      container: ['page', 'dial', 'side'],
       animate: ['turn', 'shake', 'lit', 'pluck-0', 'pluck-1', 'pluck-2', 'pluck-3'],
       spacing: ['control-sm', 'control', 'control-lg', 'mark', 'mark-thin'],
     },
@@ -23,6 +23,8 @@ const merge = extendTailwindMerge({
       duration: [{ duration: ['fast', 'base', 'slow'] }],
       'border-w': [{ border: ['hairline', 'thick'] }],
       z: [{ z: ['base', 'sticky', 'overlay', 'toast'] }],
+      'grid-cols': [{ 'grid-cols': ['practice', 'practice-md'] }],
+      'grid-rows': [{ 'grid-rows': ['practice'] }],
     },
   },
 })
