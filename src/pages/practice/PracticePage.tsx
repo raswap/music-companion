@@ -1,7 +1,7 @@
 import { Button, Heading, Stack, Text } from '@/components'
 import { classify, saToHz } from '@/domain'
 import { LanguageSwitch } from '@/features/language'
-import { LevelMeter, ListenAlert, MicSelector } from '@/features/microphone'
+import { LevelMeter, ListenAlert, MicSettings } from '@/features/microphone'
 import { PitchTape } from '@/features/pitch-tape'
 import { RagaAlert, RagaCard, useSavedRaga } from '@/features/raga'
 import { SaControl, useSavedSa } from '@/features/sa'
@@ -61,17 +61,7 @@ export function PracticePage() {
         </div>
         <ListenAlert problem={pitch.problem} />
         <PitchTape history={pitch.history} raga={raga} />
-        <MicSelector
-          devices={pitch.devices}
-          deviceId={pitch.deviceId}
-          activeDevice={pitch.activeDevice}
-          listening={pitch.listening}
-          onChange={(id) => void pitch.setDeviceId(id)}
-          echoCancellation={pitch.echoCancellation}
-          activeEchoCancellation={pitch.activeEchoCancellation}
-          onEchoCancellationChange={(on) => void pitch.setEchoCancellation(on)}
-          tanpuraPlaying={tanpura.playing}
-        />
+        <MicSettings mic={pitch} tanpuraPlaying={tanpura.playing} />
       </section>
 
       <div className="controls">

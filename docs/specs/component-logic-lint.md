@@ -56,7 +56,9 @@ Where it applies.
 - AC9: `pnpm lint` applies the three rules to every `.tsx` file. Test
   files are not checked. Components written before the rule are listed
   in `.oxlintrc.json` with the three rules off. A file comes off the
-  list when its logic has moved, and none is ever added.
+  list when its logic has moved, and none is ever added. The list
+  emptied in December 2026, when the microphone moved: no file has the
+  rules off, and adding one fails the unit tests.
 - AC10: A file on that list that no longer breaks any of the three
   rules fails the unit tests, so the list cannot go stale.
 

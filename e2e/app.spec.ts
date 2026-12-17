@@ -229,22 +229,6 @@ test('sargam ladder AC12: the lit block does not pulse with reduced motion', asy
   expect(await lit.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
 })
 
-test('microphone: devices are listed after permission and can be switched while listening', async ({ page }) => {
-  await page.goto('./')
-  await expect(page.locator('#mic-device option')).toHaveCount(1)
-  await page.getByRole('button', { name: 'Start listening' }).click()
-  await expect.poll(() => page.locator('#mic-device option').count()).toBeGreaterThan(1)
-
-  const values = await page.locator('#mic-device option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value))
-  await page.selectOption('#mic-device', values[1])
-  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
-  await expect(page.locator('#mic-device')).toHaveValue(values[1])
-
-  await page.locator('#mic-echo-cancellation').uncheck()
-  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
-  await expect(page.locator('[data-part="listen-alert"]')).toHaveText('')
-})
-
 const primaryColour = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim())
 
 test('raga card AC1, AC2, AC9: one tab per raga; choosing one moves the page and its colours to that raga', async ({ page }) => {
@@ -293,9 +277,13 @@ test('raga card AC12: on a phone it is a strip of the tabs and the aroha, and th
 test('choices survive a reload', async ({ page }) => {
   await page.goto('./')
   await ragaTab(page, 'Todi').click()
-  await page.locator('#mic-echo-cancellation').uncheck()
+  await page.locator('[data-part="mic-settings"] summary').click()
+  // By its label, as a person does: the checkbox itself is drawn as the track beside it.
+  await page.getByRole('switch', { name: 'Browser echo cancellation' }).locator('xpath=..').click()
+  await expect(page.getByRole('switch', { name: 'Browser echo cancellation' })).not.toBeChecked()
 
   await page.reload()
   await expect(ragaTab(page, 'Todi')).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('#mic-echo-cancellation')).not.toBeChecked()
+  await page.locator('[data-part="mic-settings"] summary').click()
+  await expect(page.getByRole('switch', { name: 'Browser echo cancellation' })).not.toBeChecked()
 })

@@ -34,7 +34,9 @@ and `label`.
 - AC7: `pnpm lint` applies the check to every `.tsx` file. Test files
   are not checked. Components written before the rule are listed in
   `.oxlintrc.json` with the check off. A file comes off the list when
-  its feature is converted, and none is ever added.
+  its feature is converted, and none is ever added. The list emptied
+  in December 2026, when the microphone moved: no file has the check
+  off, and adding one fails the unit tests.
 - AC8: A file on that list with no text left in it fails the unit
   tests, so the list cannot go stale.
 

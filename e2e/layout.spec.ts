@@ -32,6 +32,7 @@ const HELD_STILL = {
   pill: '[aria-label="Sur meter"] [data-part="pill"]',
   'listen button': 'button[data-slot="button"]',
   'pitch tape': 'canvas',
+  'microphone settings': '[data-part="mic-settings"]',
   'tanpura board': '[data-part="board"]',
   'tanpura status line': '[data-part="notice"]',
   'first string': '[role="region"][data-state] [data-slot="segmented-control"]',

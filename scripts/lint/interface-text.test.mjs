@@ -58,10 +58,9 @@ describe('interface text lint', () => {
     expect(reported(['<p>Paused</p>'], 'components/Sample.test.tsx')).toEqual([])
   })
 
-  it('AC7: the rule is on for the repository, and the legacy list names files that exist', () => {
+  it('AC7: the rule is on for the repository, and no file has it off', () => {
     expect(config.rules[RULE]).toBe('error')
-    expect(legacy.length).toBeGreaterThan(0)
-    expect(legacy.filter((file) => !fs.existsSync(path.join(ROOT, file)))).toEqual([])
+    expect(legacy).toEqual([])
   })
 
   it('AC8: every file on the legacy list still has text in it', () => {

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MIC_PROBLEM } from '@/constants'
-import { MicrophoneError, microphoneProblem } from './mic'
+import { MicrophoneError, listMicrophones, microphoneProblem } from './mic'
 
 const refusal = (name: string, message = '') => new DOMException(message, name)
 
@@ -32,5 +32,21 @@ describe('microphoneProblem (microphone spec, AC1)', () => {
 
   it('AC1: a cause we recognise carries no reason to show: our own message says it', () => {
     expect(microphoneProblem(refusal('NotAllowedError', 'Permission denied')).reason).toBe('')
+  })
+})
+
+describe('listMicrophones (microphone spec, AC9 and AC15)', () => {
+  it('AC9, AC15: lists the inputs with their names as the browser gives them, and invents none while it gives none', async () => {
+    const devices = [
+      { kind: 'audioinput', deviceId: '', label: '' },
+      { kind: 'videoinput', deviceId: 'camera', label: 'FaceTime HD Camera' },
+      { kind: 'audioinput', deviceId: 'usb', label: 'USB Audio' },
+    ]
+    vi.stubGlobal('navigator', { mediaDevices: { enumerateDevices: async () => devices } })
+    expect(await listMicrophones()).toEqual([
+      { deviceId: '', label: '' },
+      { deviceId: 'usb', label: 'USB Audio' },
+    ])
+    vi.unstubAllGlobals()
   })
 })

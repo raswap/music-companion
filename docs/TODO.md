@@ -15,7 +15,7 @@ Background and numbers: [drone-bleed-research.md](drone-bleed-research.md).
       with the tip to keep the built-in mic as input.
 - [ ] Stopgap string gate: ignore Sa and Pa readings that are no louder than
       the measured bleed, so the drone is not shown as the singer in pauses.
-- [ ] Relabel the "Cancel tanpura bleed" switch honestly: plain browser echo
+- [x] Relabel the "Cancel tanpura bleed" switch honestly: plain browser echo
       cancellation does not cancel Web Audio output in Chrome. Specified in
       [specs/microphone.md](specs/microphone.md), AC11 and AC12.
 - [ ] Bleed subtraction in the detector: feed the tanpura output into the
@@ -152,7 +152,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
         [specs/tanpura.md](specs/tanpura.md).
   - [x] Sa control on the kit, in both languages, saved across
         visits. Spec: [specs/sa.md](specs/sa.md).
-  - [ ] Microphone controls on the kit, in both languages. Spec:
+  - [x] Microphone controls on the kit, in both languages. Spec:
         [specs/microphone.md](specs/microphone.md).
   - [x] Swara labels in Devanagari when the interface is in Hindi:
         raga card, pitch tape, tanpura. Spec:
@@ -208,7 +208,9 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       the dial, the saptak wording in the sur meter, the raga lookup in
       the raga card and selector, the shift wording and first-string
       list in the tanpura controls, the drawing effect in the pitch
-      tape, and the state and memo in the practice page.
+      tape, and the state and memo in the practice page. The lint's
+      legacy list is empty since the microphone moved (December 2026);
+      what lint cannot see, such as a lookup table of data, is for review.
 - [ ] Enum objects (hard rule 8): closed sets still written as string
       unions, such as the saptak names and the swara forms, become enum
       objects in `constants/` folders. The swara ids need a decision:

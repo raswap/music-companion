@@ -26,9 +26,10 @@ export interface MicrophoneDevice {
 }
 
 /**
- * Input devices the browser offers. Labels are only populated once the page
- * has been granted microphone access at least once, so call this after a
- * successful `start()` or on a `devicechange` event.
+ * Input devices the browser offers, named as the browser names them. Names
+ * are empty until the page has been granted microphone access at least
+ * once, so call this after a successful `start()` or on a `devicechange`
+ * event. A nameless device is the settings' to handle, not given a name here.
  * Time: O(d) in the machine's media devices. Space: O(d).
  */
 export async function listMicrophones(): Promise<MicrophoneDevice[]> {
@@ -36,7 +37,7 @@ export async function listMicrophones(): Promise<MicrophoneDevice[]> {
   const devices = await navigator.mediaDevices.enumerateDevices()
   return devices
     .filter((d) => d.kind === 'audioinput')
-    .map((d, i) => ({ deviceId: d.deviceId, label: d.label || `Microphone ${i + 1}` }))
+    .map((d) => ({ deviceId: d.deviceId, label: d.label }))
 }
 
 const DEFAULT_OPTIONS: MicrophoneOptions = {
