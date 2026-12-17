@@ -129,7 +129,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
       Tailwind arbitrary values in pages, features and kit components
       (`pnpm check:tokens`). Its legacy list is empty since the practice
       page's grid (December 2026).
-- [ ] UI kit step 5: one feature at a time moved onto the kit and the
+- [x] UI kit step 5: one feature at a time moved onto the kit and the
       "Rang bold" design in [DESIGN.md](DESIGN.md), until no raw HTML
       elements remain in pages and features. One pull request each,
       starting from a spec in `docs/specs/` and its failing tests:
@@ -160,7 +160,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Practice page layout: three columns on wide screens, one
         column below the `lg` breakpoint. Spec:
         [specs/practice-layout.md](specs/practice-layout.md).
-  - [ ] Turn on Tailwind's base reset and delete the old stylesheets.
+  - [x] Turn on Tailwind's base reset and delete the old stylesheets.
 - [x] DRY: the "read a saved setting, fall back on error, write it back"
       pattern was repeated for raga, tanpura settings, microphone device and
       echo cancellation. Now one helper, `src/helpers/saved-setting.ts`.
