@@ -155,3 +155,48 @@ test('AC7: on a wide screen the privacy line is under all three columns', async 
     expect(await sidewaysScroll(page)).toBe(0)
   })
 })
+
+/**
+ * The middle of each of the parts that are centred, across the page, and the space either side of the dial.
+ * Time: O(b) in the page's buttons, to find the listen button. Space: O(b).
+ */
+const middles = (page: Page) =>
+  page.evaluate(() => {
+    const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+    const centre = (rect: DOMRect) => rect.left + rect.width / 2
+    const dial = box('[role="group"][data-state] svg')
+    const listen = [...document.querySelectorAll('main button')].find((button) => button.textContent === 'Start listening')!.getBoundingClientRect()
+    const level = box('[data-part="level"]')
+    return {
+      // The ladder ends at its rail, the strip kept for a varjit block.
+      gapBefore: dial.left - box('[data-part="strip"]').right,
+      gapAfter: box('[data-slot="tabs"]').left - dial.right,
+      dial: centre(dial),
+      listen: centre(listen),
+      level: centre(level),
+      levelBelowListen: level.top >= listen.bottom,
+    }
+  })
+
+;[1024, 1280, 1600].forEach((width) => {
+  test(`AC2: at ${width} pixels the dial is centred between the ladder with its rail and the raga card`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('./')
+    const at = await middles(page)
+    expect(Math.abs(at.gapBefore - at.gapAfter)).toBeLessThanOrEqual(1)
+    // The rail is drawn, so the space beside the swaras reads as part of the ladder.
+    const rail = await page.locator('[data-part="strip"]').evaluate((strip) => getComputedStyle(strip).backgroundColor)
+    expect(rail).not.toBe('rgba(0, 0, 0, 0)')
+  })
+})
+
+;[768, 1024, 1280].forEach((width) => {
+  test(`AC6: at ${width} pixels the listen button is centred under the dial, with the input level centred under it`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('./')
+    const at = await middles(page)
+    expect(Math.abs(at.listen - at.dial)).toBeLessThanOrEqual(1)
+    expect(Math.abs(at.level - at.dial)).toBeLessThanOrEqual(1)
+    expect(at.levelBelowListen).toBe(true)
+  })
+})
