@@ -93,6 +93,7 @@ const neverSeen = (page: Page) =>
 
 const WIDTHS = [
   { name: 'a phone', width: 390, height: 844 },
+  { name: 'a small laptop', width: 1024, height: 768 },
   { name: 'a desktop', width: 1280, height: 900 },
 ]
 
