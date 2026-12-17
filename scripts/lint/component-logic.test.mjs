@@ -76,10 +76,9 @@ describe('component logic lint', () => {
     expect(reported(['export const double = (value: number) => value * 2'], 'helpers/double.ts')).toEqual([])
   })
 
-  it('AC9: the rules are on for the repository, and the legacy list names files that exist', () => {
+  it('AC9: the rules are on for the repository, and no file has them off', () => {
     expect(RULES.map((rule) => config.rules[rule])).toEqual(['error', 'error', 'error'])
-    expect(legacy.length).toBeGreaterThan(0)
-    expect(legacy.filter((file) => !fs.existsSync(path.join(ROOT, file)))).toEqual([])
+    expect(legacy).toEqual([])
   })
 
   it('AC10: every file on the legacy list still breaks one of the rules', () => {

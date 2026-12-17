@@ -221,8 +221,7 @@ i18next and react-i18next.
 
 - **No text in components.** Everything the singer reads or a screen
   reader speaks is a message. Lint enforces it
-  ([spec](specs/interface-text-lint.md)); components from before the
-  rule are on its legacy list until their feature is converted.
+  ([spec](specs/interface-text-lint.md)), and no component is exempt.
 - **The messages are an asset: one JSON file per language**,
   `src/assets/locales/en.json` and `hi.json`, each with the same groups:
 
@@ -285,7 +284,7 @@ reducers.
 | `src/audio/tanpura.ts`, `src/hooks/useTanpura.ts`, `TanpuraControls` | `src/features/tanpura/`, split into types, data, helpers, services (player, sample loop, synth drone, local samples), hook and controls; the controls since replaced by `Tanpura` with its string board |
 | `SwaraDisplay`, `CentsMeter` | `src/features/sur-meter/`, since replaced by the `SurMeter` dial |
 | `PitchTape` | `src/features/pitch-tape/` |
-| `MicSelector`, `InputLevel` | `src/features/microphone/` |
+| `MicSelector`, `InputLevel` | `src/features/microphone/`, since replaced by `MicSettings` and `LevelMeter` |
 | `RagaSelector`, `RagaAlert` | `src/features/raga/` |
 | `SaSelector` | `src/features/sa/`, since replaced by `SaControl` |
 

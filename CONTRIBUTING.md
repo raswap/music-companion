@@ -181,9 +181,8 @@ binding.
     - Enforced by lint for the plain cases
       ([spec](docs/specs/component-logic-lint.md)): one of React's own
       hooks, a function that is not a component, arithmetic, and
-      searching, sorting or formatting. Components written before the
-      rule are listed in `.oxlintrc.json` with the checks off; take a
-      file off the list when you move its logic, and never add one.
+      searching, sorting or formatting. No component is exempt; never
+      turn the checks off for a file.
       The rest, such as a lookup table of data, is for review.
 
 When DRY and YAGNI pull in different directions, prefer the simpler code

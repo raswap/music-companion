@@ -26,22 +26,6 @@
     },
     {
       "files": [
-        "src/features/microphone/components/MicSelector.tsx"
-      ],
-      "rules": {
-        "component-logic/no-react-hook": "off",
-        "component-logic/components-only": "off",
-        "component-logic/no-computation": "off"
-      }
-    },
-    {
-      "files": [
-        "src/features/microphone/components/MicSelector.tsx"
-      ],
-      "rules": { "interface-text/no-literal-text": "off" }
-    },
-    {
-      "files": [
         "e2e/singer.ts",
         "scripts/check-raw-values.mjs",
         "scripts/experiments/drone-bleed.mjs",
