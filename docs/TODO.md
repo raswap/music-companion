@@ -157,7 +157,7 @@ Rules: [CONTRIBUTING.md](../CONTRIBUTING.md). Target structure and UI kit:
   - [x] Swara labels in Devanagari when the interface is in Hindi:
         raga card, pitch tape, tanpura. Spec:
         [specs/swara-script.md](specs/swara-script.md).
-  - [ ] Practice page layout: three columns on wide screens, one
+  - [x] Practice page layout: three columns on wide screens, one
         column below the `lg` breakpoint. Spec:
         [specs/practice-layout.md](specs/practice-layout.md).
   - [ ] Turn on Tailwind's base reset and delete the old stylesheets.

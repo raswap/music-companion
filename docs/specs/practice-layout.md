@@ -1,6 +1,6 @@
 # Practice layout
 
-Status: agreed
+Status: built
 
 ## Purpose
 
