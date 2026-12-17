@@ -30,48 +30,52 @@ export function PracticePage() {
   useRagaColours(raga)
 
   return (
-    <main className="app">
-      <header className="app-header">
-        <div>
+    <Stack className="app">
+      <Stack as="header" className="flex-row flex-wrap items-end justify-between gap-4">
+        <Stack>
           <Heading level={1} className="text-secondary">
             {say('appName')}
           </Heading>
           <Text tone="muted">{say('tagline')}</Text>
-        </div>
-        <LanguageSwitch />
-      </header>
-
-      <RagaCard raga={raga} onChange={setRaga} />
-
-      <section className="feedback">
-        <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
-          <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
-          <SurMeter
-            listening={pitch.listening}
-            reading={pitch.reading}
-            intonation={intonation}
-            notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
-          />
         </Stack>
-        <div className="row between">
-          <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
-            {say(pitch.listening ? 'stopListening' : 'startListening')}
-          </Button>
-          <LevelMeter level={pitch.level} listening={pitch.listening} />
+        <LanguageSwitch />
+      </Stack>
+
+      <Stack as="main" className="gap-5">
+        <RagaCard raga={raga} onChange={setRaga} />
+
+        <section className="feedback">
+          <Stack className="items-center gap-4 md:flex-row md:justify-center md:gap-8">
+            <SargamLadder raga={raga} listening={pitch.listening} reading={pitch.reading} intonation={intonation} />
+            <SurMeter
+              listening={pitch.listening}
+              reading={pitch.reading}
+              intonation={intonation}
+              notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
+            />
+          </Stack>
+          <div className="row between">
+            <Button onClick={pitch.listening ? pitch.stop : pitch.start}>
+              {say(pitch.listening ? 'stopListening' : 'startListening')}
+            </Button>
+            <LevelMeter level={pitch.level} listening={pitch.listening} />
+          </div>
+          <ListenAlert problem={pitch.problem} />
+          <PitchTape history={pitch.history} raga={raga} />
+          <MicSettings mic={pitch} tanpuraPlaying={tanpura.playing} />
+        </section>
+
+        <div className="controls">
+          <SaControl sa={sa} onChange={setSa} heardHz={pitch.reading?.frequency ?? null} />
+          <Tanpura settings={tanpuraSettings} onChange={setTanpuraSettings} drone={tanpura} />
         </div>
-        <ListenAlert problem={pitch.problem} />
-        <PitchTape history={pitch.history} raga={raga} />
-        <MicSettings mic={pitch} tanpuraPlaying={tanpura.playing} />
-      </section>
+      </Stack>
 
-      <div className="controls">
-        <SaControl sa={sa} onChange={setSa} heardHz={pitch.reading?.frequency ?? null} />
-        <Tanpura settings={tanpuraSettings} onChange={setTanpuraSettings} drone={tanpura} />
-      </div>
-
-      <footer className="app-footer">
-        <p>{say('privacy')}</p>
-      </footer>
-    </main>
+      <Stack as="footer">
+        <Text tone="muted" className="text-center text-sm">
+          {say('privacy')}
+        </Text>
+      </Stack>
+    </Stack>
   )
 }
