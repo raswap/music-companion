@@ -55,7 +55,8 @@ export function PracticePage() {
             intonation={intonation}
             notice={<RagaAlert raga={raga} varjitSwara={varjit} />}
           />
-          <Stack className="w-full flex-row items-center justify-between gap-4">
+          {/* A row on a phone; from md the button and then the level are centred under the dial. */}
+          <Stack className="w-full flex-row items-center justify-between gap-4 md:flex-col md:justify-start md:gap-2">
             <Button className="flex-1 md:flex-none" onClick={pitch.listening ? pitch.stop : pitch.start}>
               {say(pitch.listening ? 'stopListening' : 'startListening')}
             </Button>
