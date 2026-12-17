@@ -77,15 +77,4 @@ label {
   font-size: 0.9rem;
   color: var(--muted);
 }
-label.radio {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--text);
-}
-
-.hint {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
 }

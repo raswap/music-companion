@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { MIC_PROBLEM } from '@/constants'
-import { MicrophoneError, microphoneProblem, requestAudio } from './mic'
+import { MicrophoneError, listMicrophones, microphoneProblem, requestAudio } from './mic'
 
 const refusal = (name: string, message = '') => new DOMException(message, name)
 
@@ -65,5 +65,21 @@ describe('requestAudio (microphone spec, AC10)', () => {
     })
     await expect(requestAudio({ channelCount: 1 }, request)).rejects.toBe(gone)
     expect(request).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('listMicrophones (microphone spec, AC9 and AC15)', () => {
+  it('AC9, AC15: lists the inputs with their names as the browser gives them, and invents none while it gives none', async () => {
+    const devices = [
+      { kind: 'audioinput', deviceId: '', label: '' },
+      { kind: 'videoinput', deviceId: 'camera', label: 'FaceTime HD Camera' },
+      { kind: 'audioinput', deviceId: 'usb', label: 'USB Audio' },
+    ]
+    vi.stubGlobal('navigator', { mediaDevices: { enumerateDevices: async () => devices } })
+    expect(await listMicrophones()).toEqual([
+      { deviceId: '', label: '' },
+      { deviceId: 'usb', label: 'USB Audio' },
+    ])
+    vi.unstubAllGlobals()
   })
 })

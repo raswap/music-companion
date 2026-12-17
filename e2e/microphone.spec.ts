@@ -117,7 +117,136 @@ test('AC2: the alert has its place before there is one, shows without moving the
   await expect(alert(page)).toHaveText('')
 })
 
-test('AC10: with a saved device that is no longer plugged in, listening starts on the browser default', async ({ page }) => {
+/** The settings, found the way assistive technology finds them. */
+const settings = (page: Page) => page.locator('[data-part="mic-settings"]')
+const openSettings = (page: Page) => settings(page).locator('summary').click()
+const device = (page: Page, name = 'Input device') => page.getByRole('combobox', { name, exact: true })
+const echoSwitch = (page: Page, name = 'Browser echo cancellation') => page.getByRole('switch', { name })
+/** Flips the switch the way a person does, by its label: the checkbox itself is drawn as the track beside it. */
+const flipEcho = (page: Page) => echoSwitch(page).locator('xpath=..').click()
+const namesLine = (page: Page) => settings(page).locator('[data-part="names"]')
+const echoLine = (page: Page) => settings(page).locator('[data-part="echo"]')
+const stopListening = (page: Page) => page.getByRole('button', { name: 'Stop listening' })
+
+test('AC7, AC16: the settings are under "Microphone settings", closed until opened, and worked from the keyboard', async ({ page }) => {
+  await page.goto('./')
+  await expect(settings(page).locator('summary')).toHaveText('Microphone settings')
+  await expect(device(page)).toBeHidden()
+  await expect(echoSwitch(page)).toBeHidden()
+
+  await settings(page).locator('summary').focus()
+  await page.keyboard.press('Enter')
+  await expect(device(page)).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(device(page)).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(echoSwitch(page)).toBeFocused()
+  await expect(echoSwitch(page)).toBeChecked()
+  await page.keyboard.press('Space')
+  await expect(echoSwitch(page)).not.toBeChecked()
+})
+
+test('AC8, AC9: "Browser default" comes first; the devices and the name of the one in use come once the microphone is allowed', async ({ page }) => {
+  await page.goto('./')
+  await openSettings(page)
+  await expect(device(page).locator('option').first()).toHaveText('Browser default')
+  await expect(namesLine(page)).toHaveText('Device names appear after you allow the microphone once.')
+  await expect(device(page)).toHaveAccessibleDescription('Device names appear after you allow the microphone once.')
+
+  await listen(page).click()
+
+  await expect.poll(() => device(page).locator('option').count()).toBeGreaterThan(1)
+  await expect(device(page).locator('option').first()).toHaveText(/^Browser default \(.+\)$/)
+  await expect(namesLine(page)).toHaveText('')
+})
+
+test('AC10: a device chosen while listening carries on listening', async ({ page }) => {
+  await page.goto('./')
+  await openSettings(page)
+
+  await listen(page).click()
+  await expect.poll(() => device(page).locator('option').count()).toBeGreaterThan(1)
+  await expect(device(page)).toHaveValue('')
+  const chosen = await device(page).locator('option').nth(1).getAttribute('value')
+  await device(page).selectOption(chosen ?? '')
+
+  await expect(device(page)).toHaveValue(chosen ?? '')
+  await expect(stopListening(page)).toBeVisible()
+  await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
+  await expect(alert(page)).toHaveText('')
+})
+
+test('AC11, AC12: the switch changed while listening carries on listening, and the line under it says what the setting means', async ({ page }) => {
+  await page.goto('./')
+  await openSettings(page)
+  await expect(echoLine(page)).toHaveText(/^On\. The browser tries to remove speaker sound/)
+  await expect(echoLine(page)).toHaveRole('status')
+  await expect(echoSwitch(page)).toHaveAccessibleDescription(/^On\. /)
+
+  await listen(page).click()
+  await expect(stopListening(page)).toBeVisible()
+  await flipEcho(page)
+  await expect(echoLine(page)).toHaveText('Off. Headphones give the best accuracy.')
+  await expect(stopListening(page)).toBeVisible()
+  await expect(alert(page)).toHaveText('')
+
+  await page.getByRole('button', { name: 'Play tanpura' }).click()
+  await expect(echoLine(page)).toHaveText('Off. Use headphones, or the tanpura from your speakers may be heard as your voice.')
+  // Never the old promise.
+  await expect(settings(page)).not.toContainText('Cancel tanpura bleed')
+})
+
+test('AC13: the device and the switch are still set after a reload', async ({ page }) => {
+  await page.goto('./')
+  await listen(page).click()
+  await openSettings(page)
+  await expect.poll(() => device(page).locator('option').count()).toBeGreaterThan(1)
+  const chosen = (await device(page).locator('option').nth(1).getAttribute('value')) ?? ''
+  await device(page).selectOption(chosen)
+  await flipEcho(page)
+  await expect(echoSwitch(page)).not.toBeChecked()
+
+  await page.reload()
+  await listen(page).click()
+  await openSettings(page)
+  await expect(echoSwitch(page)).not.toBeChecked()
+  await expect(device(page)).toHaveValue(chosen)
+})
+
+test('AC14: starting to listen, opening the settings and changing them move nothing that was already above or beside them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  const parts = ['canvas[role="img"]', '[data-part="mic-settings"]', '[role="region"][data-state]', '[data-voice]']
+  /** Time: O(p) in the parts. Space: O(p). */
+  const places = () => Promise.all(parts.map((part) => placeOf(page, part)))
+  const before = await places()
+
+  await listen(page).click()
+  await expect(stopListening(page)).toBeVisible()
+  await expect.poll(() => settings(page).locator('option').count()).toBeGreaterThan(1)
+  expect(await places()).toEqual(before)
+
+  await openSettings(page)
+  const opened = await places()
+  await flipEcho(page)
+  await expect(echoLine(page)).toHaveText('Off. Headphones give the best accuracy.')
+  expect(await places()).toEqual(opened)
+})
+
+test('AC15, AC17: the settings are in Hindi, fit at 390 pixels and the page does not scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await page.getByRole('radio', { name: 'हिन्दी' }).click()
+  await expect(settings(page).locator('summary')).toHaveText('माइक्रोफ़ोन सेटिंग')
+  await openSettings(page)
+  await expect(device(page, 'इनपुट डिवाइस').locator('option').first()).toHaveText('ब्राउज़र का डिफ़ॉल्ट')
+  await expect(echoSwitch(page, 'ब्राउज़र इको कैंसलेशन')).toBeVisible()
+  expect((await device(page, 'इनपुट डिवाइस').boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  expect((await echoSwitch(page, 'ब्राउज़र इको कैंसलेशन').locator('xpath=..').boundingBox())?.height).toBeGreaterThanOrEqual(44)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+
+test('AC10: with a saved device that is no longer plugged in, listening starts on the browser default, and the choice shows it', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('music-companion.micDeviceId', 'unplugged-device'))
   await page.goto('./')
   await listen(page).click()
@@ -125,4 +254,8 @@ test('AC10: with a saved device that is no longer plugged in, listening starts o
   await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
   await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
   await expect(alert(page)).toHaveText('')
+  // And the choice says so: the default, naming the device in use.
+  await openSettings(page)
+  await expect(device(page)).toHaveValue('')
+  await expect(device(page).locator('option').first()).toHaveText(/^Browser default \(.+\)$/)
 })
