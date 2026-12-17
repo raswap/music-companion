@@ -152,17 +152,26 @@ test('AC2, AC10: no grid line runs through the label column, and the tape is the
 
 const WIDTHS = [
   { name: 'a phone', width: 390, height: 844 },
+  // The raga card's narrowest column in the three-column layout (docs/specs/practice-layout.md).
+  { name: 'a small laptop', width: 1024, height: 768 },
   { name: 'a desktop', width: 1280, height: 900 },
 ]
 
 WIDTHS.forEach(({ name, width, height }) => {
-  test(`AC10: on ${name} the raga card is the same size in both languages and the page does not scroll sideways`, async ({ page }) => {
+  test(`AC10: on ${name} the raga card is the same size in both languages and both ragas, and the page does not scroll sideways`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('./')
     const inEnglish = await ragaCard(page).boundingBox()
     await hindi(page).click()
     await expect(steps(page, 'aroha').first()).toHaveText('नि')
+    expect(await ragaCard(page).boundingBox()).toEqual(inEnglish)
 
+    // Todi's swaras carry signs and its words differ, so its card is measured too.
+    await page.getByRole('tab', { name: 'तोड़ी' }).click()
+    await expect(steps(page, 'aroha').first()).toHaveText('सा')
+    expect(await ragaCard(page).boundingBox()).toEqual(inEnglish)
+    await english(page).click()
+    await expect(steps(page, 'aroha').first()).toHaveText('Sa')
     expect(await ragaCard(page).boundingBox()).toEqual(inEnglish)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   })
