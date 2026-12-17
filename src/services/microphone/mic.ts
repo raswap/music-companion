@@ -86,6 +86,28 @@ export function microphoneProblem(err: unknown): MicrophoneProblem {
   return { kind: MIC_PROBLEM.OTHER, reason: err instanceof Error ? err.message : String(err) }
 }
 
+/** Whether the browser refused because the device asked for is not there. */
+const deviceGone = (err: unknown) => err instanceof DOMException && err.name === 'OverconstrainedError'
+
+/**
+ * Opens the microphone with these settings. When a device was asked for
+ * and the browser no longer has it, asks again for the browser's default,
+ * which is what the settings show for a device that is gone
+ * (docs/specs/microphone.md, AC10). Any other refusal is passed on.
+ */
+export async function requestAudio(
+  audio: MediaTrackConstraints,
+  request = (constraints: MediaStreamConstraints) => navigator.mediaDevices.getUserMedia(constraints),
+): Promise<MediaStream> {
+  const { deviceId, ...anyDevice } = audio
+  try {
+    return await request({ audio, video: false })
+  } catch (err) {
+    if (!deviceId || !deviceGone(err)) throw err
+    return request({ audio: anyDevice, video: false })
+  }
+}
+
 /**
  * Opens the microphone and streams analysis frames via an AudioWorklet.
  * No audio is sent anywhere; the worklet output is muted and used only to
@@ -128,7 +150,7 @@ export class MicrophoneInput {
     if (this.options.deviceId) audio.deviceId = { exact: this.options.deviceId }
     if (this.options.echoCancellation !== undefined) audio.echoCancellation = this.options.echoCancellation
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({ audio, video: false })
+      this.stream = await requestAudio(audio)
     } catch (err) {
       const { kind, reason } = microphoneProblem(err)
       throw new MicrophoneError(kind, reason)

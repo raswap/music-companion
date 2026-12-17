@@ -245,3 +245,17 @@ test('AC15, AC17: the settings are in Hindi, fit at 390 pixels and the page does
   expect((await echoSwitch(page, 'ब्राउज़र इको कैंसलेशन').locator('xpath=..').boundingBox())?.height).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 })
+
+test('AC10: with a saved device that is no longer plugged in, listening starts on the browser default, and the choice shows it', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('music-companion.micDeviceId', 'unplugged-device'))
+  await page.goto('./')
+  await listen(page).click()
+
+  await expect(page.getByRole('button', { name: 'Stop listening' })).toBeVisible()
+  await expect(level(page)).toHaveAttribute('data-quiet', 'false', { timeout: 20_000 })
+  await expect(alert(page)).toHaveText('')
+  // And the choice says so: the default, naming the device in use.
+  await openSettings(page)
+  await expect(device(page)).toHaveValue('')
+  await expect(device(page).locator('option').first()).toHaveText(/^Browser default \(.+\)$/)
+})
