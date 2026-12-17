@@ -65,6 +65,11 @@ Below the `md` breakpoint the regions stack in this order:
 
 Every control is at least the touch-target minimum from the tokens.
 
+Until the tanpura strip and the listen button's place on a phone have
+a spec of their own, the phone order is the one in
+[practice-layout.md](specs/practice-layout.md), which keeps the
+features as they are and the listen button under the dial.
+
 ## Raga colours
 
 `primary` and `secondary` belong to the raga and swap when the raga
