@@ -52,8 +52,9 @@ The settings.
   the microphone has been allowed once, a line under the choice says
   so. The line has a slot of fixed height.
 - AC10: A saved device that the browser no longer offers shows as
-  "Browser default". Choosing a device while listening carries on
-  listening with the new one. Both as today.
+  "Browser default", and listening uses the browser's default: it does
+  not fail as "no microphone found". Choosing a device while listening
+  carries on listening with the new one, as today.
 - AC11: Echo cancellation is a switch, named for what it is: "Browser
   echo cancellation". Changing it while listening carries on listening
   with the new setting. As today.
