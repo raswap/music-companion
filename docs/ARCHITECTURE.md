@@ -140,8 +140,10 @@ import { SampleLoop } from '@/features/tanpura/services/sample-loop' // no: lint
 - `cn` joins class names and resolves conflicts, so a caller's
   `className` overrides a kit default. It has to be told about token
   names Tailwind does not ship; a test fails when one is missing.
-- Until a feature has moved onto the kit, its old styles live in the
-  `legacy` cascade layer, below the kit's classes.
+- Tailwind's reset is on, and there is no other global stylesheet: the
+  theme file styles the page itself (colour scheme, background, text
+  colour and font) from tokens, and everything else is the kit's
+  classes.
 - Only `src/components/` imports the primitive library (lint rejects it
   elsewhere). Everything else goes through the kit, so the primitives
   stay swappable.
@@ -195,8 +197,8 @@ Rules:
 - **No raw values in pages, features or kit components:** no hex colours,
   no pixel numbers, no Tailwind arbitrary values such as `text-[13px]` or
   `bg-[#241c16]`. If a value is missing, add a token. `pnpm check:tokens`
-  enforces this in CI ([spec](specs/raw-value-guard.md)); files from
-  before the kit are on its legacy list until they are moved.
+  enforces this in CI ([spec](specs/raw-value-guard.md)), and no file
+  is exempt.
 - **Canvas and SVG read tokens** through CSS variables, so drawings follow
   the theme.
 - **One theme today, dark.** Tokens are semantic so that a light theme can
@@ -301,5 +303,5 @@ One small pull request per step, each leaving `main` working:
 4. Done: Tailwind and shadcn/ui setup, with every token category from
    "Design tokens" defined in `src/app/theme.css`, the kit set up with
    Button, Heading and Text, and a CI guard against raw values.
-5. Kit components and one feature at a time moved onto them, removing raw
-   HTML elements and the global stylesheet.
+5. Done: kit components and one feature at a time moved onto them,
+   removing raw HTML elements and the global stylesheet.

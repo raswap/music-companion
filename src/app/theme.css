@@ -4,16 +4,24 @@
  *
  * Theme "Rang": flat blocks of saturated colour, sharp corners, and an
  * accent that belongs to the raga being practised.
- *
- * Tailwind's reset (preflight) is deliberately not imported yet: it would
- * restyle screens that still use the old stylesheet. It is switched on when
- * the last feature has moved onto the UI kit.
  */
-/* `legacy` holds the stylesheets from before the UI kit. It sits below
-   `utilities`, so a kit component's classes win over the old element rules. */
-@layer theme, base, legacy, components, utilities;
+@layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
+
+/* The page itself: everything else is styled by the kit's classes. */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
 
 /* Self-hosted fonts (SIL Open Font License); nothing is fetched from a third party. */
 @import '@fontsource/yatra-one/400.css';
