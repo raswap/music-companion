@@ -19,7 +19,7 @@ On a wide screen the page is three columns:
 | Left column, full height | `sargam-ladder` (new) | The raga's swaras from Sa up to upper Sa, one block each, in Latin and Devanagari. Sa and upper Sa are outlined in the `secondary` colour. The block for the swara being sung is lit. |
 | Centre | `sur-meter` | A circular dial with the swara in the display face, the cents value and a status pill. Below it: the listen button and the input level. |
 | Right, top | `raga` | A card in the `secondary` colour: raga tabs, name, time of day and thaat, aroha, avaroha, vadi and samvadi. |
-| Right, middle | `pitch-tape` | The last 10 seconds, one grid line per swara of the raga. |
+| Right, middle | `pitch-tape` | The last 10 seconds, one grid line per swara of the raga, about an octave and a half at a time, following the voice up and down the saptaks ([spec](specs/pitch-tape.md)). |
 | Right, bottom | `tanpura`, `sa` | A board of four strings plucked in turn while the drone plays, play and stop, Sa, first-string choice, volume. |
 
 The microphone picker and the Sa fine-tuning move behind their
@@ -87,9 +87,11 @@ tape line use `primary`; the raga card and the Sa outlines use
 | Tanpura strings | Plucked in turn while the drone plays |
 | Swara in the dial | Shakes once when a varjit swara is held |
 | Tape line | Scrolls with the reading |
+| Tape window | Glides up or down when a held note leaves its middle half, and only then |
 
-All of it stops under `prefers-reduced-motion`. State changes then swap
-without animation.
+All of it stops under `prefers-reduced-motion`, except the tape line,
+whose movement is the data; the tape window then jumps instead of
+gliding. State changes swap without animation.
 
 ## Layout rules
 
