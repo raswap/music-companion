@@ -43,8 +43,10 @@ The line.
 
 Following the voice.
 
-- AC8: Before any reading, the window runs from mandra Dha (300 cents
-  below Sa) to taar Re (1400 cents above).
+- AC8: Before any reading, the window runs from 300 cents below Sa to
+  1400 cents above, about mandra Dha to taar Re. The swaras are tuned
+  in just intonation, so mandra Dha (316 cents below) and taar Re (1404
+  above) themselves fall just outside it.
 - AC9: While a reading stays in the middle half of the window, the
   window does not move.
 - AC10: When a reading that has been held for 150 milliseconds goes

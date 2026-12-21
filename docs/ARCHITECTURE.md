@@ -178,7 +178,7 @@ the app makes no third-party requests and works offline.
 | Colour, surfaces | `background`, `foreground`, `card`, `card-foreground`, `popover`, `popover-foreground`, `muted`, `muted-foreground`, `border`, `input`, `ring` | shadcn/ui's names, so kit components work unchanged |
 | Colour, actions | `primary`, `primary-foreground`, `secondary`, `secondary-foreground`, `accent`, `accent-foreground`, `destructive`, `destructive-foreground` | `primary` is the warm gold used for active controls |
 | Colour, intonation | `in-tune`, `slightly-off`, `out-of-raga`, each with a `-foreground` and a `-subtle` background | The app's own semantic colours; never use raw green, amber or red |
-| Colour, pitch tape | `tape-line`, `tape-sa`, `tape-allowed`, `tape-varjit` | Read by the canvas from CSS variables |
+| Colour, pitch tape | `tape-line`, `tape-sa`, `tape-allowed` | Read by the canvas from CSS variables; the labels use `muted-foreground` |
 | Typography | Font families `sans`, `mono`, `display`; a size scale from `xs` to `5xl` with paired line heights; weights `regular`, `medium`, `semibold`; letter spacing for headings | `display` is for the large swara readout; `mono` uses tabular figures for cents and hertz |
 | Spacing | One 4-pixel-based scale for padding, margin and gap | Tailwind's default scale, kept as is |
 | Sizing | Content widths (`page`), control heights (`control-sm`, `control`, `control-lg`), touch target minimum | Controls are at least 44 px tall on touch screens |

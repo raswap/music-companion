@@ -64,8 +64,9 @@ describe('tapeGrid: the grid', () => {
   const saptaks = (raga: Raga, window?: TapeWindow) => grid(raga, LANGUAGE.ENGLISH, window).map((line) => line.label.saptak)
 
   it('AC15: one line for each swara the raga allows, in every saptak the window shows, from the bottom of the tape up', () => {
-    // Mandra Dha and Ni, the seven of the madhya saptak, and taar Sa and Re.
-    expect(grid(YAMAN)).toHaveLength(2 + 7 + 2)
+    // Mandra Ni, the seven of the madhya saptak, and taar Sa. The swaras are tuned in just intonation, so mandra Dha
+    // (316 cents below Sa) and taar Re (1404 above) fall just outside a window from 300 below to 1400 above.
+    expect(grid(YAMAN)).toHaveLength(1 + 7 + 1)
     const heights = grid(YAMAN).map((line) => line.y)
     expect(heights).toEqual(heights.toSorted((a, b) => b - a))
     expect(heights.every((y) => y >= 0 && y <= 1)).toBe(true)
@@ -73,14 +74,14 @@ describe('tapeGrid: the grid', () => {
 
   it('AC15: Sa lines are their own kind and the other swaras are allowed lines; a swara the raga does not allow has none', () => {
     expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.SA)).toHaveLength(2)
-    expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.ALLOWED)).toHaveLength(9)
+    expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.ALLOWED)).toHaveLength(7)
     // Shuddh Ma is varjit in Yaman: no line stands where it would be, between Ga and Ma♯.
     expect(labels(YAMAN)).not.toContain('Ma')
   })
 
   it('AC16: in English every line carries the Latin label, with its saptak', () => {
-    expect(labels(YAMAN)).toEqual(['Dha', 'Ni', 'Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re'])
-    expect(saptaks(YAMAN)).toEqual([-1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1])
+    expect(labels(YAMAN)).toEqual(['Ni', 'Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa'])
+    expect(saptaks(YAMAN)).toEqual([-1, 0, 0, 0, 0, 0, 0, 0, 1])
     expect(new Set(marks(YAMAN))).toEqual(new Set(['shuddh']))
   })
 
@@ -92,17 +93,18 @@ describe('tapeGrid: the grid', () => {
   })
 
   it('AC16: in Hindi they carry the Devanagari letter, and tivra Ma asks for its stroke', () => {
-    expect(labels(YAMAN, LANGUAGE.HINDI)).toEqual(['ध', 'नि', 'सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा', 'रे'])
+    expect(labels(YAMAN, LANGUAGE.HINDI)).toEqual(['नि', 'सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा'])
     expect(marks(YAMAN, LANGUAGE.HINDI).filter((mark) => mark === 'tivra')).toHaveLength(1)
   })
 
   it('AC16: in Hindi the komal swaras of Todi ask for the line below', () => {
     const komal = labels(TODI, LANGUAGE.HINDI).filter((_label, position) => marks(TODI, LANGUAGE.HINDI)[position] === 'komal')
-    expect(komal).toEqual(['ध', 'रे', 'ग', 'ध', 'रे'])
+    expect(komal).toEqual(['रे', 'ग', 'ध', 'रे'])
   })
 
   it('AC18: another raga gives its own grid', () => {
-    expect(labels(TODI)).toEqual(['Dha♭', 'Ni', 'Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭'])
+    // Todi's komal Re of the taar saptak, at 1312 cents, is inside the window; its komal Dha of the mandra, at 386 below, is not.
+    expect(labels(TODI)).toEqual(['Ni', 'Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭'])
   })
 })
 
