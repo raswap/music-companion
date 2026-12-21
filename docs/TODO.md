@@ -245,8 +245,8 @@ Pipeline checks are described in [CONTRIBUTING.md](../CONTRIBUTING.md).
       real singing, including meend and gamak (PRD section 11).
 - [ ] Measure end-to-end latency from voice to display; target about 100 ms
       (PRD section 8). The bleed-subtraction frame adds roughly 40 ms.
-- [ ] Stop re-rendering React on every audio frame; draw the pitch tape from
-      a ref on animation frames. Matters on phones.
+- [ ] Stop re-rendering React on every audio frame. Matters on phones. The
+      pitch tape's part is in the tape redesign below.
 - [ ] Noise gate for traffic and fan noise (PRD section 11).
 - [ ] Fallback or clear message for browsers without AudioWorklet.
 
@@ -280,10 +280,13 @@ Background: [tanpura-samples-research.md](tanpura-samples-research.md),
       First case: Pa in Todi, which is skipped in aroha.
 - [ ] More ragas: Bhupali, Bihag, Bhairav, Bageshree (PRD phase 2). Each is a
       definition plus hints in `src/domain/ragas.ts`.
-- [ ] Pitch tape: fix label overlap where swaras sit close together; show
-      only the octave being sung. It matters more in Hindi: where a komal
-      swara sits a semitone above another labelled one (Todi's Re over Sa,
-      Dha over Pa), its line below meets the next letter's headline.
+- [ ] Pitch tape redesign: about an octave and a half at a time, following
+      the voice up and down the saptaks; the line coloured by intonation;
+      readable labels with saptak dots. Spec:
+      [specs/pitch-tape.md](specs/pitch-tape.md). It also fixes the label
+      overlap where swaras sit close together, which mattered most in
+      Hindi (Todi's Re over Sa, Dha over Pa), and draws the tape on
+      animation frames instead of on every React render.
 - [ ] Session summary: time in tune, most frequent slips.
 
 ## 6. Browsers and devices (P2)
