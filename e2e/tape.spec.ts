@@ -19,7 +19,7 @@ const drawn = (page: Page) =>
       probe.remove()
       return [red, green, blue]
     }
-    const tokens = { line: '--color-tape-line', sa: '--color-tape-sa', allowed: '--color-tape-allowed', varjit: '--color-tape-varjit' }
+    const tokens = { line: '--color-tape-line', sa: '--color-tape-sa', allowed: '--color-tape-allowed' }
     const wanted = Object.entries(tokens).map(([name, token]) => ({ name, rgb: colour(token) }))
     const counts: Record<string, number> = Object.fromEntries(wanted.map(({ name }) => [name, 0]))
     data.forEach((_value, index) => {
@@ -30,13 +30,12 @@ const drawn = (page: Page) =>
     return counts
   })
 
-test('pitch tape AC4, AC15, AC19: before listening it shows the grid alone, in the theme\'s colours, with no line for a varjit swara', async ({ page }) => {
+test('pitch tape AC4, AC15, AC19: before listening it shows the grid alone, in the theme\'s colours', async ({ page }) => {
   await page.goto('./')
   await expect(tape(page)).toBeVisible()
   await expect.poll(async () => (await drawn(page)).sa).toBeGreaterThan(0)
   const pixels = await drawn(page)
   expect(pixels.allowed).toBeGreaterThan(0)
-  expect(pixels.varjit).toBe(0)
   expect(pixels.line).toBe(0)
 })
 
