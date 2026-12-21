@@ -60,10 +60,10 @@ describe('followWindow: the window follows the voice (pitch tape spec)', () => {
   it('AC11: it moves the same at 60 and at 120 frames a second', () => {
     const at60 = sing(START_WINDOW, -1200, 0.5, 60).window.centre
     const at120 = sing(START_WINDOW, -1200, 0.5, 120).window.centre
-    expect(Math.abs(at60 - at120)).toBeLessThanOrEqual(10)
+    expect(Math.abs(at60 - at120)).toBeLessThanOrEqual(0.01)
     const settled60 = sing(START_WINDOW, -1200, 2, 60).window.centre
     const settled120 = sing(START_WINDOW, -1200, 2, 120).window.centre
-    expect(Math.abs(settled60 - settled120)).toBeLessThanOrEqual(1)
+    expect(Math.abs(settled60 - settled120)).toBeLessThanOrEqual(0.01)
   })
 
   it('AC12: it never shows below ati-mandra Sa or above ati-taar Sa', () => {
