@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-/** The pitch tape, found the way assistive technology finds it (docs/specs/pitch-tape.md, AC12). */
+/** The pitch tape, found the way assistive technology finds it (docs/specs/pitch-tape.md, AC21). */
 const tape = (page: Page) => page.getByRole('img', { name: 'Pitch over the last 10 seconds' })
 
 /**
@@ -30,17 +30,17 @@ const drawn = (page: Page) =>
     return counts
   })
 
-test('pitch tape AC4 to AC7, AC10: before listening it shows the grid alone, in the theme\'s colours', async ({ page }) => {
+test('pitch tape AC4, AC15, AC19: before listening it shows the grid alone, in the theme\'s colours, with no line for a varjit swara', async ({ page }) => {
   await page.goto('./')
   await expect(tape(page)).toBeVisible()
   await expect.poll(async () => (await drawn(page)).sa).toBeGreaterThan(0)
   const pixels = await drawn(page)
   expect(pixels.allowed).toBeGreaterThan(0)
-  expect(pixels.varjit).toBeGreaterThan(0)
+  expect(pixels.varjit).toBe(0)
   expect(pixels.line).toBe(0)
 })
 
-test('pitch tape AC1, AC10: while the singer sings it draws the line, in the line colour', async ({ page }) => {
+test('pitch tape AC1, AC19: while the singer sings it draws the line, in the line colour', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('button', { name: 'Start listening' }).click()
   await expect.poll(async () => (await drawn(page)).line, { timeout: 15_000 }).toBeGreaterThan(200)
@@ -54,7 +54,7 @@ test('pitch tape AC4: when listening stops the line is cleared', async ({ page }
   await expect.poll(async () => (await drawn(page)).line).toBe(0)
 })
 
-test('pitch tape AC9, AC10: choosing another raga redraws the grid at once, in that raga\'s colours', async ({ page }) => {
+test('pitch tape AC18, AC19: choosing another raga redraws the grid at once, in that raga\'s colours', async ({ page }) => {
   await page.goto('./')
   await expect.poll(async () => (await drawn(page)).sa).toBeGreaterThan(0)
   const yaman = await drawn(page)
@@ -67,7 +67,7 @@ test('pitch tape AC9, AC10: choosing another raga redraws the grid at once, in t
   expect(todi.line).toBe(0)
 })
 
-test('pitch tape AC11: on a high-density screen the canvas is drawn at the device\'s pixel ratio', async ({ browser }) => {
+test('pitch tape AC20: on a high-density screen the canvas is drawn at the device\'s pixel ratio', async ({ browser }) => {
   const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 390, height: 844 } })
   const page = await context.newPage()
   await page.goto('./')
@@ -76,13 +76,13 @@ test('pitch tape AC11: on a high-density screen the canvas is drawn at the devic
   await context.close()
 })
 
-test('pitch tape AC12: is named in Hindi once Hindi is chosen', async ({ page }) => {
+test('pitch tape AC21: is named in Hindi once Hindi is chosen', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('radio', { name: 'हिन्दी' }).click()
   await expect(page.getByRole('img', { name: 'पिछले 10 सेकंड का सुर' })).toBeVisible()
 })
 
-test('pitch tape AC13: at 390 pixels wide the whole tape is on the screen\'s width and the page does not scroll sideways', async ({ page }) => {
+test('pitch tape AC22: at 390 pixels wide the whole tape is on the screen\'s width and the page does not scroll sideways', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('./')
   const box = await tape(page).boundingBox()

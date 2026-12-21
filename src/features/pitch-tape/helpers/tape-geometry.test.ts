@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { LANGUAGE, type Language } from '@/constants'
 import { RAGAS, YAMAN, type Raga } from '@/domain'
 import { GRID_LINE } from '../constants/tape'
-import { TAPE_RANGE, markRect, tapeGrid, tapeRuns } from './tape-geometry'
+import { dotRects, markRect, tapeGrid, tapeRuns } from './tape-geometry'
+import { START_WINDOW, WINDOW_SPAN, type TapeWindow } from './tape-window'
 
 const TODI = RAGAS.find((raga) => raga.id === 'todi') as Raga
 const SPAN = 10_000
 const NOW = 60_000
+/** A window whose middle is at `centre` cents, standing still. */
+const windowAt = (centre: number): TapeWindow => ({ centre, velocity: 0, target: centre, held: 0 })
 
 /** A reading `ago` milliseconds before now, at `cents` from Sa; null for silence. */
 const point = (ago: number, cents: number | null) => ({ time: NOW - ago, centsFromSa: cents })
-const runs = (points: Array<ReturnType<typeof point>>) => tapeRuns(points, NOW, SPAN)
+const runs = (points: Array<ReturnType<typeof point>>, window = START_WINDOW) => tapeRuns(points, NOW, SPAN, window)
 
 describe('tapeRuns: the line', () => {
   it('AC1: the newest reading is at the right edge and older ones are further left, in proportion', () => {
@@ -25,15 +28,20 @@ describe('tapeRuns: the line', () => {
     expect(run[1].x).toBe(1)
   })
 
-  it('AC2: height is the pitch on an even scale, the bottom of the range at the bottom', () => {
-    const [run] = runs([point(3, TAPE_RANGE.min), point(2, 400), point(1, TAPE_RANGE.max)])
+  it('AC2, AC8: height is the pitch on an even scale across the window, its bottom edge at the bottom', () => {
+    const [run] = runs([point(3, -300), point(2, 550), point(1, 1400)])
     expect(run.map(({ y }) => y)).toEqual([1, 0.5, 0])
     const [[sa]] = runs([point(0, 0)])
-    expect(sa.y).toBeCloseTo(1500 / 2200, 9)
+    expect(sa.y).toBeCloseTo(1400 / WINDOW_SPAN, 9)
   })
 
-  it('AC2: a reading beyond either end is drawn at that edge', () => {
-    const [run] = runs([point(1, TAPE_RANGE.max + 300), point(0, TAPE_RANGE.min - 300)])
+  it('AC10: the line is drawn in the window where it is: a window moved down shows lower readings', () => {
+    const [[mandraSa]] = runs([point(0, -1200)], windowAt(-775))
+    expect(mandraSa.y).toBeCloseTo(0.75, 9)
+  })
+
+  it('AC12: a reading beyond the window is drawn at the tape\'s edge', () => {
+    const [run] = runs([point(1, 1400 + 300), point(0, -300 - 300)])
     expect(run.map(({ y }) => y)).toEqual([0, 1])
   })
 
@@ -49,47 +57,52 @@ describe('tapeRuns: the line', () => {
 })
 
 describe('tapeGrid: the grid', () => {
-  const grid = (raga: Raga, language: Language = LANGUAGE.ENGLISH) => tapeGrid(raga, language)
+  const grid = (raga: Raga, language: Language = LANGUAGE.ENGLISH, window = START_WINDOW) => tapeGrid(raga, language, window)
   const kinds = (raga: Raga) => grid(raga).map((line) => line.kind)
-  const labels = (raga: Raga, language?: Language) => grid(raga, language).flatMap((line) => line.label?.text ?? [])
-  const marks = (raga: Raga, language?: Language) => grid(raga, language).flatMap((line) => line.label?.mark ?? [])
+  const labels = (raga: Raga, language?: Language, window?: TapeWindow) => grid(raga, language, window).map((line) => line.label.text)
+  const marks = (raga: Raga, language?: Language) => grid(raga, language).map((line) => line.label.mark)
+  const saptaks = (raga: Raga, window?: TapeWindow) => grid(raga, LANGUAGE.ENGLISH, window).map((line) => line.label.saptak)
 
-  it('AC5: one line for each swara position in range, from the bottom of the tape up', () => {
-    // Ma♯ to Ni of the mandra saptak, all twelve of the madhya, and Sa, komal Re and Re of the taar.
-    expect(grid(YAMAN)).toHaveLength(6 + 12 + 3)
+  it('AC15: one line for each swara the raga allows, in every saptak the window shows, from the bottom of the tape up', () => {
+    // Mandra Dha and Ni, the seven of the madhya saptak, and taar Sa and Re.
+    expect(grid(YAMAN)).toHaveLength(2 + 7 + 2)
     const heights = grid(YAMAN).map((line) => line.y)
     expect(heights).toEqual(heights.toSorted((a, b) => b - a))
     expect(heights.every((y) => y >= 0 && y <= 1)).toBe(true)
   })
 
-  it('AC6: Sa lines are their own kind, and the other swaras the raga allows are allowed lines', () => {
+  it('AC15: Sa lines are their own kind and the other swaras are allowed lines; a swara the raga does not allow has none', () => {
     expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.SA)).toHaveLength(2)
-    expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.ALLOWED)).toHaveLength(4 + 6 + 1)
+    expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.ALLOWED)).toHaveLength(9)
+    // Shuddh Ma is varjit in Yaman: no line stands where it would be, between Ga and Ma♯.
+    expect(labels(YAMAN)).not.toContain('Ma')
   })
 
-  it('AC7: a swara the raga does not allow is a varjit line', () => {
-    expect(kinds(YAMAN).filter((kind) => kind === GRID_LINE.VARJIT)).toHaveLength(2 + 5 + 1)
-  })
-
-  it('AC8: in English allowed lines carry the Latin label, with no mark; varjit lines carry none', () => {
-    expect(labels(YAMAN)).toEqual(['Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re'])
+  it('AC16: in English every line carries the Latin label, with its saptak', () => {
+    expect(labels(YAMAN)).toEqual(['Dha', 'Ni', 'Sa', 'Re', 'Ga', 'Ma♯', 'Pa', 'Dha', 'Ni', 'Sa', 'Re'])
+    expect(saptaks(YAMAN)).toEqual([-1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1])
     expect(new Set(marks(YAMAN))).toEqual(new Set(['shuddh']))
-    expect(grid(YAMAN).filter((line) => line.kind === GRID_LINE.VARJIT && line.label !== null)).toEqual([])
   })
 
-  it('AC8: in Hindi they carry the Devanagari letter, and tivra Ma asks for its stroke', () => {
-    expect(labels(YAMAN, LANGUAGE.HINDI)).toEqual(['म', 'प', 'ध', 'नि', 'सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा', 'रे'])
-    expect(marks(YAMAN, LANGUAGE.HINDI).filter((mark) => mark === 'tivra')).toHaveLength(2)
-    expect(grid(YAMAN, LANGUAGE.HINDI).filter((line) => line.kind === GRID_LINE.VARJIT && line.label !== null)).toEqual([])
+  it('AC16: a window low down shows ati-mandra swaras, saptak -2', () => {
+    const low = windowAt(-2400 + WINDOW_SPAN / 2)
+    expect(labels(YAMAN, LANGUAGE.ENGLISH, low)[0]).toBe('Sa')
+    expect(saptaks(YAMAN, low)[0]).toBe(-2)
+    expect(new Set(saptaks(YAMAN, low))).toEqual(new Set([-2, -1]))
   })
 
-  it('AC8: in Hindi the komal swaras of Todi ask for the line below', () => {
+  it('AC16: in Hindi they carry the Devanagari letter, and tivra Ma asks for its stroke', () => {
+    expect(labels(YAMAN, LANGUAGE.HINDI)).toEqual(['ध', 'नि', 'सा', 'रे', 'ग', 'म', 'प', 'ध', 'नि', 'सा', 'रे'])
+    expect(marks(YAMAN, LANGUAGE.HINDI).filter((mark) => mark === 'tivra')).toHaveLength(1)
+  })
+
+  it('AC16: in Hindi the komal swaras of Todi ask for the line below', () => {
     const komal = labels(TODI, LANGUAGE.HINDI).filter((_label, position) => marks(TODI, LANGUAGE.HINDI)[position] === 'komal')
     expect(komal).toEqual(['ध', 'रे', 'ग', 'ध', 'रे'])
   })
 
-  it('AC9: another raga gives its own grid', () => {
-    expect(labels(TODI)).toEqual(['Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭'])
+  it('AC18: another raga gives its own grid', () => {
+    expect(labels(TODI)).toEqual(['Dha♭', 'Ni', 'Sa', 'Re♭', 'Ga♭', 'Ma♯', 'Pa', 'Dha♭', 'Ni', 'Sa', 'Re♭'])
   })
 })
 
@@ -98,15 +111,43 @@ describe('markRect: where a mark is drawn on a label', () => {
   const box = { left: 4, middle: 100, width: 20 }
   const type = { size: 50, mark: 10, thin: 2 }
 
-  it('AC8: a shuddh swara has no mark', () => {
+  it('AC16: a shuddh swara has no mark', () => {
     expect(markRect('shuddh', box, type)).toBeNull()
   })
 
-  it('AC8: the komal line runs the width of the letter, right against its foot', () => {
+  it('AC16: the komal line runs the width of the letter, right against its foot', () => {
     expect(markRect('komal', box, type)).toEqual({ x: 4, y: 121, width: 20, height: 2 })
   })
 
-  it('AC8: the tivra stroke stands over the middle of the letter, right against its headline', () => {
+  it('AC16: the tivra stroke stands over the middle of the letter, right against its headline', () => {
     expect(markRect('tivra', box, type)).toEqual({ x: 13, y: 69, width: 2, height: 10 })
+  })
+})
+
+describe('dotRects: the saptak dots on a label', () => {
+  // As above: a label 20 wide centred on row 100 from 4, in 50 pixel type with marks 10 long and 2 thick. A dot is twice as thick: 4.
+  const box = { left: 4, middle: 100, width: 20 }
+  const type = { size: 50, mark: 10, thin: 2 }
+
+  it('AC16: a madhya swara has no dot', () => {
+    expect(dotRects(0, 'shuddh', box, type)).toEqual([])
+  })
+
+  it('AC16: mandra has one dot below the middle of the letter, and ati-mandra two side by side', () => {
+    expect(dotRects(-1, 'shuddh', box, type)).toEqual([{ x: 12, y: 123, width: 4, height: 4 }])
+    expect(dotRects(-2, 'shuddh', box, type)).toEqual([
+      { x: 8, y: 123, width: 4, height: 4 },
+      { x: 16, y: 123, width: 4, height: 4 },
+    ])
+  })
+
+  it('AC16: taar has one dot above the letter, and ati-taar two', () => {
+    expect(dotRects(1, 'shuddh', box, type)).toEqual([{ x: 12, y: 73, width: 4, height: 4 }])
+    expect(dotRects(2, 'shuddh', box, type).map((dot) => dot.y)).toEqual([73, 73])
+  })
+
+  it('AC16: below a komal line the dot goes under the line, and above a tivra stroke over the stroke', () => {
+    expect(dotRects(-1, 'komal', box, type)).toEqual([{ x: 12, y: 125, width: 4, height: 4 }])
+    expect(dotRects(1, 'tivra', box, type)).toEqual([{ x: 12, y: 63, width: 4, height: 4 }])
   })
 })
