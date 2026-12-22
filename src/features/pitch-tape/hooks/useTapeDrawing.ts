@@ -3,6 +3,7 @@ import type { Raga } from '@/domain'
 import { useLanguage } from '@/hooks/useLanguage'
 import { HISTORY_SECONDS, type PitchPoint } from '@/hooks/usePitch'
 import { tapeGrid, tapeRuns, type GridLine } from '../helpers/tape-geometry'
+import { START_WINDOW } from '../helpers/tape-window'
 import { lookFrom, paintTape } from '../services/tape-painter'
 
 const SPAN_MS = HISTORY_SECONDS * 1000
@@ -14,7 +15,7 @@ const SPAN_MS = HISTORY_SECONDS * 1000
 function paint(canvas: HTMLCanvasElement | null, grid: readonly GridLine[], history: readonly PitchPoint[]): void {
   const context = canvas?.getContext('2d')
   if (!canvas || !context) return
-  paintTape(canvas, context, lookFrom(getComputedStyle(canvas)), grid, tapeRuns(history, performance.now(), SPAN_MS), window.devicePixelRatio || 1)
+  paintTape(canvas, context, lookFrom(getComputedStyle(canvas)), grid, tapeRuns(history, performance.now(), SPAN_MS, START_WINDOW), window.devicePixelRatio || 1)
 }
 
 /**
@@ -29,7 +30,8 @@ function paint(canvas: HTMLCanvasElement | null, grid: readonly GridLine[], hist
 export function useTapeDrawing(history: readonly PitchPoint[], raga: Raga): RefObject<HTMLCanvasElement | null> {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [language] = useLanguage()
-  const grid = useMemo(() => tapeGrid(raga, language), [raga, language])
+  // The window stands at its starting place until the tape draws on every frame and lets it follow the voice.
+  const grid = useMemo(() => tapeGrid(raga, language, START_WINDOW), [raga, language])
   const [resizes, setResizes] = useState(0)
 
   useEffect(() => {

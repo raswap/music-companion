@@ -57,3 +57,25 @@ describe('theme tokens and the kit class merge', () => {
     }
   })
 })
+
+describe('pitch tape labels (docs/specs/pitch-tape.md, AC16)', () => {
+  /** A colour token's value in the theme, or in a raga's block of it. */
+  const hex = (token: string, css = themeCss) => css.match(new RegExp(`--color-${token}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? ''
+  /** WCAG relative luminance of a hex colour. */
+  const luminance = (colour: string) => {
+    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(colour.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  const contrast = (a: string, b: string) => {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (light + 0.05) / (dark + 0.05)
+  }
+  const todi = themeCss.slice(themeCss.indexOf("data-raga='todi'"))
+
+  it('AC16: the labels, and Sa\'s label in each raga, have a contrast of at least 4.5:1 against the tape', () => {
+    const tape = hex('card')
+    expect(contrast(hex('muted-foreground'), tape)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(hex('tape-sa'), tape)).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(hex('tape-sa', todi), tape)).toBeGreaterThanOrEqual(4.5)
+  })
+})

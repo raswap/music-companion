@@ -4,17 +4,18 @@ import { SWARAS, SWARA_BY_ID, isAllowed, type Raga, type SwaraForm } from '@/dom
 import { writeSwara, type WrittenSwara } from '@/helpers/swara-script'
 import type { PitchPoint } from '@/hooks/usePitch'
 import { GRID_LINE, type GridLineKind } from '../constants/tape'
+import { WINDOW_SPAN, windowEdges, type TapeWindow } from './tape-window'
 
-/** The pitches the tape shows, in cents from the singer's Sa. */
-export const TAPE_RANGE = { min: -700, max: 1500 }
 const CENTS_PER_OCTAVE = 1200
+
+/** A swara's label as the tape writes it: in the script of the language, with its saptak (0 madhya, -1 mandra, 1 taar, ±2 ati). */
+export type TapeLabel = WrittenSwara & { saptak: number }
 
 /** A grid line across the tape. `y` is a fraction of its height, 0 at the top. */
 export interface GridLine {
   y: number
   kind: GridLineKind
-  /** The swara's label, written in the script of the language; null for a line that is not labelled. */
-  label: WrittenSwara | null
+  label: TapeLabel
 }
 
 /** A label as it sits on the tape, in CSS pixels: its left edge, the row its text is centred on, and its measured width. */
@@ -45,28 +46,29 @@ export interface TapePoint {
   y: number
 }
 
-/** How far down the tape a pitch sits. A pitch beyond the range sits on the edge it passed. */
-const depth = (cents: number) => (TAPE_RANGE.max - clamp(cents, TAPE_RANGE.min, TAPE_RANGE.max)) / (TAPE_RANGE.max - TAPE_RANGE.min)
-
-const kindOf = (raga: Raga, swara: (typeof SWARAS)[number]): GridLineKind => {
-  if (!isAllowed(raga, swara.id)) return GRID_LINE.VARJIT
-  return swara.id === SWARA_BY_ID.S.id ? GRID_LINE.SA : GRID_LINE.ALLOWED
+/** How far down the tape a pitch sits in the window. A pitch beyond the window sits on the edge it passed. */
+const depth = (window: TapeWindow, cents: number) => {
+  const { bottom, top } = windowEdges(window)
+  return (top - clamp(cents, bottom, top)) / WINDOW_SPAN
 }
 
 /**
- * The grid for a raga: one line for each swara position in each saptak
- * that falls within the tape's range, from the bottom of the tape up.
- * Time: O(s · o) for s swara positions (twelve) in o saptaks (three). Space: O(s · o).
+ * The grid for a raga in a window: one line for each swara the raga allows, in each saptak the
+ * window shows, from the bottom of the tape up. A swara the raga does not allow has no line.
+ * Time: O(s · o) for s swara positions (twelve) in o saptaks (at most three). Space: O(s · o).
  */
-export function tapeGrid(raga: Raga, language: Language): GridLine[] {
-  const saptaks = range(Math.floor(TAPE_RANGE.min / CENTS_PER_OCTAVE), Math.floor(TAPE_RANGE.max / CENTS_PER_OCTAVE) + 1)
+export function tapeGrid(raga: Raga, language: Language, window: TapeWindow): GridLine[] {
+  const { bottom, top } = windowEdges(window)
+  const saptaks = range(Math.floor(bottom / CENTS_PER_OCTAVE), Math.floor(top / CENTS_PER_OCTAVE) + 1)
   return saptaks.flatMap((saptak) =>
-    SWARAS.map((swara) => ({ swara, cents: swara.cents + saptak * CENTS_PER_OCTAVE }))
-      .filter(({ cents }) => cents >= TAPE_RANGE.min && cents <= TAPE_RANGE.max)
-      .map(({ swara, cents }) => {
-        const kind = kindOf(raga, swara)
-        return { y: depth(cents), kind, label: kind === GRID_LINE.VARJIT ? null : writeSwara(swara, language) }
-      }),
+    SWARAS.filter((swara) => isAllowed(raga, swara.id))
+      .map((swara) => ({ swara, cents: swara.cents + saptak * CENTS_PER_OCTAVE }))
+      .filter(({ cents }) => cents >= bottom && cents <= top)
+      .map(({ swara, cents }) => ({
+        y: depth(window, cents),
+        kind: swara.id === SWARA_BY_ID.S.id ? GRID_LINE.SA : GRID_LINE.ALLOWED,
+        label: { ...writeSwara(swara, language), saptak },
+      })),
   )
 }
 
@@ -93,17 +95,31 @@ const MARK_RECT: Record<SwaraForm, (box: LabelBox, type: LabelType) => Rect | nu
 export const markRect = (mark: SwaraForm, box: LabelBox, type: LabelType): Rect | null => MARK_RECT[mark](box, type)
 
 /**
- * The pitch line as runs of points, oldest first. A silence ends a run,
- * so the line is never joined across it, and a reading older than
- * `spanMs` is left out.
+ * Where a label's saptak dots go, as Bhatkhande writes them: below the letter for mandra, above for taar, one for each
+ * saptak away from madhya. They clear the komal line or the tivra stroke, which sit closer to the letter.
+ * Time: O(d) in the dots, at most two. Space: O(d).
+ */
+export function dotRects(saptak: number, mark: SwaraForm, { left, middle, width }: LabelBox, { size, mark: stroke, thin }: LabelType): Rect[] {
+  const dot = 2 * thin
+  const reach = size * LETTER_REACH
+  const y = saptak < 0 ? middle + reach + (mark === 'komal' ? 2 * thin : thin) : middle - reach - (mark === 'tivra' ? stroke + thin : thin) - dot
+  const count = Math.abs(saptak)
+  const first = left + width / 2 - (count * dot + (count - 1) * dot) / 2
+  return range(count).map((index) => ({ x: first + index * 2 * dot, y, width: dot, height: dot }))
+}
+
+/**
+ * The pitch line as runs of points in the window, oldest first. A silence
+ * ends a run, so the line is never joined across it, and a reading older
+ * than `spanMs` is left out.
  * Time: O(h) in the history's points. Space: O(h).
  */
-export function tapeRuns(history: readonly PitchPoint[], now: number, spanMs: number): TapePoint[][] {
+export function tapeRuns(history: readonly PitchPoint[], now: number, spanMs: number, window: TapeWindow): TapePoint[][] {
   const runs: TapePoint[][] = [[]]
   history.forEach(({ time, centsFromSa }) => {
     const age = now - time
     if (centsFromSa === null) runs.push([])
-    else if (age <= spanMs) runs[runs.length - 1].push({ x: 1 - age / spanMs, y: depth(centsFromSa) })
+    else if (age <= spanMs) runs[runs.length - 1].push({ x: 1 - age / spanMs, y: depth(window, centsFromSa) })
   })
   return runs.filter((run) => run.length > 0)
 }
