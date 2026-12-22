@@ -22,30 +22,30 @@
     "check:tokens": "node scripts/check-raw-values.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0",
-    "@fontsource/hind": "5.3.0",
-    "@fontsource/yatra-one": "5.3.0",
+    "@base-ui/react": "1.10.0",
+    "@fontsource/hind": "5.3.1",
+    "@fontsource/yatra-one": "5.3.1",
     "clsx": "2.1.1",
-    "es-toolkit": "1.53.2",
-    "i18next": "27.2.11",
+    "es-toolkit": "1.54.0",
+    "i18next": "27.2.15",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "18.0.3",
+    "react-i18next": "18.0.4",
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "mpg123-decoder": "1.0.3",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.98.0",
     "tailwindcss": "4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
